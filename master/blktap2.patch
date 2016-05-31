@@ -1,8 +1,8 @@
 diff --git a/drivers/block/Kconfig b/drivers/block/Kconfig
-index c09fb86..cdfa63e 100644
+index 29819e7..5b13175 100644
 --- a/drivers/block/Kconfig
 +++ b/drivers/block/Kconfig
-@@ -544,4 +544,13 @@ config BLK_DEV_RSXX
+@@ -547,4 +547,13 @@ config BLK_DEV_RSXX
  	  To compile this driver as a module, choose M here: the
  	  module will be called rsxx.
  
@@ -17,12 +17,12 @@ index c09fb86..cdfa63e 100644
 +
  endif # BLK_DEV
 diff --git a/drivers/block/Makefile b/drivers/block/Makefile
-index 03b3b4a..3726eec 100644
+index 6713290..f953ad4 100644
 --- a/drivers/block/Makefile
 +++ b/drivers/block/Makefile
-@@ -45,3 +45,5 @@ obj-$(CONFIG_BLK_DEV_NULL_BLK)	+= null_blk.o
+@@ -45,3 +45,5 @@ obj-$(CONFIG_ZRAM) += zram/
  
- nvme-y		:= nvme-core.o nvme-scsi.o
+ skd-y		:= skd_main.o
  swim_mod-y	:= swim.o swim_asm.o
 +
 +obj-$(CONFIG_BLK_DEV_TAP)	+= blktap2/
@@ -41,7 +41,7 @@ index 0000000..6ea05a9
 +blktap-objs += sysfs.o
 diff --git a/drivers/block/blktap2/blktap.h b/drivers/block/blktap2/blktap.h
 new file mode 100644
-index 0000000..db47ce2
+index 0000000..df8365c
 --- /dev/null
 +++ b/drivers/block/blktap2/blktap.h
 @@ -0,0 +1,183 @@
@@ -1208,7 +1208,7 @@ index 0000000..53dd227
 +}
 diff --git a/drivers/block/blktap2/request.c b/drivers/block/blktap2/request.c
 new file mode 100644
-index 0000000..0b37254
+index 0000000..f38d586
 --- /dev/null
 +++ b/drivers/block/blktap2/request.c
 @@ -0,0 +1,472 @@
@@ -1407,7 +1407,7 @@ index 0000000..0b37254
 +	/* NB. mempool asserts min_nr >= 1 */
 +	target = max(1, target);
 +
-+	err = mempool_resize(bufs, target, GFP_KERNEL);
++	err = mempool_resize(bufs, target);
 +	if (err)
 +		return err;
 +
@@ -1547,7 +1547,7 @@ index 0000000..0b37254
 +{
 +	struct page *page;
 +
-+	if (!(gfp_mask & __GFP_WAIT))
++	if (!(gfp_mask & __GFP_RECLAIM))
 +		return NULL;
 +
 +	page = alloc_page(gfp_mask);
@@ -2628,14 +2628,14 @@ index 0000000..eeee457
 +
 +#endif /* _LINUX_BLKTAP_H */
 diff --git a/include/uapi/linux/Kbuild b/include/uapi/linux/Kbuild
-index bdc6e87..5a32e88 100644
+index ebd10e6..5dec113 100644
 --- a/include/uapi/linux/Kbuild
 +++ b/include/uapi/linux/Kbuild
-@@ -65,6 +65,7 @@ header-y += baycom.h
+@@ -69,6 +69,7 @@ header-y += bcm933xx_hcs.h
  header-y += bfs_fs.h
  header-y += binfmts.h
  header-y += blkpg.h
 +header-y += blktap.h
  header-y += blktrace_api.h
- header-y += bpqether.h
- header-y += bsg.h
+ header-y += bpf_common.h
+ header-y += bpf.h

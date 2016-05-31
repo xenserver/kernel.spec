@@ -1,5 +1,5 @@
 diff --git a/arch/x86/include/asm/xen/hypercall.h b/arch/x86/include/asm/xen/hypercall.h
-index be81673..a0b1799 100644
+index 4c20dd3..f184df1 100644
 --- a/arch/x86/include/asm/xen/hypercall.h
 +++ b/arch/x86/include/asm/xen/hypercall.h
 @@ -458,6 +458,13 @@ HYPERVISOR_hvm_op(int op, void *arg)
@@ -18,10 +18,10 @@ index be81673..a0b1799 100644
  	struct tmem_op *op)
 diff --git a/include/xen/interface/kexec.h b/include/xen/interface/kexec.h
 new file mode 100644
-index 0000000..cba9b77
+index 0000000..443df8a
 --- /dev/null
 +++ b/include/xen/interface/kexec.h
-@@ -0,0 +1,9 @@
+@@ -0,0 +1,10 @@
 +#ifndef _XEN_KEXEC_H
 +#define _XEN_KEXEC_H
 +
@@ -31,25 +31,14 @@ index 0000000..cba9b77
 +} xen_kexec_exec_t;
 +
 +#endif
-diff --git a/include/xen/interface/xen.h b/include/xen/interface/xen.h
-index 34adebe..04e5ce8 100644
---- a/include/xen/interface/xen.h
-+++ b/include/xen/interface/xen.h
-@@ -57,6 +57,7 @@
- #define __HYPERVISOR_event_channel_op     32
- #define __HYPERVISOR_physdev_op           33
- #define __HYPERVISOR_hvm_op               34
-+#define __HYPERVISOR_kexec_op             37
- #define __HYPERVISOR_tmem_op              38
- 
- /* Architecture-specific hypercall definitions. */
++
 diff --git a/kernel/panic.c b/kernel/panic.c
-index 167ec09..c9ed5e8 100644
+index 41e2b54..4cf4a07 100644
 --- a/kernel/panic.c
 +++ b/kernel/panic.c
-@@ -23,6 +23,12 @@
- #include <linux/init.h>
+@@ -25,6 +25,12 @@
  #include <linux/nmi.h>
+ #include <linux/console.h>
  
 +#ifdef CONFIG_XEN
 +#include <xen/xen.h>
@@ -60,7 +49,7 @@ index 167ec09..c9ed5e8 100644
  #define PANIC_TIMER_STEP 100
  #define PANIC_BLINK_SPD 18
  
-@@ -108,6 +114,12 @@ void panic(const char *fmt, ...)
+@@ -112,6 +118,12 @@ void panic(const char *fmt, ...)
  		dump_stack();
  #endif
  

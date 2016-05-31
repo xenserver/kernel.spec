@@ -1,11 +1,11 @@
 diff --git a/drivers/xen/Makefile b/drivers/xen/Makefile
-index 1ffdb0b..57d91f4 100644
+index aa8a7f7..84aa7f1 100644
 --- a/drivers/xen/Makefile
 +++ b/drivers/xen/Makefile
-@@ -4,6 +4,7 @@ obj-$(CONFIG_HOTPLUG_CPU)		+= cpu_hotplug.o
- endif
+@@ -1,6 +1,7 @@
+ obj-$(CONFIG_HOTPLUG_CPU)		+= cpu_hotplug.o
  obj-$(CONFIG_X86)			+= fallback.o
- obj-y	+= grant-table.o features.o balloon.o preempt.o
+ obj-y	+= grant-table.o features.o balloon.o manage.o preempt.o
 +obj-y	+= ioemu.o
  obj-y	+= events/
  obj-y	+= xenbus/

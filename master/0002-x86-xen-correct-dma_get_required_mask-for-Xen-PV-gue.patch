@@ -31,12 +31,12 @@ index 03dd729..10bc628 100644
 +
  #endif /* _ASM_X86_DEVICE_H */
 diff --git a/arch/x86/kernel/pci-dma.c b/arch/x86/kernel/pci-dma.c
-index f7d0672..3423da9 100644
+index 6ba014c..c64e81c 100644
 --- a/arch/x86/kernel/pci-dma.c
 +++ b/arch/x86/kernel/pci-dma.c
-@@ -135,6 +135,14 @@ void dma_generic_free_coherent(struct device *dev, size_t size, void *vaddr,
- 		free_pages((unsigned long)vaddr, get_order(size));
+@@ -144,6 +144,14 @@ bool arch_dma_alloc_attrs(struct device **dev, gfp_t *gfp)
  }
+ EXPORT_SYMBOL(arch_dma_alloc_attrs);
  
 +u64 dma_get_required_mask(struct device *dev)
 +{
@@ -50,7 +50,7 @@ index f7d0672..3423da9 100644
   * See <Documentation/x86/x86_64/boot-options.txt> for the iommu kernel
   * parameter documentation.
 diff --git a/arch/x86/xen/pci-swiotlb-xen.c b/arch/x86/xen/pci-swiotlb-xen.c
-index 9695704..98eef08 100644
+index 0e98e5d..a5d180a 100644
 --- a/arch/x86/xen/pci-swiotlb-xen.c
 +++ b/arch/x86/xen/pci-swiotlb-xen.c
 @@ -31,6 +31,7 @@ static struct dma_map_ops xen_swiotlb_dma_ops = {
@@ -62,28 +62,32 @@ index 9695704..98eef08 100644
  
  /*
 diff --git a/drivers/xen/swiotlb-xen.c b/drivers/xen/swiotlb-xen.c
-index 07a9b9e..92cc199 100644
+index 7399782..0426e50 100644
 --- a/drivers/xen/swiotlb-xen.c
 +++ b/drivers/xen/swiotlb-xen.c
-@@ -596,3 +596,10 @@ xen_swiotlb_dma_supported(struct device *hwdev, u64 mask)
- 	return xen_virt_to_bus(xen_io_tlb_end - 1) <= mask;
+@@ -668,6 +668,13 @@ xen_swiotlb_dma_supported(struct device *hwdev, u64 mask)
  }
  EXPORT_SYMBOL_GPL(xen_swiotlb_dma_supported);
-+
+ 
 +u64
 +xen_swiotlb_get_required_mask(struct device *dev)
 +{
 +	return DMA_BIT_MASK(64);
 +}
 +EXPORT_SYMBOL_GPL(xen_swiotlb_get_required_mask);
++
+ int
+ xen_swiotlb_set_dma_mask(struct device *dev, u64 dma_mask)
+ {
 diff --git a/include/xen/swiotlb-xen.h b/include/xen/swiotlb-xen.h
-index de8bcc6..e08d8bd 100644
+index 8b2eb93..6408888 100644
 --- a/include/xen/swiotlb-xen.h
 +++ b/include/xen/swiotlb-xen.h
-@@ -55,4 +55,7 @@ xen_swiotlb_dma_mapping_error(struct device *hwdev, dma_addr_t dma_addr);
- extern int
- xen_swiotlb_dma_supported(struct device *hwdev, u64 mask);
+@@ -58,4 +58,8 @@ xen_swiotlb_dma_supported(struct device *hwdev, u64 mask);
  
+ extern int
+ xen_swiotlb_set_dma_mask(struct device *dev, u64 dma_mask);
++
 +extern u64
 +xen_swiotlb_get_required_mask(struct device *dev);
 +
