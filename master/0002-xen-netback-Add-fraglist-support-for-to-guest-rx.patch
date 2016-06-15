@@ -1,0 +1,153 @@
+From 4dede3c83e999e3af02bb4abc345d297db991e74 Mon Sep 17 00:00:00 2001
+From: Ross Lagerwall <ross.lagerwall@citrix.com>
+Date: Mon, 2 Mar 2015 14:34:54 +0000
+Subject: [PATCH 2/2] xen/netback: Add fraglist support for to-guest rx
+
+This allows full 64K skbuffs (with 1500 mtu ethernet, composed of 45
+fragments) to be handled by netback for to-guest rx.
+
+Signed-off-by: Ross Lagerwall <ross.lagerwall@citrix.com>
+diff --git a/drivers/net/xen-netback/interface.c b/drivers/net/xen-netback/interface.c
+index f5231a2..0e0da52 100644
+--- a/drivers/net/xen-netback/interface.c
++++ b/drivers/net/xen-netback/interface.c
+@@ -439,7 +439,7 @@ struct xenvif *xenvif_alloc(struct device *parent, domid_t domid,
+ 	dev->netdev_ops	= &xenvif_netdev_ops;
+ 	dev->hw_features = NETIF_F_SG |
+ 		NETIF_F_IP_CSUM | NETIF_F_IPV6_CSUM |
+-		NETIF_F_TSO | NETIF_F_TSO6;
++		NETIF_F_TSO | NETIF_F_TSO6 | NETIF_F_FRAGLIST;
+ 	dev->features = dev->hw_features | NETIF_F_RXCSUM;
+ 	dev->ethtool_ops = &xenvif_ethtool_ops;
+ 
+diff --git a/drivers/net/xen-netback/netback.c b/drivers/net/xen-netback/netback.c
+index e77e908..8cf568b 100644
+--- a/drivers/net/xen-netback/netback.c
++++ b/drivers/net/xen-netback/netback.c
+@@ -289,7 +289,7 @@ static struct xenvif_rx_meta *get_next_rx_buffer(struct xenvif_queue *queue,
+ 
+ struct gop_frag_copy {
+ 	struct xenvif_queue *queue;
+-	struct sk_buff *skb;
++	struct sk_buff *skb_head;
+ 	struct netrx_pending_operations *npo;
+ 	struct xenvif_rx_meta *meta;
+ 	int head;
+@@ -342,11 +342,11 @@ static void xenvif_setup_copy_gop(unsigned long gfn,
+ 	copy_gop->dest.offset = npo->copy_off;
+ 	copy_gop->dest.u.ref = npo->copy_gref;
+ 
+-	XENVIF_RX_CB(info->skb)->copy_ops_remaining++;
++	XENVIF_RX_CB(info->skb_head)->copy_ops_remaining++;
+ 
+ 	if (npo->copy_prod >= MAX_GRANT_COPY_OPS) {
+ 		gnttab_batch_copy(queue->grant_copy_op, npo->copy_prod);
+-		xenvif_check_gop(queue->vif, npo, info->skb);
++		xenvif_check_gop(queue->vif, npo, info->skb_head);
+ 		npo->copy_prod = 0;
+ 	}
+ 
+@@ -380,13 +380,14 @@ static void xenvif_gop_frag_copy_grant(unsigned long gfn,
+  * interface, we also set up the unmap request from here.
+  */
+ static void xenvif_gop_frag_copy(struct xenvif_queue *queue, struct sk_buff *skb,
++				 struct sk_buff *skb_head,
+ 				 struct netrx_pending_operations *npo,
+ 				 struct page *page, unsigned long size,
+ 				 unsigned long offset, int *head)
+ {
+ 	struct gop_frag_copy info = {
+ 		.queue = queue,
+-		.skb = skb,
++		.skb_head = skb_head,
+ 		.npo = npo,
+ 		.head = *head,
+ 		.gso_type = XEN_NETIF_GSO_TYPE_NONE,
+@@ -434,6 +435,44 @@ static void xenvif_gop_frag_copy(struct xenvif_queue *queue, struct sk_buff *skb
+ }
+ 
+ /*
++ * Set up the copy operations for an skb's data areas.
++ *
++ * @skb is the skb to be copied.
++ * @skb_head is the head of the skb fraglist.
++ */
++static inline void xenvif_copy_skb_data(struct sk_buff *skb,
++				        struct sk_buff *skb_head,
++				        struct netrx_pending_operations *npo,
++				        struct xenvif_queue *queue,
++				        int *head)
++{
++	int nr_frags = skb_shinfo(skb)->nr_frags;
++	unsigned char *data;
++	int i;
++
++	data = skb->data;
++	while (data < skb_tail_pointer(skb)) {
++		unsigned int offset = offset_in_page(data);
++		unsigned int len = PAGE_SIZE - offset;
++
++		if (data + len > skb_tail_pointer(skb))
++			len = skb_tail_pointer(skb) - data;
++
++		xenvif_gop_frag_copy(queue, skb, skb_head, npo,
++				     virt_to_page(data), len, offset, head);
++		data += len;
++	}
++
++	for (i = 0; i < nr_frags; i++) {
++		xenvif_gop_frag_copy(queue, skb, skb_head, npo,
++				     skb_frag_page(&skb_shinfo(skb)->frags[i]),
++				     skb_frag_size(&skb_shinfo(skb)->frags[i]),
++				     skb_shinfo(skb)->frags[i].page_offset,
++				     head);
++	}
++}
++
++/*
+  * Prepare an SKB to be transmitted to the frontend.
+  *
+  * This function is responsible for allocating grant operations, meta
+@@ -450,11 +489,9 @@ static int xenvif_gop_skb(struct sk_buff *skb,
+ 			  struct xenvif_queue *queue)
+ {
+ 	struct xenvif *vif = netdev_priv(skb->dev);
+-	int nr_frags = skb_shinfo(skb)->nr_frags;
+-	int i;
++	struct sk_buff *frag_iter;
+ 	struct xen_netif_rx_request req;
+ 	struct xenvif_rx_meta *meta;
+-	unsigned char *data;
+ 	int head = 1;
+ 	int old_meta_prod;
+ 	int gso_type;
+@@ -495,26 +532,10 @@ static int xenvif_gop_skb(struct sk_buff *skb,
+ 	npo->copy_off = 0;
+ 	npo->copy_gref = req.gref;
+ 
+-	data = skb->data;
+-	while (data < skb_tail_pointer(skb)) {
+-		unsigned int offset = offset_in_page(data);
+-		unsigned int len = PAGE_SIZE - offset;
+-
+-		if (data + len > skb_tail_pointer(skb))
+-			len = skb_tail_pointer(skb) - data;
+-
+-		xenvif_gop_frag_copy(queue, skb, npo,
+-				     virt_to_page(data), len, offset, &head);
+-		data += len;
+-	}
++	xenvif_copy_skb_data(skb, skb, npo, queue, &head);
+ 
+-	for (i = 0; i < nr_frags; i++) {
+-		xenvif_gop_frag_copy(queue, skb, npo,
+-				     skb_frag_page(&skb_shinfo(skb)->frags[i]),
+-				     skb_frag_size(&skb_shinfo(skb)->frags[i]),
+-				     skb_shinfo(skb)->frags[i].page_offset,
+-				     &head);
+-	}
++	skb_walk_frags(skb, frag_iter)
++		xenvif_copy_skb_data(frag_iter, skb, npo, queue, &head);
+ 
+ 	return npo->meta_prod - old_meta_prod;
+ }
