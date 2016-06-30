@@ -1,8 +1,6 @@
 #
 # Backports from upstream
 #
-# b7a584598aea7ca73140cb87b40319944dd3393f (4.6-rc1)
-# 0001-x86-iopl-64-Properly-context-switch-IOPL-on-Xen-PV.patch
 # 99a2dea50d5deff134b6c346f53a3ad1f583ee96 (4.5-rc1)
 0001-xen-netback-use-skb-to-determine-number-of-required-.patch
 # 4a658527271bce43afb1cf4feec89afe6716ca59 (4.5-rc1)
