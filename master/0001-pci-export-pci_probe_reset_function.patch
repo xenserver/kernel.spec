@@ -8,10 +8,10 @@ it can provide an interface for a safe bus reset instead.
 
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
 diff --git a/drivers/pci/pci.c b/drivers/pci/pci.c
-index 07ce96e..4c9dce5 100644
+index 42d8617..0df64ff 100644
 --- a/drivers/pci/pci.c
 +++ b/drivers/pci/pci.c
-@@ -3480,6 +3480,7 @@ int pci_probe_reset_function(struct pci_dev *dev)
+@@ -3781,6 +3781,7 @@ int pci_probe_reset_function(struct pci_dev *dev)
  {
  	return pci_dev_reset(dev, 1);
  }
@@ -20,10 +20,10 @@ index 07ce96e..4c9dce5 100644
  /**
   * pci_reset_function - quiesce and reset a PCI device function
 diff --git a/drivers/pci/pci.h b/drivers/pci/pci.h
-index d1182c4..81b3eac 100644
+index d390fc1..1a75f2c 100644
 --- a/drivers/pci/pci.h
 +++ b/drivers/pci/pci.h
-@@ -28,7 +28,6 @@ enum pci_mmap_api {
+@@ -32,7 +32,6 @@ enum pci_mmap_api {
  int pci_mmap_fits(struct pci_dev *pdev, int resno, struct vm_area_struct *vmai,
  		  enum pci_mmap_api mmap_api);
  #endif
@@ -32,13 +32,13 @@ index d1182c4..81b3eac 100644
  /**
   * struct pci_platform_pm_ops - Firmware PM callbacks
 diff --git a/include/linux/pci.h b/include/linux/pci.h
-index c9b4523..b51a76d 100644
+index e89c7ee..7d9d0b1 100644
 --- a/include/linux/pci.h
 +++ b/include/linux/pci.h
-@@ -923,6 +923,7 @@ int pcie_get_readrq(struct pci_dev *dev);
- int pcie_set_readrq(struct pci_dev *dev, int rq);
- int pcie_get_mps(struct pci_dev *dev);
+@@ -1018,6 +1018,7 @@ int pcie_get_mps(struct pci_dev *dev);
  int pcie_set_mps(struct pci_dev *dev, int mps);
+ int pcie_get_minimum_link(struct pci_dev *dev, enum pci_bus_speed *speed,
+ 			  enum pcie_link_width *width);
 +int pci_probe_reset_function(struct pci_dev *dev);
  int __pci_reset_function(struct pci_dev *dev);
  int __pci_reset_function_locked(struct pci_dev *dev);

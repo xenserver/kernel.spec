@@ -23,10 +23,10 @@ this.
 
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
 diff --git a/drivers/xen/xen-pciback/pci_stub.c b/drivers/xen/xen-pciback/pci_stub.c
-index 4e8ba38..d6c29aa 100644
+index 258b7c3..00197ad 100644
 --- a/drivers/xen/xen-pciback/pci_stub.c
 +++ b/drivers/xen/xen-pciback/pci_stub.c
-@@ -14,6 +14,7 @@
+@@ -17,6 +17,7 @@
  #include <linux/wait.h>
  #include <linux/sched.h>
  #include <linux/atomic.h>
@@ -34,7 +34,7 @@ index 4e8ba38..d6c29aa 100644
  #include <xen/events.h>
  #include <asm/xen/pci.h>
  #include <asm/xen/hypervisor.h>
-@@ -60,6 +61,114 @@ static LIST_HEAD(pcistub_devices);
+@@ -63,6 +64,114 @@ static LIST_HEAD(pcistub_devices);
  static int initialize_devices;
  static LIST_HEAD(seized_devices);
  
@@ -106,7 +106,7 @@ index 4e8ba38..d6c29aa 100644
 +{
 +	struct pci_dev *pdev = to_pci_dev(dev);
 +	unsigned long val;
-+	ssize_t result = strict_strtoul(buf, 0, &val);
++	ssize_t result = kstrtoul(buf, 0, &val);
 +
 +	if (result < 0)
 +		return result;
@@ -149,7 +149,7 @@ index 4e8ba38..d6c29aa 100644
  static struct pcistub_device *pcistub_device_alloc(struct pci_dev *dev)
  {
  	struct pcistub_device *psdev;
-@@ -100,7 +209,8 @@ static void pcistub_device_release(struct kref *kref)
+@@ -103,7 +212,8 @@ static void pcistub_device_release(struct kref *kref)
  	/* Call the reset function which does not take lock as this
  	 * is called from "unbind" which takes a device_lock mutex.
  	 */
@@ -157,18 +157,18 @@ index 4e8ba38..d6c29aa 100644
 +	__pcistub_reset_function(psdev->dev);
 +
  	if (pci_load_and_free_saved_state(dev, &dev_data->pci_saved_state))
- 		dev_dbg(&dev->dev, "Could not reload PCI state\n");
+ 		dev_info(&dev->dev, "Could not reload PCI state\n");
  	else
-@@ -268,7 +378,7 @@ void pcistub_put_pci_dev(struct pci_dev *dev)
- 	/* This is OK - we are running from workqueue context
- 	 * and want to inhibit the user from fiddling with 'reset'
+@@ -281,7 +391,7 @@ void pcistub_put_pci_dev(struct pci_dev *dev)
+ 	 * (so it's ready for the next domain)
  	 */
--	pci_reset_function(dev);
-+	pcistub_reset_function(dev);
- 	pci_restore_state(psdev->dev);
+ 	device_lock_assert(&dev->dev);
+-	__pci_reset_function_locked(dev);
++	__pcistub_reset_function(dev);
  
- 	/* This disables the device. */
-@@ -392,7 +502,7 @@ static int pcistub_init_device(struct pci_dev *dev)
+ 	dev_data = pci_get_drvdata(dev);
+ 	ret = pci_load_saved_state(dev, dev_data->pci_saved_state);
+@@ -415,7 +525,7 @@ static int pcistub_init_device(struct pci_dev *dev)
  		dev_err(&dev->dev, "Could not store PCI conf saved state!\n");
  	else {
  		dev_dbg(&dev->dev, "resetting (FLR, D3, etc) the device\n");
@@ -177,7 +177,7 @@ index 4e8ba38..d6c29aa 100644
  		pci_restore_state(dev);
  	}
  	/* Now disable the device (this also ensures some private device
-@@ -401,6 +511,10 @@ static int pcistub_init_device(struct pci_dev *dev)
+@@ -424,6 +534,10 @@ static int pcistub_init_device(struct pci_dev *dev)
  	dev_dbg(&dev->dev, "reset device\n");
  	xen_pcibk_reset_device(dev);
  
@@ -185,10 +185,10 @@ index 4e8ba38..d6c29aa 100644
 +	if (err < 0)
 +		goto config_release;
 +
- 	dev->dev_flags |= PCI_DEV_FLAGS_ASSIGNED;
+ 	pci_set_dev_assigned(dev);
  	return 0;
  
-@@ -526,6 +640,8 @@ static void pcistub_remove(struct pci_dev *dev)
+@@ -551,6 +665,8 @@ static void pcistub_remove(struct pci_dev *dev)
  
  	dev_dbg(&dev->dev, "removing\n");
  
@@ -198,10 +198,10 @@ index 4e8ba38..d6c29aa 100644
  
  	xen_pcibk_config_quirk_release(dev);
 diff --git a/drivers/xen/xen-pciback/pciback.h b/drivers/xen/xen-pciback/pciback.h
-index f72af87..708ade9 100644
+index 4d529f3..e9c7534 100644
 --- a/drivers/xen/xen-pciback/pciback.h
 +++ b/drivers/xen/xen-pciback/pciback.h
-@@ -42,6 +42,7 @@ struct xen_pcibk_device {
+@@ -43,6 +43,7 @@ struct xen_pcibk_device {
  struct xen_pcibk_dev_data {
  	struct list_head config_fields;
  	struct pci_saved_state *pci_saved_state;
