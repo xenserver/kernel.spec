@@ -111,11 +111,6 @@ xen-ioemu-inject-msi.patch
 kexec-reserve-crashkernel-region.patch
 
 #
-# Debugging/hacks
-#
-#0001-xen-oprofile-Patch-from-Michael-Petullo.patch
-
-#
 # Kernel Configuration.
 #
 kernel-configuration
