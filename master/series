@@ -35,52 +35,13 @@ blktap2.patch
 #
 # Xen
 # 
-# mmapbatch-performance-improvment.patch
-# 0001-xen-install-xen-gntdev.h-and-xen-gntalloc.h.patch
-# xenbus_xs_errors.patch
-x86-fix-xen-save-fl.patch
 0001-x86-xen-add-reschedule-point-when-mapping-foreign-GF.patch
 
 # Balloon memory hotplug  
-# 0001-x86-xen-fix-set_phys_to_machine-when-the-entry-is-id.patch
-# 0002-x86-xen-replace-p2m_mid_identity-when-allocating-a-n.patch
-# 0003-mm-memory-hotplug-with-an-existing-resource.patch
-# 0003-x86-xen-discard-RAM-regions-above-the-maximum-reserv.patch
-# 0001-xen-balloon-before-adding-hotplugged-memory-set-fram.patch
-# 0004-xen-balloon-find-non-conflicting-regions-to-place-ho.patch
-# 0005-xen-balloon-rationalize-memory-hotplug-stats.patch
-# 0006-xen-balloon-only-hotplug-additional-memory-if-requir.patch
-# 0007-xen-balloon-make-alloc_xenballoon_pages-always-alloc.patch
-# 0008-xen-balloon-use-hotplugged-pages-for-foreign-mapping.patch
 xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
-# xen-balloon-allocate-p2m-entries.patch
 
 # Blkback
 blkback-debug-ring.diff
-
-# FIFO-based event channel ABI
-#0001-xen-events-refactor-retrigger_dynirq-and-resend_irq_.patch
-#0002-xen-events-remove-unnecessary-init_evtchn_cpu_bindin.patch
-#0003-xen-events-introduce-test_and_set_mask.patch
-#0004-xen-events-replace-raw-bit-ops-with-functions.patch
-#0005-xen-events-move-drivers-xen-events.c-into-drivers-xe.patch
-#0006-xen-events-move-2-level-specific-code-into-its-own-f.patch
-#0007-xen-events-add-struct-evtchn_ops-for-the-low-level-p.patch
-#0008-xen-events-allow-setup-of-irq_info-to-fail.patch
-#0009-xen-events-add-a-evtchn_op-for-port-setup.patch
-#0010-xen-events-Refactor-evtchn_to_irq-array-to-be-dynami.patch
-#0011-xen-events-add-xen_evtchn_mask_all.patch
-#0012-xen-evtchn-support-more-than-4096-ports.patch
-#0013-xen-events-Add-the-hypervisor-interface-for-the-FIFO.patch
-#0014-xen-events-allow-event-channel-priority-to-be-set.patch
-#0015-xen-x86-set-VIRQ_TIMER-priority-to-maximum.patch
-#0016-xen-events-use-the-FIFO-based-ABI-if-available.patch
-#fifo_page_fix.patch
-
-# Event channels
-#0001-xen-events-don-t-bind-non-percpu-VIRQs-with-percpu-c.patch
-#0001-xen-evtchn-dynamically-grow-pending-event-channel-ri.patch
-#0002-xen-evtchn-fix-ring-resize-when-binding-new-events.patch
 
 # pciback
 #0001-pci-export-pci_probe_reset_function.patch
@@ -88,30 +49,12 @@ blkback-debug-ring.diff
 pciback-disable-root-port-aer.patch
 pciback-mask-root-port-comp-timeout.patch
 
-# Preemptible privcmd hypercalls
-#0001-x86-xen-allow-privcmd-hypercalls-to-be-preempted.patch
-
 # Grant table
 xen-gntdev-grant-copy.patch
-#limit-grant-maps-to-ballooned-pages-only.patch
-#add_foreign_page_identification.patch
-#safe_grant_unmap.patch
-#0001-mm-provide-an-alternate-set-of-pages-for-userspace-m.patch
-# DROP 0002-xen-gntdev-mark-userspace-PTEs-as-special-on-x86-PV-.patch
-# DROP 0003-xen-gntdev-provide-a-set-of-pages-for-the-VMA.patch
-#0004-x86-xen-remove-the-M2P-override.patch
 
 # Netback (mostly)
-#netback-xenvif_idx_release-race-fix.patch
-#0001-xen-netback-return-correct-ethtool-stats.patch
-#0002-xen-netback-unref-frags-when-handling-a-from-guest-s.patch
-#0001-xen-netback-Properly-initialize-credit_bytes.patch
-#0001-xen-netback-Allocate-fraglist-early-to-avoid-complex.patch
 0001-xen-netback-delete-NAPI-instance-when-queue-fails-to.patch
-#0002-xen-netback-Check-queue-allocation-succeeds.patch
 0003-xen-netback-free-queues-after-freeing-the-net-device.patch
-#0001-xen-netback-Wake-dealloc-thread-after-completing-zer.patch
-#0001-xen-netback-require-fewer-guest-Rx-slots-when-not-us.patch
 #0002-xen-netback-use-skb-to-determine-number-of-required-.patch
 0003-xen-netback-check-for-guest-Rx-req-prod-overflow.patch
 xen-netback-record-rx-queue-for-skb.patch
@@ -122,20 +65,6 @@ xen-netback-record-rx-queue-for-skb.patch
 xen-blkback-Complete-IO-before-freeing-persistent-gr.patch
 xen-blkback-Don-t-use-persistent-grants.patch
 
-# nvme driver backport
-#backport-nvme-driver-from-3.17.patch
-#nvme-driver-fixes-to-build-3.10.patch
-#nvme-zero-sg_io_hdr_msg_status-field.patch
-#CP-14017-update-nvme-driver.patch
-
-# GFS2 backport from RHEL 7.2
-#backport-rhel7.2-list_lru.patch
-#backport-rhel7.2-lockref.patch
-#backport-rhel7.2-gfs2.patch
-
-# EFI
-#0001-efivarfs-Ensure-VariableName-is-NULL-terminated.patch
-
 # PCI
 0001-PCI-update-VPD-size-with-correct-length.patch
 #no-flr-quirk.patch
@@ -144,15 +73,6 @@ xen-blkback-Don-t-use-persistent-grants.patch
 0004-Check-uniqueid-for-SMB2-and-return-ESTALE-if-necessa.patch
 #cifs-o_direct-loose-cache.patch
 #cifs-revalidate-loose-mapping.patch
-
-#netback-xsa155.patch
-#pciback-xsa155.patch
-#blkback-xsa155.patch
-#pciback-xsa-157-1.patch
-#pciback-xsa-157-2.patch
-#pciback-xsa-157-3.patch
-#pciback-xsa-157-4.patch
-#pciback-xsa-157-5.patch
 
 #
 # Local patches.
