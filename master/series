@@ -3,6 +3,12 @@
 #
 # b7a584598aea7ca73140cb87b40319944dd3393f (4.6-rc1)
 # 0001-x86-iopl-64-Properly-context-switch-IOPL-on-Xen-PV.patch
+# 99a2dea50d5deff134b6c346f53a3ad1f583ee96 (4.5-rc1)
+0001-xen-netback-use-skb-to-determine-number-of-required-.patch
+# 4a658527271bce43afb1cf4feec89afe6716ca59 (4.5-rc1)
+0002-xen-netback-delete-NAPI-instance-when-queue-fails-to.patch
+# 9c6f3ffe8200327d1cf2aad2ff2b414adaacbe96 (4.5-rc1)
+0003-xen-netback-free-queues-after-freeing-the-net-device.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
@@ -53,9 +59,6 @@ pciback-mask-root-port-comp-timeout.patch
 xen-gntdev-grant-copy.patch
 
 # Netback (mostly)
-0001-xen-netback-delete-NAPI-instance-when-queue-fails-to.patch
-0003-xen-netback-free-queues-after-freeing-the-net-device.patch
-#0002-xen-netback-use-skb-to-determine-number-of-required-.patch
 0003-xen-netback-check-for-guest-Rx-req-prod-overflow.patch
 xen-netback-record-rx-queue-for-skb.patch
 0001-xen-netback-Use-smaller-batches-of-copy-gops.patch

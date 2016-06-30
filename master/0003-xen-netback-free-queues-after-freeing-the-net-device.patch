@@ -1,6 +1,6 @@
-From 83df4f76dad37423dc730e6b7f8f7a035799510a Mon Sep 17 00:00:00 2001
+From 9c6f3ffe8200327d1cf2aad2ff2b414adaacbe96 Mon Sep 17 00:00:00 2001
 From: David Vrabel <david.vrabel@citrix.com>
-Date: Mon, 6 Jul 2015 16:15:55 +0100
+Date: Fri, 15 Jan 2016 14:55:36 +0000
 Subject: [PATCH 3/3] xen-netback: free queues after freeing the net device
 
 If a queue still has a NAPI instance added to the net device, freeing
@@ -10,15 +10,16 @@ The shouldn't ever happen because we disconnect and tear down all queues
 before freeing the net device, but doing this makes it obviously safe.
 
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
+Signed-off-by: David S. Miller <davem@davemloft.net>
 ---
- drivers/net/xen-netback/interface.c |   16 +++++-----------
+ drivers/net/xen-netback/interface.c | 16 +++++-----------
  1 file changed, 5 insertions(+), 11 deletions(-)
 
 diff --git a/drivers/net/xen-netback/interface.c b/drivers/net/xen-netback/interface.c
-index d58cd04..624765f 100644
+index 3bba6ce..f5231a2 100644
 --- a/drivers/net/xen-netback/interface.c
 +++ b/drivers/net/xen-netback/interface.c
-@@ -669,22 +669,16 @@ void xenvif_deinit_queue(struct xenvif_queue *queue)
+@@ -685,22 +685,16 @@ void xenvif_deinit_queue(struct xenvif_queue *queue)
  
  void xenvif_free(struct xenvif *vif)
  {
@@ -47,5 +48,5 @@ index d58cd04..624765f 100644
  	module_put(THIS_MODULE);
  }
 -- 
-1.7.10.4
+2.1.4
 
