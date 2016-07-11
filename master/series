@@ -106,7 +106,7 @@ xen-ioemu-inject-msi.patch
 #intel-gvt-g-enable-out-of-tree-compile.patch
 
 # PV-IOMMU support
-#pv-iommu-support.patch
+pv-iommu-support.patch
 kexec-reserve-crashkernel-region.patch
 
 #
