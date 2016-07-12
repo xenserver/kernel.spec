@@ -7,6 +7,12 @@
 0002-xen-netback-delete-NAPI-instance-when-queue-fails-to.patch
 # 9c6f3ffe8200327d1cf2aad2ff2b414adaacbe96 (4.5-rc1)
 0003-xen-netback-free-queues-after-freeing-the-net-device.patch
+# 9eb45d5cc541142896f5fe7896d824c1091197c9 (4.6-rc1)
+0001-PCI-Update-VPD-definitions.patch
+# c5563887a96912f84efe5c1322bfbc4f9a30e882 (4.6-rc1)
+0002-PCI-Use-bitfield-instead-of-bool-for-struct-pci_vpd_.patch
+# 104daa71b39614343929e1982170d5fcb0569bb5 (4.6-rc1)
+0003-PCI-Determine-actual-VPD-size-on-first-access.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
@@ -67,7 +73,6 @@ xen-blkback-Complete-IO-before-freeing-persistent-gr.patch
 xen-blkback-Don-t-use-persistent-grants.patch
 
 # PCI
-0001-PCI-update-VPD-size-with-correct-length.patch
 no-flr-quirk.patch
 
 # CIFS read caching patches
