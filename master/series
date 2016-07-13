@@ -13,6 +13,10 @@
 0002-PCI-Use-bitfield-instead-of-bool-for-struct-pci_vpd_.patch
 # 104daa71b39614343929e1982170d5fcb0569bb5 (4.6-rc1)
 0003-PCI-Determine-actual-VPD-size-on-first-access.patch
+# 882137c4d64175e2bb38cd842e25d54e6de31da8 (4.5-rc1)
+0001-cifs-Allow-using-O_DIRECT-with-cache-loose.patch
+# a108471b5730b52017e73b58c9f486319d2ac308 (4.5-rc1)
+0002-cifs-Check-uniqueid-for-SMB2-and-return-ESTALE-if-ne.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
@@ -77,11 +81,6 @@ xen-blkback-Don-t-use-persistent-grants.patch
 
 # PCI
 no-flr-quirk.patch
-
-# CIFS read caching patches
-0004-Check-uniqueid-for-SMB2-and-return-ESTALE-if-necessa.patch
-#cifs-o_direct-loose-cache.patch
-#cifs-revalidate-loose-mapping.patch
 
 #
 # Local patches.
