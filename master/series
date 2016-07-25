@@ -17,6 +17,8 @@
 0001-cifs-Allow-using-O_DIRECT-with-cache-loose.patch
 # a108471b5730b52017e73b58c9f486319d2ac308 (4.5-rc1)
 0002-cifs-Check-uniqueid-for-SMB2-and-return-ESTALE-if-ne.patch
+# 702f926067d2a4b28c10a3c41a1172dd62d9e735 (4.7-rc1)
+0001-xen-x86-actually-allocate-legacy-interrupts-on-PV-gu.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
