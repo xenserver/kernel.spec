@@ -1,6 +1,6 @@
 diff --git a/buildconfigs/linux-defconfig_xen_x86_64 b/buildconfigs/linux-defconfig_xen_x86_64
 new file mode 100644
-index 0000000..cb94b66
+index 0000000..82fa813
 --- /dev/null
 +++ b/buildconfigs/linux-defconfig_xen_x86_64
 @@ -0,0 +1,4353 @@
@@ -1511,7 +1511,7 @@ index 0000000..cb94b66
 +# CONFIG_SCSI_CXGB3_ISCSI is not set
 +# CONFIG_SCSI_CXGB4_ISCSI is not set
 +# CONFIG_SCSI_BNX2_ISCSI is not set
-+# CONFIG_SCSI_BNX2X_FCOE is not set
++CONFIG_SCSI_BNX2X_FCOE=m
 +# CONFIG_BE2ISCSI is not set
 +CONFIG_BLK_DEV_3W_XXXX_RAID=m
 +CONFIG_SCSI_HPSA=m
@@ -1595,7 +1595,7 @@ index 0000000..cb94b66
 +CONFIG_SCSI_PMCRAID=m
 +CONFIG_SCSI_PM8001=m
 +CONFIG_SCSI_BFA_FC=m
-+# CONFIG_SCSI_CHELSIO_FCOE is not set
++CONFIG_SCSI_CHELSIO_FCOE=m
 +CONFIG_SCSI_DH=y
 +CONFIG_SCSI_DH_RDAC=m
 +CONFIG_SCSI_DH_HP_SW=m
