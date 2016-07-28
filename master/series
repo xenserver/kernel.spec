@@ -103,9 +103,9 @@ CP-9457-blkback-kthread-pid.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 
 # Local bonding and bridging patches
-#bonding-balance-slb.patch
-#bonding-no-updelay-on-first-active-slave.patch
-#bridge-lock-fdb-after-garp.patch
+bonding-balance-slb.patch
+bonding-no-updelay-on-first-active-slave.patch
+bridge-lock-fdb-after-garp.patch
 
 # In-kernel device emulator support
 xen-ioemu-inject-msi.patch
