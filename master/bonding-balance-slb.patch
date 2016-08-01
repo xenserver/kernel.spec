@@ -422,6 +422,27 @@ index 313a8d3..d50d933 100644
  void bond_alb_deinitialize(struct bonding *bond);
  int bond_alb_init_slave(struct bonding *bond, struct slave *slave);
  void bond_alb_deinit_slave(struct bonding *bond, struct slave *slave);
+diff --git a/include/net/bonding.h b/include/net/bonding.h
+index 93abe5f..b660b2c 100644
+--- a/include/net/bonding.h
++++ b/include/net/bonding.h
+@@ -278,12 +278,14 @@ static inline bool bond_should_override_tx_queue(struct bonding *bond)
+ static inline bool bond_is_lb(const struct bonding *bond)
+ {
+ 	return BOND_MODE(bond) == BOND_MODE_TLB ||
+-	       BOND_MODE(bond) == BOND_MODE_ALB;
++	       BOND_MODE(bond) == BOND_MODE_ALB ||
++	       BOND_MODE(bond) == BOND_MODE_SLB;
+ }
+ 
+ static inline bool bond_is_nondyn_tlb(const struct bonding *bond)
+ {
+-	return (BOND_MODE(bond) == BOND_MODE_TLB)  &&
++	return (BOND_MODE(bond) == BOND_MODE_TLB
++		|| BOND_MODE(bond) == BOND_MODE_SLB) &&
+ 	       (bond->params.tlb_dynamic_lb == 0);
+ }
+ 
 diff --git a/include/uapi/linux/if_bonding.h b/include/uapi/linux/if_bonding.h
 index 9635a62..ae088fb 100644
 --- a/include/uapi/linux/if_bonding.h
