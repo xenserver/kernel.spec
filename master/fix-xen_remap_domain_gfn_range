@@ -1,0 +1,15 @@
+diff --git a/arch/x86/xen/mmu.c b/arch/x86/xen/mmu.c
+index 864da43..9696a4d 100644
+--- a/arch/x86/xen/mmu.c
++++ b/arch/x86/xen/mmu.c
+@@ -2952,8 +2952,8 @@ struct vm_struct * xen_remap_domain_mfn_range_in_kernel(unsigned long mfn,
+ 
+ 	prot = __pgprot(pgprot_val(PAGE_KERNEL));
+ 
+-	err =  __xen_remap_domain_mfn_range(&init_mm, addr,
+-	                                    &mfn, nr, true, prot, domid, NULL);
++	err =  xen_remap_domain_gfn_range(init_mm.mmap, addr,
++	                                    mfn, nr, prot, domid, NULL);
+ 	if (err)
+ 	goto err;
+ 

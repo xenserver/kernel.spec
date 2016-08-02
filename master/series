@@ -114,8 +114,19 @@ CP-13181-net-openvswitch-add-dropping-of-fip-and-lldp.patch
 xen-ioemu-inject-msi.patch
 
 # Intel GVT-g support patches
-#intel-gvt-g-kernel-support.patch
-#intel-gvt-g-enable-out-of-tree-compile.patch
+drm-intel-87074657 #+drm
+0001-signals-kill-block_all_signals-and-unblock_all_signa.patch #+drm
+fix-gfp-flags #+drm
+
+0001-drm-i915-skl-Add-SKL-GT4-PCI-IDs.patch #+drm
+update-skylake-stepping-info #+drm
+
+#
+# Further GVT-g DRM patches
+#
+build-mipi-dsi-as-a-module.patch
+intel-gvt-g-kernel-support.patch
+intel-gvt-g-enable-out-of-tree-compile.patch
 
 # PV-IOMMU support
 pv-iommu-support.patch
@@ -125,4 +136,5 @@ kexec-reserve-crashkernel-region.patch
 # Kernel Configuration.
 #
 kernel-configuration
+drm-configuration #+drm
 abi-version

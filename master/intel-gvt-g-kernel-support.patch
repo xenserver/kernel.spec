@@ -1,5 +1,97 @@
+diff --git a/arch/x86/xen/mmu.c b/arch/x86/xen/mmu.c
+index cb5e266..6e49f82 100644
+--- a/arch/x86/xen/mmu.c
++++ b/arch/x86/xen/mmu.c
+@@ -2932,3 +2932,87 @@ int xen_unmap_domain_gfn_range(struct vm_area_struct *vma,
+ #endif
+ }
+ EXPORT_SYMBOL_GPL(xen_unmap_domain_gfn_range);
++
++/* Note: here 'mfn' is actually gfn!!! */
++struct vm_struct * xen_remap_domain_mfn_range_in_kernel(unsigned long mfn,
++		int nr, unsigned domid)
++{
++	struct vm_struct *area;
++	struct remap_data rmd;
++	struct mmu_update mmu_update[REMAP_BATCH_SIZE];
++	int batch;
++	unsigned long range, addr;
++	pgprot_t prot;
++	int err;
++
++	WARN_ON(in_interrupt() || irqs_disabled());
++
++	area = alloc_vm_area(nr << PAGE_SHIFT, NULL);
++	if (!area)
++		return NULL;
++
++	addr = (unsigned long)area->addr;
++
++	prot = __pgprot(pgprot_val(PAGE_KERNEL));
++
++	rmd.mfn = &mfn;
++	rmd.prot = prot;
++
++	while (nr) {
++		batch = min(REMAP_BATCH_SIZE, nr);
++		range = (unsigned long)batch << PAGE_SHIFT;
++
++		rmd.mmu_update = mmu_update;
++		err = apply_to_page_range(&init_mm, addr, range,
++					  remap_area_mfn_pte_fn, &rmd);
++		if (err || HYPERVISOR_mmu_update(mmu_update, batch, NULL, domid) < 0)
++			goto err;
++
++		nr -= batch;
++		addr += range;
++	}
++
++	xen_flush_tlb_all();
++	return area;
++err:
++	free_vm_area(area);
++	xen_flush_tlb_all();
++	return NULL;
++}
++EXPORT_SYMBOL_GPL(xen_remap_domain_mfn_range_in_kernel);
++
++void xen_unmap_domain_mfn_range_in_kernel(struct vm_struct *area, int nr,
++		unsigned domid)
++{
++	struct remap_data rmd;
++	struct mmu_update mmu_update[REMAP_BATCH_SIZE];
++	int batch;
++	unsigned long range, addr = (unsigned long)area->addr;
++#define INVALID_MFN (~0UL)
++	unsigned long invalid_mfn = INVALID_MFN;
++	int err;
++
++	WARN_ON(in_interrupt() || irqs_disabled());
++
++	rmd.mfn = &invalid_mfn;
++	rmd.prot = PAGE_NONE;
++
++	while (nr) {
++		batch = min(REMAP_BATCH_SIZE, nr);
++		range = (unsigned long)batch << PAGE_SHIFT;
++
++		rmd.mmu_update = mmu_update;
++		err = apply_to_page_range(&init_mm, addr, range,
++					  remap_area_mfn_pte_fn, &rmd);
++		BUG_ON(err);
++		BUG_ON(HYPERVISOR_mmu_update(mmu_update, batch, NULL, domid) < 0);
++
++		nr -= batch;
++		addr += range;
++	}
++
++	free_vm_area(area);
++	xen_flush_tlb_all();
++}
++EXPORT_SYMBOL_GPL(xen_unmap_domain_mfn_range_in_kernel);
++
 diff --git a/arch/x86/include/asm/xen/hypercall.h b/arch/x86/include/asm/xen/hypercall.h
-index 7d3cbfb..ed335cb 100644
+index f184df1..1db95b7 100644
 --- a/arch/x86/include/asm/xen/hypercall.h
 +++ b/arch/x86/include/asm/xen/hypercall.h
 @@ -49,6 +49,7 @@
@@ -26,10 +118,10 @@ index 7d3cbfb..ed335cb 100644
  	struct tmem_op *op)
  {
 diff --git a/arch/x86/include/asm/xen/interface.h b/arch/x86/include/asm/xen/interface.h
-index fd9cb76..0b687be 100644
+index 62ca03e..496ecee 100644
 --- a/arch/x86/include/asm/xen/interface.h
 +++ b/arch/x86/include/asm/xen/interface.h
-@@ -57,6 +57,7 @@ typedef unsigned long xen_ulong_t;
+@@ -86,6 +86,7 @@ typedef long xen_long_t;
  /* Guest handles for primitive C types. */
  __DEFINE_GUEST_HANDLE(uchar, unsigned char);
  __DEFINE_GUEST_HANDLE(uint,  unsigned int);
@@ -37,73 +129,11 @@ index fd9cb76..0b687be 100644
  DEFINE_GUEST_HANDLE(char);
  DEFINE_GUEST_HANDLE(int);
  DEFINE_GUEST_HANDLE(void);
-diff --git a/arch/x86/xen/mmu.c b/arch/x86/xen/mmu.c
-index 897653d..334275f 100644
---- a/arch/x86/xen/mmu.c
-+++ b/arch/x86/xen/mmu.c
-@@ -2555,3 +2555,57 @@ int xen_unmap_domain_mfn_range(struct vm_area_struct *vma,
- 	return -EINVAL;
- }
- EXPORT_SYMBOL_GPL(xen_unmap_domain_mfn_range);
-+
-+/* Note: here 'mfn' is actually gfn!!! */
-+struct vm_struct * xen_remap_domain_mfn_range_in_kernel(unsigned long mfn,
-+		int nr, unsigned domid)
-+{
-+	struct vm_struct *area;
-+	unsigned long addr;
-+	pgprot_t prot;
-+	int err;
-+
-+	WARN_ON(in_interrupt() || irqs_disabled());
-+
-+	area = alloc_vm_area(nr << PAGE_SHIFT, NULL);
-+	if (!area)
-+		return NULL;
-+
-+	addr = (unsigned long)area->addr;
-+
-+	prot = __pgprot(pgprot_val(PAGE_KERNEL));
-+
-+	err =  __xen_remap_domain_mfn_range(&init_mm, addr,
-+	                                    &mfn, nr, true, prot, domid, NULL);
-+	if (err)
-+		goto err;
-+
-+	xen_flush_tlb_all();
-+	return area;
-+err:
-+	free_vm_area(area);
-+	xen_flush_tlb_all();
-+	return NULL;
-+}
-+EXPORT_SYMBOL_GPL(xen_remap_domain_mfn_range_in_kernel);
-+
-+void xen_unmap_domain_mfn_range_in_kernel(struct vm_struct *area, int nr,
-+		unsigned domid)
-+{
-+	unsigned long addr = (unsigned long)area->addr;
-+	int i;
-+	struct multicall_space mcs;
-+
-+	WARN_ON(in_interrupt() || irqs_disabled());
-+
-+	xen_mc_batch();
-+	for (i = 0; i < nr; i++, addr += PAGE_SIZE) {
-+		mcs = __xen_mc_entry(0);
-+		MULTI_update_va_mapping(mcs.mc, addr, VOID_PTE, 0);
-+	}
-+	xen_mc_issue(0);
-+
-+	free_vm_area(area);
-+	xen_flush_tlb_all();
-+}
-+EXPORT_SYMBOL_GPL(xen_unmap_domain_mfn_range_in_kernel);
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index f974165..e81a7c6 100644
+index fe3333a..43b2f14 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -2936,6 +2936,12 @@ static void fixup_debug_report(struct pci_dev *dev, ktime_t calltime,
+@@ -3019,6 +3019,12 @@ static void fixup_debug_report(struct pci_dev *dev, ktime_t calltime,
  	}
  }
  
@@ -116,14 +146,14 @@ index f974165..e81a7c6 100644
  /*
   * Some BIOS implementations leave the Intel GPU interrupts enabled,
   * even though no one is handling them (f.e. i915 driver is never loaded).
-@@ -2970,6 +2976,7 @@ static void disable_igfx_irq(struct pci_dev *dev)
+@@ -3052,6 +3058,7 @@ static void disable_igfx_irq(struct pci_dev *dev)
  DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_INTEL, 0x0102, disable_igfx_irq);
  DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_INTEL, 0x010a, disable_igfx_irq);
  DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_INTEL, 0x0152, disable_igfx_irq);
 +#endif
  
  /*
-  * Some devices may pass our check in pci_intx_mask_supported if
+  * PCI devices which are on Intel chips can skip the 10ms delay
 diff --git a/include/uapi/linux/connector.h b/include/uapi/linux/connector.h
 index 4cb2835..306a084 100644
 --- a/include/uapi/linux/connector.h
@@ -519,13 +549,14 @@ index b8ac3b3..d013548 100644
  /*
   * Prevent the balloon driver from changing the memory reservation
 diff --git a/include/xen/interface/vcpu.h b/include/xen/interface/vcpu.h
-index 87e6f8a..182267f 100644
+index b05288c..98d633e 100644
 --- a/include/xen/interface/vcpu.h
 +++ b/include/xen/interface/vcpu.h
-@@ -170,4 +170,49 @@ struct vcpu_register_vcpu_info {
- };
- DEFINE_GUEST_HANDLE_STRUCT(vcpu_register_vcpu_info);
+@@ -172,4 +172,50 @@ DEFINE_GUEST_HANDLE_STRUCT(vcpu_register_vcpu_info);
  
+ /* Send an NMI to the specified VCPU. @extra_arg == NULL. */
+ #define VCPUOP_send_nmi             11
++
 +
 +/* Request an I/O emulation for the specified VCPU. */
 +#define VCPUOP_request_io_emulation       14
@@ -556,27 +587,27 @@ index 87e6f8a..182267f 100644
 +#define VCPUOP_sysdata_get_segment   0
 +#define VCPUOP_sysdata_read	     1
 +struct vcpu_sysdata_request {
-+    uint64_t      op_type;
-+    union {
-+	struct {
-+	    uint32_t     selector;
-+            uint32_t     pad1;
-+	    uint64_t     xdt_desc[2];
++	uint64_t      op_type;
++	union {
++		struct {
++			uint32_t     selector;
++			uint32_t     pad1;
++			uint64_t     xdt_desc[2];
++		};
++		struct {
++			uint64_t     src_addr;	/* linear address */
++			uint64_t     sys_data;
++			uint32_t     bytes;
++		};
 +	};
-+	struct {
-+	    uint64_t     src_addr;	/* linear address */
-+            uint64_t     sys_data;
-+            uint32_t     bytes;
-+	};
-+    };
 +};
 +
  #endif /* __XEN_PUBLIC_VCPU_H__ */
 diff --git a/include/xen/xen-ops.h b/include/xen/xen-ops.h
-index 4100eb8..0ec1906 100644
+index e4e214a..fa26e3b 100644
 --- a/include/xen/xen-ops.h
 +++ b/include/xen/xen-ops.h
-@@ -77,4 +77,8 @@ static inline void xen_preemptible_hcall_end(void)
+@@ -118,4 +118,8 @@ static inline void xen_preemptible_hcall_end(void)
  
  #endif /* CONFIG_PREEMPT */
  
