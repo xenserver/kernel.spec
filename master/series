@@ -77,6 +77,9 @@ xen-netback-record-rx-queue-for-skb.patch
 xen-blkback-Complete-IO-before-freeing-persistent-gr.patch
 xen-blkback-Don-t-use-persistent-grants.patch
 
+# Privcmd
+0001-xen-privcmd-add-ioctls-for-locking-unlocking-hyperca.patch
+
 #
 # Other
 #
