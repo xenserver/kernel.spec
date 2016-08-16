@@ -1,5 +1,5 @@
 diff --git a/drivers/block/xen-blkback/xenbus.c b/drivers/block/xen-blkback/xenbus.c
-index 1bf6762..783cd8c 100644
+index 1bf6762..f974a4a 100644
 --- a/drivers/block/xen-blkback/xenbus.c
 +++ b/drivers/block/xen-blkback/xenbus.c
 @@ -122,6 +122,11 @@ static void xen_update_blkif_status(struct xen_blkif *blkif)
@@ -14,17 +14,11 @@ index 1bf6762..783cd8c 100644
  }
  
  static struct xen_blkif *xen_blkif_alloc(domid_t domid)
-@@ -220,6 +225,13 @@ static int xen_blkif_disconnect(struct xen_blkif *blkif)
- 	struct pending_req *req, *n;
+@@ -221,6 +226,7 @@ static int xen_blkif_disconnect(struct xen_blkif *blkif)
  	int i = 0, j;
  
-+	if (blkif->be->dev) {
-+		int err = xenbus_rm(XBT_NIL,  blkif->be->dev->nodename, "kthread-pid");
-+		if (err &&
-+		    err != -ENOENT)
-+			xenbus_dev_fatal(blkif->be->dev, err, "removing kthread-pid");
-+	}
-+
  	if (blkif->xenblkd) {
++		xenbus_rm(XBT_NIL,  blkif->be->dev->nodename, "kthread-pid");
  		kthread_stop(blkif->xenblkd);
  		wake_up(&blkif->shutdown_wq);
+ 		blkif->xenblkd = NULL;
