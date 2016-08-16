@@ -108,6 +108,7 @@ x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 # Local bonding and bridging patches
 bonding-balance-slb.patch
 bridge-lock-fdb-after-garp.patch
+CP-13181-net-openvswitch-add-dropping-of-fip-and-lldp.patch
 
 # In-kernel device emulator support
 xen-ioemu-inject-msi.patch
