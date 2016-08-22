@@ -1,12 +1,12 @@
 diff --git a/buildconfigs/linux-defconfig_xen_x86_64 b/buildconfigs/linux-defconfig_xen_x86_64
 new file mode 100644
-index 0000000..b3bdf48
+index 0000000..dc20a5b
 --- /dev/null
 +++ b/buildconfigs/linux-defconfig_xen_x86_64
 @@ -0,0 +1,4356 @@
 +#
 +# Automatically generated file; DO NOT EDIT.
-+# Linux/x86 4.4.11 Kernel Configuration
++# Linux/x86_64 4.4.11 Kernel Configuration
 +#
 +CONFIG_64BIT=y
 +CONFIG_X86_64=y
@@ -4049,7 +4049,7 @@ index 0000000..b3bdf48
 +# CONFIG_DEBUG_ENTRY is not set
 +# CONFIG_DEBUG_NMI_SELFTEST is not set
 +# CONFIG_X86_DEBUG_STATIC_CPU_HAS is not set
-+CONFIG_X86_DEBUG_FPU=y
++# CONFIG_X86_DEBUG_FPU is not set
 +# CONFIG_PUNIT_ATOM_DEBUG is not set
 +
 +#
