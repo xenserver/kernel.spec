@@ -87,6 +87,9 @@ xen-blkback-Don-t-use-persistent-grants.patch
 # PCI
 no-flr-quirk.patch
 
+# Block
+block-loop-only-flush-on-close-if-attached.patch
+
 #
 # Local patches.
 #
