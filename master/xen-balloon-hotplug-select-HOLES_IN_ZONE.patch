@@ -1,8 +1,8 @@
 diff --git a/drivers/xen/Kconfig b/drivers/xen/Kconfig
-index 94ff724..765c1f2 100644
+index 73708ac..e283707 100644
 --- a/drivers/xen/Kconfig
 +++ b/drivers/xen/Kconfig
-@@ -30,6 +30,7 @@ config XEN_BALLOON_MEMORY_HOTPLUG
+@@ -29,6 +29,7 @@ config XEN_BALLOON_MEMORY_HOTPLUG
  	bool "Memory hotplug support for Xen balloon driver"
  	default n
  	depends on XEN_BALLOON && MEMORY_HOTPLUG
@@ -11,13 +11,16 @@ index 94ff724..765c1f2 100644
  	  Memory hotplug support for Xen balloon driver allows expanding memory
  	  available for the system above limit declared at system startup.
 diff --git a/mm/Kconfig b/mm/Kconfig
-index e742d06..67311fd 100644
+index 97a4e06..6f3d87f 100644
 --- a/mm/Kconfig
 +++ b/mm/Kconfig
-@@ -477,3 +477,6 @@ config FRONTSWAP
- 	  and swap data is stored as normal on the matching swap device.
+@@ -476,6 +476,9 @@ config FRONTSWAP
  
  	  If unsure, say Y to enable frontswap.
-+
+ 
 +config HOLES_IN_ZONE
 +        bool
++
+ config CMA
+ 	bool "Contiguous Memory Allocator"
+ 	depends on HAVE_MEMBLOCK && MMU
