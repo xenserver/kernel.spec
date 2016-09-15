@@ -174,6 +174,7 @@ make ${MAKEOPTS} INSTALL_HDR_PATH=$RPM_BUILD_ROOT/usr headers_install
 install -d -m 755 $RPM_BUILD_ROOT/usr/src/kernels/%{uname}-%{target}
 install -d -m 755 $RPM_BUILD_ROOT%{_rpmconfigdir}/macros.d
 install -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_rpmconfigdir}/macros.d
+echo '%%define kernel_version %{uname}' >>$RPM_BUILD_ROOT%{_rpmconfigdir}/macros.d/macros.kernel
 
 # Setup -devel links correctly
 SOURCE=/usr/src/kernels/%{uname}-%{target}
