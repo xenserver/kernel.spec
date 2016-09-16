@@ -91,6 +91,9 @@ no-flr-quirk.patch
 # Block
 block-loop-only-flush-on-close-if-attached.patch
 
+# Net
+0001-sunrpc-fix-write-space-race-causing-stalls.patch
+
 #
 # Local patches.
 #
