@@ -94,6 +94,9 @@ block-loop-only-flush-on-close-if-attached.patch
 # Net
 0001-sunrpc-fix-write-space-race-causing-stalls.patch
 
+# CIFS
+0001-cifs-Limit-the-overall-credit-acquired.patch
+
 #
 # Local patches.
 #
