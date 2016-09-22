@@ -1,12 +1,6 @@
 #
 # Backports from upstream
 #
-# 99a2dea50d5deff134b6c346f53a3ad1f583ee96 (4.5-rc1)
-0001-xen-netback-use-skb-to-determine-number-of-required-.patch
-# 4a658527271bce43afb1cf4feec89afe6716ca59 (4.5-rc1)
-0002-xen-netback-delete-NAPI-instance-when-queue-fails-to.patch
-# 9c6f3ffe8200327d1cf2aad2ff2b414adaacbe96 (4.5-rc1)
-0003-xen-netback-free-queues-after-freeing-the-net-device.patch
 # 9eb45d5cc541142896f5fe7896d824c1091197c9 (4.6-rc1)
 0001-PCI-Update-VPD-definitions.patch
 # c5563887a96912f84efe5c1322bfbc4f9a30e882 (4.6-rc1)
@@ -29,6 +23,56 @@
 0009-component-track-components-via-array-rather-than-lis.patch
 # ce657b1cddf1f88c56ae683efa7130341c92808b (4.5-rc1)
 0010-component-add-support-for-releasing-match-data.patch
+
+# Backport xen-netback net-next patches
+# 99a2dea50d5deff134b6c346f53a3ad1f583ee96 (4.5-rc1)
+0001-xen-netback-use-skb-to-determine-number-of-required-.patch
+# 4a658527271bce43afb1cf4feec89afe6716ca59 (4.5-rc1)
+0002-xen-netback-delete-NAPI-instance-when-queue-fails-to.patch
+# 9c6f3ffe8200327d1cf2aad2ff2b414adaacbe96 (4.5-rc1)
+0003-xen-netback-free-queues-after-freeing-the-net-device.patch
+# 22fae97d863679994b951799dd4bbe7afd95897b (4.6-rc1)
+0004-xen-netback-implement-dynamic-multicast-control.patch
+# 6b8abef5f833b03be1b5af491193477ad609ad35 (4.6-rc1)
+0001-xen-netback-re-import-canonical-netif-header.patch
+# 562abd39a1902745bdcab266c7824cd6c5bc34d3 (4.6-rc1)
+0005-xen-netback-support-multiple-extra-info-fragments-pa.patch
+# 8e4ee59c1e75b74966476dcc3552c3b30d2768e7 (4.6-rc1)
+0006-xen-netback-reduce-log-spam.patch
+# 72eec92accabe3ec34f27a9d3cd459bf5a877c33 (4.6)
+0007-xen-netback-fix-extra_info-handling-in-xenvif_tx_err.patch
+# 4e15ee2cb46fed730fe6f0195a86d44e5aeef129 (4.7-rc1)
+0008-xen-netback-add-control-ring-boilerplate.patch
+# 40d8abdee806d496a60ee607a6d01b1cd7fabaf0 (4.7-rc1)
+0009-xen-netback-add-control-protocol-implementation.patch
+# f07f989338587bc2b202f6e3c8e8468c450bd6a2 (4.7-rc1)
+0010-xen-netback-pass-hash-value-to-the-frontend.patch
+# c2d09fde7299f68f29e84fe5a415d5c1a7abae75 (4.7-rc1)
+0011-xen-netback-use-hash-value-from-the-frontend.patch
+# f86911e2de129fb3c8ca402c251138d12c4a9d37 (4.7-rc1)
+0012-xen-netback-correct-length-checks-on-hash-copy_ops.patch
+# c0fcded2e6879d817cec822b8513a2f6b6e4dfe9 (4.7-rc1)
+0013-xen-netback-only-deinitialized-hash-if-it-was-initia.patch
+# c0c64c152389ad73306b9b0796357210ec6d32ee
+0014-xen-netback-create-a-debugfs-node-for-hash-informati.patch
+# 1345b1ac57a1b85d73912bd13c2bad5f9f26df91
+0015-xen-netback-using-kfree_rcu-to-simplify-the-code.patch
+
+# Backport xen-netback candidate net-next patches
+# 092b3706502865201587c229d5b53a6964c9ea40
+0001-xen-netback-separate-guest-side-rx-code-into-separat.patch
+# ef013e72b66706c8c6ad41f491023a897c8553e4
+0002-xen-netback-retire-guest-rx-side-prefix-GSO-feature.patch
+# 41772ae4186bcde4e916d4db4071e46c70d7baad
+0003-xen-netback-refactor-guest-rx.patch
+# 91f1d98dc7f2e450ed92a25ee98c29e079b28452
+0004-xen-netback-immediately-wake-tx-queue-when-guest-rx-.patch
+# 79e39fc67de9c1309ecce71a0d61a33214c5bfc3
+0005-xen-netback-process-guest-rx-packets-in-batches.patch
+# 68f8f9bac1ed675283ce1c4552a436486fa8463a
+0006-xen-netback-batch-copies-for-multiple-to-guest-rx-pa.patch
+# 8c0655f9ba762114dc778dcd33697da34e25b232
+0007-xen-netback-add-fraglist-support-for-to-guest-rx.patch
 
 #
 # Build system integration
@@ -69,10 +113,7 @@ pciback-mask-root-port-comp-timeout.patch
 xen-gntdev-grant-copy.patch
 
 # Netback
-0003-xen-netback-check-for-guest-Rx-req-prod-overflow.patch
 xen-netback-record-rx-queue-for-skb.patch
-0001-xen-netback-Use-smaller-batches-of-copy-gops.patch
-0002-xen-netback-Add-fraglist-support-for-to-guest-rx.patch
 
 # Blkback
 xen-blkback-Complete-IO-before-freeing-persistent-gr.patch

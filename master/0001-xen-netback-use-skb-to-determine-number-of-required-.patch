@@ -16,7 +16,7 @@ packet length is then easy.
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 ---
- drivers/net/xen-netback/netback.c | 20 +++++++++-----------
+ drivers/net/xen-netback/netback.c |   20 +++++++++-----------
  1 file changed, 9 insertions(+), 11 deletions(-)
 
 diff --git a/drivers/net/xen-netback/netback.c b/drivers/net/xen-netback/netback.c
@@ -63,5 +63,5 @@ index 1049c34..61b97c3 100644
  		    (xenvif_rx_queue_stalled(queue)
  		     || xenvif_rx_queue_ready(queue)))
 -- 
-2.1.4
+1.7.10.4
 

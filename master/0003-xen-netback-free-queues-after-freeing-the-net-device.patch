@@ -12,7 +12,7 @@ before freeing the net device, but doing this makes it obviously safe.
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 ---
- drivers/net/xen-netback/interface.c | 16 +++++-----------
+ drivers/net/xen-netback/interface.c |   16 +++++-----------
  1 file changed, 5 insertions(+), 11 deletions(-)
 
 diff --git a/drivers/net/xen-netback/interface.c b/drivers/net/xen-netback/interface.c
@@ -48,5 +48,5 @@ index 3bba6ce..f5231a2 100644
  	module_put(THIS_MODULE);
  }
 -- 
-2.1.4
+1.7.10.4
 

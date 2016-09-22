@@ -10,7 +10,7 @@ the device.  Make sure we delete it in the error path.
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
 Signed-off-by: David S. Miller <davem@davemloft.net>
 ---
- drivers/net/xen-netback/interface.c | 1 +
+ drivers/net/xen-netback/interface.c |    1 +
  1 file changed, 1 insertion(+)
 
 diff --git a/drivers/net/xen-netback/interface.c b/drivers/net/xen-netback/interface.c
@@ -26,5 +26,5 @@ index e7bd63e..3bba6ce 100644
  	module_put(THIS_MODULE);
  	return err;
 -- 
-2.1.4
+1.7.10.4
 
