@@ -138,6 +138,10 @@ nullblk_3_13.patch
 0001-xen-grant-table-Refactor-gnttab_-un-map_refs-to-avoi.patch
 # a5ed3cee944abf2c80ae146b06f9055d7da03f94 (3.14)
 0001-err.h-use-bool-for-IS_ERR-and-IS_ERR_OR_NULL.patch
+# c6825c0976fa7893692e0e43b09740b419b23c09 (3.14-rc3)
+0001-netfilter-nf_conntrack-fix-RCU-race-in-nf_conntrack_.patch
+# e53376bef2cd97d3e3f61fdc677fb8da7d03d0da (3.14-rc3)
+0002-netfilter-nf_conntrack-don-t-release-a-conntrack-wit.patch
 # 93ae4f978ca7f26d17df915ac7afc919c1dd0353 (3.15-rc1)
 0001-CPU-hotplug-Provide-lockless-versions-of-callback-re.patch
 # 3289705fe2b429569f37730ecf660719b8924420 (3.15-rc1)
