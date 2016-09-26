@@ -146,6 +146,11 @@ pv-iommu-support.patch
 kexec-reserve-crashkernel-region.patch
 
 #
+# Debugging
+#
+CA-219663-privcmd-dump-pagetables-on-EFAULT.patch
+
+#
 # Kernel Configuration.
 #
 kernel-configuration
