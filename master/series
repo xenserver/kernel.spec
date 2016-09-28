@@ -109,6 +109,7 @@ CA-135938-nfs-disconnect-on-rpc-retry.patch
 CP-9457-blkback-kthread-pid.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 make-dev_load-noop.patch
+packet-call-fanout_release-while-UNREGISTERING-a-net.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
