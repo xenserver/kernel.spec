@@ -54,6 +54,7 @@ blktap2.patch
 
 # Balloon memory hotplug
 xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
+xen-balloon-Only-mark-a-page-as-managed-when-it-is-r.patch
 
 # Blkback
 blkback-debug-ring.diff
@@ -91,6 +92,12 @@ no-flr-quirk.patch
 # Block
 block-loop-only-flush-on-close-if-attached.patch
 
+# Net
+0001-sunrpc-fix-write-space-race-causing-stalls.patch
+
+# CIFS
+0001-cifs-Limit-the-overall-credit-acquired.patch
+
 #
 # Local patches.
 #
@@ -109,6 +116,7 @@ CA-135938-nfs-disconnect-on-rpc-retry.patch
 CP-9457-blkback-kthread-pid.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 make-dev_load-noop.patch
+mm-Ignore-zones-with-no-managed-pages.patch
 packet-call-fanout_release-while-UNREGISTERING-a-net.patch
 
 # Local bonding and bridging patches
