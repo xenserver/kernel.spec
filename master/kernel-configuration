@@ -1,9 +1,9 @@
 diff --git a/buildconfigs/linux-defconfig_xen_x86_64 b/buildconfigs/linux-defconfig_xen_x86_64
 new file mode 100644
-index 0000000..2b17631
+index 0000000..bf11b92
 --- /dev/null
 +++ b/buildconfigs/linux-defconfig_xen_x86_64
-@@ -0,0 +1,4362 @@
+@@ -0,0 +1,4363 @@
 +#
 +# Automatically generated file; DO NOT EDIT.
 +# Linux/x86_64 4.4.19 Kernel Configuration
@@ -1903,7 +1903,8 @@ index 0000000..2b17631
 +CONFIG_I40E_DCB=y
 +# CONFIG_I40E_FCOE is not set
 +CONFIG_I40EVF=m
-+# CONFIG_FM10K is not set
++CONFIG_FM10K=m
++# CONFIG_FM10K_VXLAN is not set
 +CONFIG_NET_VENDOR_I825XX=y
 +CONFIG_JME=m
 +CONFIG_NET_VENDOR_MARVELL=y
