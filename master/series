@@ -24,7 +24,7 @@
 # ce657b1cddf1f88c56ae683efa7130341c92808b (4.5-rc1)
 0010-component-add-support-for-releasing-match-data.patch
 
-# Backport xen-netback net-next patches
+# Backport xen-netback net patches
 # 99a2dea50d5deff134b6c346f53a3ad1f583ee96 (4.5-rc1)
 0001-xen-netback-use-skb-to-determine-number-of-required-.patch
 # 4a658527271bce43afb1cf4feec89afe6716ca59 (4.5-rc1)
@@ -57,8 +57,6 @@
 0014-xen-netback-create-a-debugfs-node-for-hash-informati.patch
 # 1345b1ac57a1b85d73912bd13c2bad5f9f26df91
 0015-xen-netback-using-kfree_rcu-to-simplify-the-code.patch
-
-# Backport xen-netback candidate net-next patches
 # 092b3706502865201587c229d5b53a6964c9ea40
 0001-xen-netback-separate-guest-side-rx-code-into-separat.patch
 # ef013e72b66706c8c6ad41f491023a897c8553e4
@@ -73,6 +71,8 @@
 0006-xen-netback-batch-copies-for-multiple-to-guest-rx-pa.patch
 # 8c0655f9ba762114dc778dcd33697da34e25b232
 0007-xen-netback-add-fraglist-support-for-to-guest-rx.patch
+# dfe4e84d6ddcc45859113e78cd5b26ecc8c97949
+0001-xen-netback-make-sure-that-hashes-are-not-send-to-un.patch
 
 #
 # Build system integration
