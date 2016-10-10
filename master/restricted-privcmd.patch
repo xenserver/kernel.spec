@@ -1,8 +1,8 @@
 diff --git a/drivers/xen/privcmd.c b/drivers/xen/privcmd.c
-index 57adf05..d821934 100644
+index df2e6f7..736efe0 100644
 --- a/drivers/xen/privcmd.c
 +++ b/drivers/xen/privcmd.c
-@@ -33,6 +33,10 @@
+@@ -32,6 +32,10 @@
  #include <xen/xen.h>
  #include <xen/privcmd.h>
  #include <xen/interface/xen.h>
@@ -13,25 +13,11 @@ index 57adf05..d821934 100644
  #include <xen/features.h>
  #include <xen/page.h>
  #include <xen/xen-ops.h>
-@@ -48,6 +52,9 @@ struct privcmd_data {
- 	struct rb_root hbuf_root;
- 	struct list_head hbuf_list;
- 	struct mutex hbuf_mutex;
-+
+@@ -43,19 +47,140 @@ MODULE_LICENSE("GPL");
+ 
+ #define PRIV_VMA_LOCKED ((void *)1)
+ 
 +#define UNRESTRICTED_DOMID ((domid_t)-1)
-+	domid_t restrict_domid;
- };
- 
- struct privcmd_hbuf {
-@@ -59,19 +66,144 @@ struct privcmd_hbuf {
- 	unsigned int count;
- };
- 
-+static bool privcmd_is_allowed(struct privcmd_data *priv, domid_t domid)
-+{
-+	return priv->restrict_domid == UNRESTRICTED_DOMID
-+		|| priv->restrict_domid == domid;
-+}
 +
  static int privcmd_vma_range_is_mapped(
                 struct vm_area_struct *vma,
@@ -39,8 +25,8 @@ index 57adf05..d821934 100644
                 unsigned long nr_pages);
  
 -static long privcmd_ioctl_hypercall(void __user *udata)
-+static long privcmd_ioctl_hypercall(struct privcmd_data *priv,
-+				    void __user *udata)
++static long privcmd_ioctl_hypercall(void __user *udata,
++                                    domid_t restrict_domid)
  {
 +#define DOMID_AT(type, field) do { \
 +	BUILD_BUG_ON(sizeof(type) > sizeof(u)); \
@@ -72,7 +58,7 @@ index 57adf05..d821934 100644
  		return -EFAULT;
  
 +	/* we must check domain we are using */
-+	if (priv->restrict_domid != UNRESTRICTED_DOMID) {
++	if (restrict_domid != UNRESTRICTED_DOMID) {
 +		/* default to invalid so on cases not handled we fail */
 +		domid_t domid = UNRESTRICTED_DOMID;
 +
@@ -162,14 +148,14 @@ index 57adf05..d821934 100644
 +			break;
 +		}
 +
-+		if (domid != priv->restrict_domid)
++		if (domid != restrict_domid)
 +			return -EACCES;
 +	}
 +
  	xen_preemptible_hcall_begin();
  	ret = privcmd_call(hypercall.op,
  			   hypercall.arg[0], hypercall.arg[1],
-@@ -79,6 +211,10 @@ static long privcmd_ioctl_hypercall(void __user *udata)
+@@ -63,6 +188,10 @@ static long privcmd_ioctl_hypercall(void __user *udata)
  			   hypercall.arg[4]);
  	xen_preemptible_hcall_end();
  
@@ -180,152 +166,146 @@ index 57adf05..d821934 100644
  	return ret;
  }
  
-@@ -245,7 +381,7 @@ static int mmap_gfn_range(void *data, void *state)
+@@ -229,7 +358,7 @@ static int mmap_gfn_range(void *data, void *state)
  	return 0;
  }
  
 -static long privcmd_ioctl_mmap(void __user *udata)
-+static long privcmd_ioctl_mmap(struct privcmd_data *priv, void __user *udata)
++static long privcmd_ioctl_mmap(void __user *udata, domid_t restrict_domid)
  {
  	struct privcmd_mmap mmapcmd;
  	struct mm_struct *mm = current->mm;
-@@ -261,6 +397,9 @@ static long privcmd_ioctl_mmap(void __user *udata)
+@@ -245,6 +374,10 @@ static long privcmd_ioctl_mmap(void __user *udata)
  	if (copy_from_user(&mmapcmd, udata, sizeof(mmapcmd)))
  		return -EFAULT;
  
-+	if (!privcmd_is_allowed(priv, mmapcmd.dom))
++	if (restrict_domid != UNRESTRICTED_DOMID &&
++	    restrict_domid != mmapcmd.dom)
 +		return -EACCES;
 +
  	rc = gather_array(&pagelist,
  			  mmapcmd.num, sizeof(struct privcmd_mmap_entry),
  			  mmapcmd.entry);
-@@ -432,7 +571,8 @@ static int alloc_empty_pages(struct vm_area_struct *vma, int numpgs)
+@@ -416,7 +549,8 @@ static int alloc_empty_pages(struct vm_area_struct *vma, int numpgs)
  
  static const struct vm_operations_struct privcmd_vm_ops;
  
 -static long privcmd_ioctl_mmap_batch(void __user *udata, int version)
-+static long privcmd_ioctl_mmap_batch(struct privcmd_data *priv, void __user *udata,
-+				     int version)
++static long privcmd_ioctl_mmap_batch(void __user *udata, int version,
++				     domid_t restrict_domid)
  {
  	int ret;
  	struct privcmd_mmapbatch_v2 m;
-@@ -462,6 +602,9 @@ static long privcmd_ioctl_mmap_batch(void __user *udata, int version)
+@@ -446,6 +580,9 @@ static long privcmd_ioctl_mmap_batch(void __user *udata, int version)
  		return -EINVAL;
  	}
  
-+	if (!privcmd_is_allowed(priv, m.dom))
++	if (restrict_domid != UNRESTRICTED_DOMID && restrict_domid != m.dom)
 +		return -EACCES;
 +
  	nr_pages = DIV_ROUND_UP(m.num, XEN_PFN_PER_PAGE);
  	if ((m.num <= 0) || (nr_pages > (LONG_MAX >> PAGE_SHIFT)))
  		return -EINVAL;
-@@ -718,6 +861,24 @@ static void privcmd_hbuf_erase_all(struct privcmd_data *priv)
- 	}
+@@ -548,29 +685,55 @@ out_unlock:
+ 	goto out;
  }
  
-+static int privcmd_ioctl_restrict_domid(struct privcmd_data *priv,
-+                                       void __user *udata)
++static inline domid_t privcmd_get_restrict_domid(const struct file *file)
 +{
-+	struct privcmd_restrict_domid prd;
++	return (domid_t) (long) file->private_data;
++}
 +
-+	if (copy_from_user(&prd, udata, sizeof(prd)))
-+		return -EFAULT;
-+
-+	if (prd.domid >= DOMID_FIRST_RESERVED)
-+		return -EINVAL;
-+	if (priv->restrict_domid != UNRESTRICTED_DOMID)
-+		return -EACCES;
-+
-+	priv->restrict_domid = prd.domid;
-+
-+	return 0;
++static inline void privcmd_set_restrict_domid(struct file *file,
++					      domid_t domid)
++{
++	file->private_data = (void*) (long) domid;
 +}
 +
  static long privcmd_ioctl(struct file *file,
  			  unsigned int cmd, unsigned long data)
  {
-@@ -727,19 +888,19 @@ static long privcmd_ioctl(struct file *file,
+ 	int ret = -ENOSYS;
+ 	void __user *udata = (void __user *) data;
++	domid_t restrict_domid = privcmd_get_restrict_domid(file);
  
  	switch (cmd) {
  	case IOCTL_PRIVCMD_HYPERCALL:
 -		ret = privcmd_ioctl_hypercall(udata);
-+		ret = privcmd_ioctl_hypercall(priv, udata);
++		ret = privcmd_ioctl_hypercall(udata, restrict_domid);
  		break;
  
  	case IOCTL_PRIVCMD_MMAP:
 -		ret = privcmd_ioctl_mmap(udata);
-+		ret = privcmd_ioctl_mmap(priv, udata);
++		ret = privcmd_ioctl_mmap(udata, restrict_domid);
  		break;
  
  	case IOCTL_PRIVCMD_MMAPBATCH:
 -		ret = privcmd_ioctl_mmap_batch(udata, 1);
-+		ret = privcmd_ioctl_mmap_batch(priv, udata, 1);
++		ret = privcmd_ioctl_mmap_batch(udata, 1, restrict_domid);
  		break;
  
  	case IOCTL_PRIVCMD_MMAPBATCH_V2:
 -		ret = privcmd_ioctl_mmap_batch(udata, 2);
-+		ret = privcmd_ioctl_mmap_batch(priv, udata, 2);
++		ret = privcmd_ioctl_mmap_batch(udata, 2, restrict_domid);
  		break;
  
- 	case IOCTL_PRIVCMD_HCALL_BUF_LOCK:
-@@ -750,6 +911,10 @@ static long privcmd_ioctl(struct file *file,
- 		ret = privcmd_ioctl_hcall_buf_unlock(priv, udata);
- 		break;
- 
-+	case IOCTL_PRIVCMD_RESTRICT_DOMID:
-+		ret = privcmd_ioctl_restrict_domid(priv, udata);
-+		break;
++	case IOCTL_PRIVCMD_RESTRICT_DOMID: {
++		privcmd_restrict_domid_t prd;
 +
++		if (restrict_domid != UNRESTRICTED_DOMID)
++			return -EACCES;
++		if (copy_from_user(&prd, udata, sizeof(prd)))
++			return -EFAULT;
++		if (prd.domid >= DOMID_FIRST_RESERVED)
++			return -EINVAL;
++		privcmd_set_restrict_domid(file, prd.domid);
++		ret = 0;
++		}
++		break;
++ 
  	default:
  		ret = -EINVAL;
  		break;
-@@ -835,6 +1000,8 @@ static int privcmd_open(struct inode *inode, struct file *file)
- 	INIT_LIST_HEAD(&priv->hbuf_list);
- 	mutex_init(&priv->hbuf_mutex);
+@@ -644,10 +807,17 @@ static int privcmd_vma_range_is_mapped(
+ 				   is_mapped_fn, NULL) != 0;
+ }
  
-+	priv->restrict_domid = UNRESTRICTED_DOMID;
++static int privcmd_open(struct inode *ino, struct file *filp)
++{
++	privcmd_set_restrict_domid(filp, UNRESTRICTED_DOMID);
++	return 0;
++}
 +
- 	file->private_data = priv;
+ const struct file_operations xen_privcmd_fops = {
+ 	.owner = THIS_MODULE,
+ 	.unlocked_ioctl = privcmd_ioctl,
+ 	.mmap = privcmd_mmap,
++	.open = privcmd_open,
+ };
+ EXPORT_SYMBOL_GPL(xen_privcmd_fops);
  
- 	return 0;
 diff --git a/include/uapi/xen/privcmd.h b/include/uapi/xen/privcmd.h
-index 425bd02..8c0e0ca 100644
+index 7ddeeda..7f830a0 100644
 --- a/include/uapi/xen/privcmd.h
 +++ b/include/uapi/xen/privcmd.h
-@@ -82,6 +82,10 @@ struct privcmd_hcall_buf {
- 	size_t len;
+@@ -77,6 +77,10 @@ struct privcmd_mmapbatch_v2 {
+ 	int __user *err;  /* array of error codes */
  };
  
-+struct privcmd_restrict_domid {
++typedef struct privcmd_restrict_domid {
 +	domid_t domid;
-+};
++} privcmd_restrict_domid_t;
 +
  /*
   * @cmd: IOCTL_PRIVCMD_HYPERCALL
   * @arg: &privcmd_hypercall_t
-@@ -136,4 +140,23 @@ struct privcmd_hcall_buf {
- #define IOCTL_PRIVCMD_HCALL_BUF_UNLOCK				\
- 	_IOC(_IOC_NONE, 'P', 6, sizeof(struct privcmd_hcall_buf))
- 
-+/*
-+ * @cmd: IOCTL_PRIVCMD_RESTRICT_DOMID
-+ * @arg: struct privcmd_restrict_domid *
-+ * Return: 0 on success, or -1 (with errno set).
-+ *
-+ * This restricts the file descriptor to only being able map foreign
-+ * memory belonging to a specific domain.  Once a file descriptor has
-+ * been restricted its restriction cannot be removed or changed.
-+ *
-+ * A device model (e.g., QEMU) or similar can make use of this before
-+ * dropping privileges to prevent the file descriptor being used to
-+ * escalate privleges if the process is compromised.
-+ *
-+ * EINVAL - the specified domid isn't valid.
-+ * EACCES - the file descriptor has already been restricted.
-+ */
+@@ -98,5 +102,7 @@ struct privcmd_mmapbatch_v2 {
+ 	_IOC(_IOC_NONE, 'P', 3, sizeof(struct privcmd_mmapbatch))
+ #define IOCTL_PRIVCMD_MMAPBATCH_V2				\
+ 	_IOC(_IOC_NONE, 'P', 4, sizeof(struct privcmd_mmapbatch_v2))
 +#define IOCTL_PRIVCMD_RESTRICT_DOMID				\
-+	_IOC(_IOC_NONE, 'P', 100, sizeof(struct privcmd_restrict_domid))
-+
++	_IOC(_IOC_NONE, 'P', 100, sizeof(privcmd_restrict_domid_t))
+ 
  #endif /* __LINUX_PUBLIC_PRIVCMD_H__ */
 diff --git a/include/xen/interface/domctl.h b/include/xen/interface/domctl.h
 new file mode 100644

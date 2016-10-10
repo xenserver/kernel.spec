@@ -64,19 +64,19 @@ index ea54a08..7ed9f7a 100644
  		break;
  
 diff --git a/drivers/xen/privcmd.c b/drivers/xen/privcmd.c
-index 4f3ecfb..1f87fb0 100644
+index 43d9083..ec7382e 100644
 --- a/drivers/xen/privcmd.c
 +++ b/drivers/xen/privcmd.c
-@@ -75,6 +75,8 @@ static int privcmd_vma_range_is_mapped(
+@@ -54,6 +54,8 @@ static int privcmd_vma_range_is_mapped(
                 unsigned long addr,
                 unsigned long nr_pages);
  
 +void dump_pagetable(unsigned long address);
 +
- static long privcmd_ioctl_hypercall(struct privcmd_data *priv,
- 				    void __user *udata)
+ static long privcmd_ioctl_hypercall(void __user *udata,
+                                     domid_t restrict_domid)
  {
-@@ -103,6 +105,7 @@ static long privcmd_ioctl_hypercall(struct privcmd_data *priv,
+@@ -82,6 +84,7 @@ static long privcmd_ioctl_hypercall(void __user *udata,
  		unsigned char buf[1];
  	} u;
  	long ret;
@@ -84,7 +84,7 @@ index 4f3ecfb..1f87fb0 100644
  
  	if (copy_from_user(&hypercall, udata, sizeof(hypercall)))
  		return -EFAULT;
-@@ -206,9 +209,40 @@ static long privcmd_ioctl_hypercall(struct privcmd_data *priv,
+@@ -185,9 +188,40 @@ static long privcmd_ioctl_hypercall(void __user *udata,
  	ret = privcmd_call(hypercall.op,
  			   hypercall.arg[0], hypercall.arg[1],
  			   hypercall.arg[2], hypercall.arg[3],

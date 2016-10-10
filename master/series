@@ -121,7 +121,6 @@ xen-blkback-Don-t-use-persistent-grants.patch
 
 # Privcmd
 0001-xen-privcmd-use-ENOTTY-if-the-IOCTL-is-not-supported.patch
-0001-xen-privcmd-add-ioctls-for-locking-unlocking-hyperca.patch
 
 #
 # Other
