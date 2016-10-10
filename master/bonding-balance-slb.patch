@@ -238,7 +238,7 @@ index bb9e9fc..9da6533 100644
  
  	swap_slave = bond_slave_has_mac(bond, bond_dev->dev_addr);
 diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
-index b3d70a7..35aa559 100644
+index b3d70a7..75243e5 100644
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
 @@ -137,7 +137,7 @@ module_param(mode, charp, 0);
@@ -310,7 +310,7 @@ index b3d70a7..35aa559 100644
  	if (bond_is_slave_inactive(slave)) {
 -		if (BOND_MODE(bond) == BOND_MODE_ALB &&
 +		if ((BOND_MODE(bond) == BOND_MODE_ALB ||
-+		     BOND_MODE(bond) == BOND_MODE_ALB) &&
++		     BOND_MODE(bond) == BOND_MODE_SLB) &&
  		    skb->pkt_type != PACKET_BROADCAST &&
  		    skb->pkt_type != PACKET_MULTICAST)
  			return false;
@@ -470,10 +470,10 @@ index 18db144..2987f6b 100644
 +
  #endif /* _UAPI_LINUX_IF_BRIDGE_H */
 diff --git a/net/bridge/br_fdb.c b/net/bridge/br_fdb.c
-index a642bb8..6662e65 100644
+index 09442e0..97e616c 100644
 --- a/net/bridge/br_fdb.c
 +++ b/net/bridge/br_fdb.c
-@@ -559,6 +559,71 @@ int br_fdb_insert(struct net_bridge *br, struct net_bridge_port *source,
+@@ -561,6 +561,71 @@ int br_fdb_insert(struct net_bridge *br, struct net_bridge_port *source,
  	return ret;
  }
  
@@ -722,7 +722,7 @@ index ec02f58..c59f238 100644
  	 * there still maybe an alternate path for netconsole to use;
  	 * therefore there is no reason for a NETDEV_RELEASE event.
 diff --git a/net/bridge/br_private.h b/net/bridge/br_private.h
-index 216018c..96cc3e6 100644
+index 1001a1b..81f2e4a 100644
 --- a/net/bridge/br_private.h
 +++ b/net/bridge/br_private.h
 @@ -254,6 +254,7 @@ struct net_bridge
