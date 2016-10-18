@@ -13,6 +13,42 @@
 0002-cifs-Check-uniqueid-for-SMB2-and-return-ESTALE-if-ne.patch
 # 9a035a40f7f3f6708b79224b86c5777a3334f7ea (4.8-rc4)
 0001-xenbus-don-t-look-up-transaction-IDs-for-ordinary-wr.patch
+# 4214ebf4654798309364d0c678b799e402f38288 (4.8-rc7)
+0001-Fix-memory-leaks-in-cifs_do_mount.patch
+# c1d8b24d18192764fe82067ec6aa8d4c3bf094e0 (4.8-rc7)
+0002-Compare-prepaths-when-comparing-superblocks.patch
+# 348c1bfa84dfc47da1f1234b7f2bf09fa798edea (4.8-rc7)
+0003-Move-check-for-prefix-path-to-within-cifs_get_root.patch
+# fc56b9838a20d4c8a0ca6bb8ecfa2e7f0834ab0f (4.9-rc1)
+0001-cifs-don-t-use-memcpy-to-copy-struct-iov_iter.patch
+# 9742805d6b1bfb45d7f267648c34fb5bcd347397 (4.9-rc1)
+0004-Display-number-of-credits-available.patch
+# 7d414f396c91a3382e51cf628c1cf0709ad0188b (4.9-rc1)
+0005-cifs-Limit-the-overall-credit-acquired.patch
+# c2afb8147e69819885493edf3a7c1ce03aaf2d4e (4.9-rc1)
+0006-Set-previous-session-id-correctly-on-SMB3-reconnect.patch
+# fa70b87cc6641978b20e12cc5d517e9ffc0086d4 (4.9-rc1)
+0007-SMB3-GUIDs-should-be-constructed-as-random-but-valid.patch
+# 94f873717571c759b7928399cbbddfa3d569bd01 (4.9-rc1)
+0008-fs-cifs-keep-guid-when-assigning-fid-to-fileinfo.patch
+# d171356ff11ab1825e456dfb979755e01b3c54a1 (4.9-rc1)
+0009-Fix-regression-which-breaks-DFS-mounting.patch
+# 3afca265b5f53a0b15b79531c13858049505582d (4.9-rc1)
+0010-Clarify-locking-of-cifs-file-and-tcon-structures-and.patch
+# 52ace1ef1259e119a24a34b45cb800c4e7529090 (4.9-rc1)
+0011-fs-cifs-reopen-persistent-handles-on-reconnect.patch
+# 141891f4727c08829755be6c785e125d2e96c899 (4.9-rc1)
+0012-SMB3-Add-mount-parameter-to-allow-user-to-override-m.patch
+# 18dd8e1a65ddae2351d0f0d6dd4a334f441fc5fa (4.9-rc1)
+0001-Do-not-send-SMB3-SET_INFO-request-if-nothing-is-chan.patch
+# 24df1483c272c99ed88b0cba135d0e1dfdee3930 (4.9-rc1)
+0002-Cleanup-missing-frees-on-some-ioctls.patch
+# cb978ac8b85fa8861352e57fcf8020f7f7bfbd82 (4.9-rc1)
+0013-Expose-cifs-module-parameters-in-sysfs.patch
+# f2cca6a7c99fdeadacd0bdc37d825c4bc2b03653 (4.9-rc1)
+0014-CIFS-Fix-persistent-handles-re-opening-on-reconnect.patch
+# de74025052ef63852d80a444ea19f2bdd7bec63f (4.9-rc1)
+0015-CIFS-Reset-read-oplock-to-NONE-if-we-have-mandatory-.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
@@ -135,9 +171,6 @@ block-loop-only-flush-on-close-if-attached.patch
 
 # Net
 0001-sunrpc-fix-write-space-race-causing-stalls.patch
-
-# CIFS
-0001-cifs-Limit-the-overall-credit-acquired.patch
 
 #
 # Local patches.
