@@ -133,8 +133,10 @@ no-flr-quirk.patch
 # Block
 block-loop-only-flush-on-close-if-attached.patch
 
-# Net
+# NFS
 0001-sunrpc-fix-write-space-race-causing-stalls.patch
+CA-135938-nfs-disconnect-on-rpc-retry.patch
+sunrpc-force-disconnect-on-connection-timeout.patch
 
 # CIFS
 0001-cifs-Limit-the-overall-credit-acquired.patch
@@ -153,7 +155,6 @@ map-1MiB-1-1.patch
 default-xen-swiotlb-size-128MiB.patch
 restricted-evtchn-dev.patch
 restricted-privcmd.patch
-CA-135938-nfs-disconnect-on-rpc-retry.patch
 CP-9457-blkback-kthread-pid.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 make-dev_load-noop.patch
