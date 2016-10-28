@@ -1,16 +1,8 @@
 diff --git a/arch/x86/include/asm/xen/hypercall.h b/arch/x86/include/asm/xen/hypercall.h
-index 7d3cbfb..ed335cb 100644
+index e3fe403..57a7409 100644
 --- a/arch/x86/include/asm/xen/hypercall.h
 +++ b/arch/x86/include/asm/xen/hypercall.h
-@@ -49,6 +49,7 @@
- #include <xen/interface/physdev.h>
- #include <xen/interface/platform.h>
- #include <xen/interface/xen-mca.h>
-+#include <xen/interface/domctl.h>
- 
- /*
-  * The hypercall asms have to meet several constraints:
-@@ -466,6 +467,14 @@ HYPERVISOR_kexec_op(
+@@ -474,6 +474,14 @@ HYPERVISOR_kexec_op(
  }
  
  static inline int
@@ -38,10 +30,10 @@ index fd9cb76..0b687be 100644
  DEFINE_GUEST_HANDLE(int);
  DEFINE_GUEST_HANDLE(void);
 diff --git a/arch/x86/xen/mmu.c b/arch/x86/xen/mmu.c
-index 897653d..334275f 100644
+index 7604482..310219b 100644
 --- a/arch/x86/xen/mmu.c
 +++ b/arch/x86/xen/mmu.c
-@@ -2555,3 +2555,57 @@ int xen_unmap_domain_mfn_range(struct vm_area_struct *vma,
+@@ -2564,3 +2564,57 @@ int xen_unmap_domain_mfn_range(struct vm_area_struct *vma,
  	return -EINVAL;
  }
  EXPORT_SYMBOL_GPL(xen_unmap_domain_mfn_range);
@@ -100,10 +92,10 @@ index 897653d..334275f 100644
 +}
 +EXPORT_SYMBOL_GPL(xen_unmap_domain_mfn_range_in_kernel);
 diff --git a/drivers/pci/quirks.c b/drivers/pci/quirks.c
-index f974165..e81a7c6 100644
+index af29d92..9109553 100644
 --- a/drivers/pci/quirks.c
 +++ b/drivers/pci/quirks.c
-@@ -2936,6 +2936,12 @@ static void fixup_debug_report(struct pci_dev *dev, ktime_t calltime,
+@@ -2948,6 +2948,12 @@ static void fixup_debug_report(struct pci_dev *dev, ktime_t calltime,
  	}
  }
  
@@ -116,7 +108,7 @@ index f974165..e81a7c6 100644
  /*
   * Some BIOS implementations leave the Intel GPU interrupts enabled,
   * even though no one is handling them (f.e. i915 driver is never loaded).
-@@ -2970,6 +2976,7 @@ static void disable_igfx_irq(struct pci_dev *dev)
+@@ -2982,6 +2988,7 @@ static void disable_igfx_irq(struct pci_dev *dev)
  DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_INTEL, 0x0102, disable_igfx_irq);
  DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_INTEL, 0x010a, disable_igfx_irq);
  DECLARE_PCI_FIXUP_FINAL(PCI_VENDOR_ID_INTEL, 0x0152, disable_igfx_irq);
@@ -573,10 +565,10 @@ index 87e6f8a..182267f 100644
 +
  #endif /* __XEN_PUBLIC_VCPU_H__ */
 diff --git a/include/xen/xen-ops.h b/include/xen/xen-ops.h
-index 4100eb8..0ec1906 100644
+index f17377f..a69909a 100644
 --- a/include/xen/xen-ops.h
 +++ b/include/xen/xen-ops.h
-@@ -77,4 +77,8 @@ static inline void xen_preemptible_hcall_end(void)
+@@ -81,4 +81,8 @@ static inline void xen_preemptible_hcall_end(void)
  
  #endif /* CONFIG_PREEMPT */
  
