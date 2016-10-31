@@ -56,7 +56,7 @@
 Name: kernel
 Vendor: Citrix Systems, Inc.
 License: GPLv2
-Version: 4.4.19
+Version: 4.4.27
 Release: 518.564584
 ExclusiveArch: noarch i686 x86_64
 ExclusiveOS: Linux
