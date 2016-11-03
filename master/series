@@ -1,6 +1,8 @@
 #
 # Backports from upstream
 #
+# 224516b3a798a0563346748744f8cd19feaf09be (4.6)
+0001-flow_dissector-Correctly-handle-parsing-FCoE.patch
 # 9eb45d5cc541142896f5fe7896d824c1091197c9 (4.6-rc1)
 0001-PCI-Update-VPD-definitions.patch
 # c5563887a96912f84efe5c1322bfbc4f9a30e882 (4.6-rc1)
