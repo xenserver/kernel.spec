@@ -1,9 +1,9 @@
 diff --git a/buildconfigs/linux-defconfig_xen_x86_64 b/buildconfigs/linux-defconfig_xen_x86_64
 new file mode 100644
-index 0000000..8e48228
+index 0000000..321c067
 --- /dev/null
 +++ b/buildconfigs/linux-defconfig_xen_x86_64
-@@ -0,0 +1,4370 @@
+@@ -0,0 +1,4371 @@
 +#
 +# Automatically generated file; DO NOT EDIT.
 +# Linux/x86_64 4.4.27 Kernel Configuration
@@ -215,7 +215,7 @@ index 0000000..8e48228
 +CONFIG_SIGNALFD=y
 +CONFIG_TIMERFD=y
 +CONFIG_EVENTFD=y
-+# CONFIG_BPF_SYSCALL is not set
++CONFIG_BPF_SYSCALL=y
 +CONFIG_SHMEM=y
 +CONFIG_AIO=y
 +CONFIG_ADVISE_SYSCALLS=y
@@ -1242,7 +1242,7 @@ index 0000000..8e48228
 +CONFIG_NET_CLS_RSVP6=m
 +CONFIG_NET_CLS_FLOW=m
 +CONFIG_NET_CLS_CGROUP=y
-+# CONFIG_NET_CLS_BPF is not set
++CONFIG_NET_CLS_BPF=m
 +# CONFIG_NET_CLS_FLOWER is not set
 +CONFIG_NET_EMATCH=y
 +CONFIG_NET_EMATCH_STACK=32
@@ -1264,7 +1264,7 @@ index 0000000..8e48228
 +CONFIG_NET_ACT_SKBEDIT=m
 +CONFIG_NET_ACT_CSUM=m
 +# CONFIG_NET_ACT_VLAN is not set
-+# CONFIG_NET_ACT_BPF is not set
++CONFIG_NET_ACT_BPF=m
 +# CONFIG_NET_ACT_CONNMARK is not set
 +# CONFIG_NET_CLS_IND is not set
 +CONFIG_NET_SCH_FIFO=y
@@ -3982,6 +3982,7 @@ index 0000000..8e48228
 +CONFIG_BLK_DEV_IO_TRACE=y
 +CONFIG_KPROBE_EVENT=y
 +CONFIG_UPROBE_EVENT=y
++CONFIG_BPF_EVENTS=y
 +CONFIG_PROBE_EVENTS=y
 +CONFIG_DYNAMIC_FTRACE=y
 +CONFIG_DYNAMIC_FTRACE_WITH_REGS=y
