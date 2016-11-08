@@ -14,5 +14,6 @@ fi \
 if [ -e %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{kernel_version} ]; then \
     rm %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{kernel_version} \
     mkinitrd -f /boot/initrd-%{kernel_version}.img %{kernel_version} \
+    udevadm trigger --attr-nomatch=driver && udevadm settle -t 30 \
 fi \
 %{nil}

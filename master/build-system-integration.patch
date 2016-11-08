@@ -722,10 +722,10 @@ index 0000000..9d6c92b
 +- Packaged for XenServer
 diff --git a/mk/macros.kernel b/mk/macros.kernel
 new file mode 100644
-index 0000000..a2357f2
+index 0000000..b55ba13
 --- /dev/null
 +++ b/mk/macros.kernel
-@@ -0,0 +1,18 @@
+@@ -0,0 +1,19 @@
 +%regenerate_initrd_post() \
 +touch %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{kernel_version} \
 +%{nil}
@@ -742,5 +742,6 @@ index 0000000..a2357f2
 +if [ -e %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{kernel_version} ]; then \
 +    rm %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{kernel_version} \
 +    mkinitrd -f /boot/initrd-%{kernel_version}.img %{kernel_version} \
++    udevadm trigger --attr-nomatch=driver && udevadm settle -t 30 \
 +fi \
 +%{nil}
