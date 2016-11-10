@@ -1,7 +1,7 @@
 # -*- rpm-spec -*-
 
 # The full kernel uname version
-%define uname         4.4.0+0
+%define uname         4.4.0+2
 
 %ifarch %{ix86}
 %define target       %{_target_cpu}
