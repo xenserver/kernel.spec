@@ -15,6 +15,8 @@
 0001-cifs-Allow-using-O_DIRECT-with-cache-loose.patch
 # a108471b5730b52017e73b58c9f486319d2ac308 (4.5-rc1)
 0002-cifs-Check-uniqueid-for-SMB2-and-return-ESTALE-if-ne.patch
+# 3846470a1bd4eaaf321386db96772769d630f169 (4.6-rc1)
+0001-scsi-Export-function-scsi_scan.c-sanitize_inquiry_st.patch
 # 9a035a40f7f3f6708b79224b86c5777a3334f7ea (4.8-rc4)
 0001-xenbus-don-t-look-up-transaction-IDs-for-ordinary-wr.patch
 # 4214ebf4654798309364d0c678b799e402f38288 (4.8-rc7)
@@ -53,6 +55,38 @@
 0014-CIFS-Fix-persistent-handles-re-opening-on-reconnect.patch
 # de74025052ef63852d80a444ea19f2bdd7bec63f (4.9-rc1)
 0015-CIFS-Reset-read-oplock-to-NONE-if-we-have-mandatory-.patch
+# 6c223761eb5482dca2bd981d0a800c4aba3c9009 (4.9-rc1)
+0001-smartpqi-initial-commit-of-Microsemi-smartpqi-driver.patch
+# a60eec0251fe1bfc0cd549c073591e6657761158 (4.9-rc1)
+0002-scsi-smartpqi-change-aio-sg-processing.patch
+# b17f048658c9b1bc8ac1d9a54b223f740c70f8fd (4.9-rc1)
+0003-scsi-smartpqi-change-tmf-macro-names.patch
+# 77668f412dbcd6a9dd04c92f0b170c5b5182a5fb (4.9-rc1)
+0004-scsi-smartpqi-simplify-spanning.patch
+# e58081a714275d1490e470bdaf1b5dc23043cf2a (4.9-rc1)
+0005-scsi-smartpqi-enhance-drive-offline-informational-me.patch
+# 14bb215d09de98a8e95fa2bb1b8f35b79672c5df (4.9-rc1)
+0006-scsi-smartpqi-enhance-reset-logic.patch
+# ff6abb7383d2eec6c8c988ff661352e66f245686 (4.9-rc1)
+0007-scsi-smartpqi-add-kdump-support.patch
+# e57a1f9b2fa4326ec289f1d03c658184ed6addb8 (4.9-rc1)
+0008-scsi-smartpqi-correct-controller-offline-issue.patch
+# 5e6429df9c8b3ab9e0a8d18af5248692ebe41871 (4.9-rc1)
+0009-scsi-smartpqi-correct-event-acknowledgment-timeout-i.patch
+# df7a1fcfc4761e658b60739e2ff4cd148afcae89 (4.9-rc1)
+0010-scsi-smartpqi-minor-function-reformating.patch
+# 4fbebf1a779d9f6890ddc1df90c497b161dfb34c (4.9-rc1)
+0011-scsi-smartpqi-minor-tweaks-to-update-time-support.patch
+# 7d81d2b8714ec72462a99875acbf2f976402f3f1 (4.9-rc1)
+0012-scsi-smartpqi-scsi-queuecommand-cleanup.patch
+# d48f8fad1e435eff26c29e8e109c1a50c441e533 (4.9-rc1)
+0013-scsi-smartpqi-remove-timeout-for-cache-flush-operati.patch
+# e8a31ebae1669f05254430d2fced99d77c63fc10 (4.9-rc1)
+0014-scsi-smartpqi-update-Kconfig.patch
+# 699bed758b1313f97a5ac78848090e8357d12ab1 (4.9-rc1)
+0015-scsi-smartpqi-bump-driver-version.patch
+# e018ef572ba4ff17caa9e82d5e1b5cea0d76f903 (4.9-rc1)
+0016-scsi-smartpqi-raid-bypass-lba-calculation-fix.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
