@@ -169,6 +169,7 @@ blktap2.patch
 #
 # Xen
 #
+0001-xen-setup-Don-t-relocate-p2m-initrd-over-existing-on.patch
 
 # Balloon memory hotplug
 xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
