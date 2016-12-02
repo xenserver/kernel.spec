@@ -1,5 +1,5 @@
 diff --git a/drivers/xen/privcmd.c b/drivers/xen/privcmd.c
-index 9c3c40a..45d1695 100644
+index a6567f9..fbd25f1 100644
 --- a/drivers/xen/privcmd.c
 +++ b/drivers/xen/privcmd.c
 @@ -30,6 +30,10 @@
@@ -13,7 +13,7 @@ index 9c3c40a..45d1695 100644
  #include <xen/features.h>
  #include <xen/page.h>
  #include <xen/xen-ops.h>
-@@ -41,18 +45,139 @@ MODULE_LICENSE("GPL");
+@@ -41,18 +45,149 @@ MODULE_LICENSE("GPL");
  
  #define PRIV_VMA_LOCKED ((void *)1)
  
@@ -49,6 +49,7 @@ index 9c3c40a..45d1695 100644
 +		struct sched_remote_shutdown remote_shutdown;
 +		struct xen_memory_exchange mem_exchange;
 +		struct xen_domctl domctl;
++		struct xen_hvm_track_dirty_vram hvm_track_dirty_vram;
 +		unsigned char buf[1];
 +	} u;
  	long ret;
@@ -144,6 +145,15 @@ index 9c3c40a..45d1695 100644
 +			}
 +			FETCH_ARG(&u, 1, copy_back);
 +			domid = *((domid_t*) &u.buf[domid_offset]);
++
++			/* Check guest handles point to userspace
++			   buffers. */
++			if (hypercall.arg[0] == HVMOP_track_dirty_vram) {
++				if (!access_ok(VERIFY_WRITE,
++					       u.hvm_track_dirty_vram.dirty_bitmap,
++					       DIV_ROUND_UP(u.hvm_track_dirty_vram.nr, 8)))
++					return -EFAULT;
++			}
 +			break;
 +		}
 +
@@ -154,7 +164,7 @@ index 9c3c40a..45d1695 100644
  	xen_preemptible_hcall_begin();
  	ret = privcmd_call(hypercall.op,
  			   hypercall.arg[0], hypercall.arg[1],
-@@ -60,6 +185,10 @@ static long privcmd_ioctl_hypercall(void __user *udata)
+@@ -60,6 +195,10 @@ static long privcmd_ioctl_hypercall(void __user *udata)
  			   hypercall.arg[4]);
  	xen_preemptible_hcall_end();
  
@@ -165,7 +175,7 @@ index 9c3c40a..45d1695 100644
  	return ret;
  }
  
-@@ -192,7 +321,7 @@ static int mmap_mfn_range(void *data, void *state)
+@@ -227,7 +366,7 @@ static int mmap_mfn_range(void *data, void *state)
  	return 0;
  }
  
@@ -174,7 +184,7 @@ index 9c3c40a..45d1695 100644
  {
  	struct privcmd_mmap mmapcmd;
  	struct mm_struct *mm = current->mm;
-@@ -208,6 +337,10 @@ static long privcmd_ioctl_mmap(void __user *udata)
+@@ -243,6 +382,10 @@ static long privcmd_ioctl_mmap(void __user *udata)
  	if (copy_from_user(&mmapcmd, udata, sizeof(mmapcmd)))
  		return -EFAULT;
  
@@ -185,7 +195,7 @@ index 9c3c40a..45d1695 100644
  	rc = gather_array(&pagelist,
  			  mmapcmd.num, sizeof(struct privcmd_mmap_entry),
  			  mmapcmd.entry);
-@@ -366,7 +499,8 @@ static int alloc_empty_pages(struct vm_area_struct *vma, int numpgs)
+@@ -429,7 +572,8 @@ static int alloc_empty_pages(struct vm_area_struct *vma, int numpgs)
  
  static struct vm_operations_struct privcmd_vm_ops;
  
@@ -195,7 +205,7 @@ index 9c3c40a..45d1695 100644
  {
  	int ret;
  	struct privcmd_mmapbatch_v2 m;
-@@ -396,6 +530,10 @@ static long privcmd_ioctl_mmap_batch(void __user *udata, int version)
+@@ -459,6 +603,10 @@ static long privcmd_ioctl_mmap_batch(void __user *udata, int version)
  		return -EINVAL;
  	}
  
@@ -206,7 +216,7 @@ index 9c3c40a..45d1695 100644
  	nr_pages = m.num;
  	if ((m.num <= 0) || (nr_pages > (LONG_MAX >> PAGE_SHIFT)))
  		return -EINVAL;
-@@ -470,29 +608,55 @@ out:
+@@ -533,29 +681,55 @@ out:
  	return ret;
  }
  
@@ -266,7 +276,7 @@ index 9c3c40a..45d1695 100644
  	default:
  		ret = -EINVAL;
  		break;
-@@ -545,10 +709,17 @@ static int privcmd_enforce_singleshot_mapping(struct vm_area_struct *vma)
+@@ -608,10 +782,17 @@ static int privcmd_enforce_singleshot_mapping(struct vm_area_struct *vma)
  	return !cmpxchg(&vma->vm_private_data, NULL, PRIV_VMA_LOCKED);
  }
  
@@ -309,7 +319,7 @@ index a853168..66850b4 100644
  #endif /* __LINUX_PUBLIC_PRIVCMD_H__ */
 diff --git a/include/xen/interface/domctl.h b/include/xen/interface/domctl.h
 new file mode 100644
-index 0000000..104b192
+index 0000000..286ee32
 --- /dev/null
 +++ b/include/xen/interface/domctl.h
 @@ -0,0 +1,1090 @@
@@ -1404,10 +1414,10 @@ index 0000000..104b192
 + * End:
 + */
 diff --git a/include/xen/interface/hvm/hvm_op.h b/include/xen/interface/hvm/hvm_op.h
-index 8cf6275..f46c41e 100644
+index 956a046..a9c4c1b 100644
 --- a/include/xen/interface/hvm/hvm_op.h
 +++ b/include/xen/interface/hvm/hvm_op.h
-@@ -34,6 +34,72 @@ struct xen_hvm_param {
+@@ -32,6 +32,72 @@ struct xen_hvm_param {
  };
  DEFINE_GUEST_HANDLE_STRUCT(xen_hvm_param);
  
@@ -1500,7 +1510,7 @@ index 2ecfe4f..b8ac3b3 100644
   * Unmaps the page appearing at a particular GPFN from the specified guest's
   * pseudophysical address space.
 diff --git a/include/xen/interface/xen.h b/include/xen/interface/xen.h
-index f96f5b5..5caab46 100644
+index e32082f..679ef1d 100644
 --- a/include/xen/interface/xen.h
 +++ b/include/xen/interface/xen.h
 @@ -57,6 +57,7 @@
