@@ -213,6 +213,10 @@ block-loop-only-flush-on-close-if-attached.patch
 CA-135938-nfs-disconnect-on-rpc-retry.patch
 sunrpc-force-disconnect-on-connection-timeout.patch
 
+# CIFS
+#fix_default_behaviour_for_empty_domains_and_add_domainauto_option
+cifs__handle_guest_access_errors_to_windows_shares
+
 #
 # Local patches.
 #
@@ -270,4 +274,3 @@ kexec-reserve-crashkernel-region.patch
 kernel-configuration
 drm-configuration #+drm
 abi-version
-cifs__handle_guest_access_errors_to_windows_shares
