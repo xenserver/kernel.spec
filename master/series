@@ -272,3 +272,4 @@ kexec-reserve-crashkernel-region.patch
 kernel-configuration
 drm-configuration #+drm
 abi-version
+cifs__handle_guest_access_errors_to_windows_shares
