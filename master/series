@@ -186,6 +186,7 @@ pciback-mask-root-port-comp-timeout.patch
 
 # Grant table
 xen-gntdev-grant-copy.patch
+xen-gntdev-use-VM_MIXEDMAP.patch
 
 # Netback
 0001-xen-netback-fix-guest-Rx-stall-detection-after-guest.patch
