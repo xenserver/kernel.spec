@@ -1,5 +1,5 @@
 diff --git a/drivers/xen/privcmd.c b/drivers/xen/privcmd.c
-index df2e6f7..736efe0 100644
+index 8805265..754ba0f 100644
 --- a/drivers/xen/privcmd.c
 +++ b/drivers/xen/privcmd.c
 @@ -32,6 +32,10 @@
@@ -13,7 +13,7 @@ index df2e6f7..736efe0 100644
  #include <xen/features.h>
  #include <xen/page.h>
  #include <xen/xen-ops.h>
-@@ -43,19 +47,140 @@ MODULE_LICENSE("GPL");
+@@ -43,19 +47,150 @@ MODULE_LICENSE("GPL");
  
  #define PRIV_VMA_LOCKED ((void *)1)
  
@@ -50,6 +50,7 @@ index df2e6f7..736efe0 100644
 +		struct sched_remote_shutdown remote_shutdown;
 +		struct xen_memory_exchange mem_exchange;
 +		struct xen_domctl domctl;
++		struct xen_hvm_track_dirty_vram hvm_track_dirty_vram;
 +		unsigned char buf[1];
 +	} u;
  	long ret;
@@ -145,6 +146,15 @@ index df2e6f7..736efe0 100644
 +			}
 +			FETCH_ARG(&u, 1, copy_back);
 +			domid = *((domid_t*) &u.buf[domid_offset]);
++
++			/* Check guest handles point to userspace
++			   buffers. */
++			if (hypercall.arg[0] == HVMOP_track_dirty_vram) {
++				if (!access_ok(VERIFY_WRITE,
++					       u.hvm_track_dirty_vram.dirty_bitmap,
++					       DIV_ROUND_UP(u.hvm_track_dirty_vram.nr, 8)))
++					return -EFAULT;
++			}
 +			break;
 +		}
 +
@@ -155,7 +165,7 @@ index df2e6f7..736efe0 100644
  	xen_preemptible_hcall_begin();
  	ret = privcmd_call(hypercall.op,
  			   hypercall.arg[0], hypercall.arg[1],
-@@ -63,6 +188,10 @@ static long privcmd_ioctl_hypercall(void __user *udata)
+@@ -63,6 +198,10 @@ static long privcmd_ioctl_hypercall(void __user *udata)
  			   hypercall.arg[4]);
  	xen_preemptible_hcall_end();
  
@@ -166,7 +176,7 @@ index df2e6f7..736efe0 100644
  	return ret;
  }
  
-@@ -229,7 +358,7 @@ static int mmap_gfn_range(void *data, void *state)
+@@ -229,7 +368,7 @@ static int mmap_gfn_range(void *data, void *state)
  	return 0;
  }
  
@@ -175,7 +185,7 @@ index df2e6f7..736efe0 100644
  {
  	struct privcmd_mmap mmapcmd;
  	struct mm_struct *mm = current->mm;
-@@ -245,6 +374,10 @@ static long privcmd_ioctl_mmap(void __user *udata)
+@@ -245,6 +384,10 @@ static long privcmd_ioctl_mmap(void __user *udata)
  	if (copy_from_user(&mmapcmd, udata, sizeof(mmapcmd)))
  		return -EFAULT;
  
@@ -186,7 +196,7 @@ index df2e6f7..736efe0 100644
  	rc = gather_array(&pagelist,
  			  mmapcmd.num, sizeof(struct privcmd_mmap_entry),
  			  mmapcmd.entry);
-@@ -416,7 +549,8 @@ static int alloc_empty_pages(struct vm_area_struct *vma, int numpgs)
+@@ -416,7 +559,8 @@ static int alloc_empty_pages(struct vm_area_struct *vma, int numpgs)
  
  static const struct vm_operations_struct privcmd_vm_ops;
  
@@ -196,7 +206,7 @@ index df2e6f7..736efe0 100644
  {
  	int ret;
  	struct privcmd_mmapbatch_v2 m;
-@@ -446,6 +580,9 @@ static long privcmd_ioctl_mmap_batch(void __user *udata, int version)
+@@ -446,6 +590,9 @@ static long privcmd_ioctl_mmap_batch(void __user *udata, int version)
  		return -EINVAL;
  	}
  
@@ -206,7 +216,7 @@ index df2e6f7..736efe0 100644
  	nr_pages = DIV_ROUND_UP(m.num, XEN_PFN_PER_PAGE);
  	if ((m.num <= 0) || (nr_pages > (LONG_MAX >> PAGE_SHIFT)))
  		return -EINVAL;
-@@ -548,29 +685,55 @@ out_unlock:
+@@ -548,29 +695,55 @@ out_unlock:
  	goto out;
  }
  
@@ -264,9 +274,9 @@ index df2e6f7..736efe0 100644
 +		break;
 + 
  	default:
- 		ret = -EINVAL;
+ 		ret = -ENOTTY;
  		break;
-@@ -644,10 +807,17 @@ static int privcmd_vma_range_is_mapped(
+@@ -644,10 +817,17 @@ static int privcmd_vma_range_is_mapped(
  				   is_mapped_fn, NULL) != 0;
  }
  
@@ -309,7 +319,7 @@ index 7ddeeda..7f830a0 100644
  #endif /* __LINUX_PUBLIC_PRIVCMD_H__ */
 diff --git a/include/xen/interface/domctl.h b/include/xen/interface/domctl.h
 new file mode 100644
-index 0000000..286ee32
+index 0000000..3473898
 --- /dev/null
 +++ b/include/xen/interface/domctl.h
 @@ -0,0 +1,1090 @@
