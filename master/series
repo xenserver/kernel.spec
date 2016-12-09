@@ -87,6 +87,20 @@
 0015-scsi-smartpqi-bump-driver-version.patch
 # e018ef572ba4ff17caa9e82d5e1b5cea0d76f903 (4.9-rc1)
 0016-scsi-smartpqi-raid-bypass-lba-calculation-fix.patch
+# baa6719f902af9c03e528b08dfb847de295b5137 (4.9-rc8)
+0001-libfc-Update-rport-reference-counting.patch
+# fa06883281afaa158b2b350f16c377c448df6b61 (4.9-rc8)
+0001-libfc-sanity-check-cpu-number-extracted-from-xid.patch
+# 166f310b629c046b7f5ca846adf978cda47b06c2 (4.9-rc8)
+0001-scsi-libfc-Issue-PRLI-after-a-PRLO-has-been-received.patch
+# d391966a03846176a78ef8d53898de8b4302a2be (4.9-rc8)
+0001-scsi-libfc-send-LOGO-for-PLOGI-failure.patch
+# 649eb8693857e9b9fca009fba4eb7e80f9f3a326 (4.9-rc8)
+0001-scsi-libfc-reset-exchange-manager-during-LOGO-handli.patch
+# a850ced42916a9bf25f4595c744156e6b8b8f5c0 (4.9-rc8)
+0001-scsi-libfc-do-not-send-ABTS-when-resetting-exchanges.patch
+# 4d2095cc42a2d8062590891f929d9d694cbd927f
+0001-libfc-Revisit-kref-handling.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
