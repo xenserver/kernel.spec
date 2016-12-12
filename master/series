@@ -192,9 +192,6 @@ xen-gntdev-use-VM_MIXEDMAP.patch
 0001-xen-netback-fix-guest-Rx-stall-detection-after-guest.patch
 xen-netback-record-rx-queue-for-skb.patch
 
-# Blkback
-xen-blkback-Don-t-use-persistent-grants.patch
-
 # Privcmd
 0001-xen-privcmd-use-ENOTTY-if-the-IOCTL-is-not-supported.patch
 
@@ -236,6 +233,7 @@ x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 make-dev_load-noop.patch
 mm-Ignore-zones-with-no-managed-pages.patch
 packet-call-fanout_release-while-UNREGISTERING-a-net.patch
+xen-blkback-Don-t-use-persistent-grants.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
