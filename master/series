@@ -193,7 +193,6 @@ xen-gntdev-use-VM_MIXEDMAP.patch
 xen-netback-record-rx-queue-for-skb.patch
 
 # Blkback
-xen-blkback-Complete-IO-before-freeing-persistent-gr.patch
 xen-blkback-Don-t-use-persistent-grants.patch
 
 # Privcmd
