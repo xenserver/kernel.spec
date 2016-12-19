@@ -75,41 +75,6 @@ Source0: https://code.citrite.net/rest/archive/latest/projects/XS/repos/linux-4.
 Source1: kernel-%{arch}.config
 Source2: macros.kernel
 
-%if %{undefined load}
-%{lua:
-
-function source_macros(file)
-  local macro = nil
-
-  for line in io.lines(file) do
-    -- Ignore comment lines.
-    if not macro and line:match("^%%") then
-      macro = line:match("^%%(.*)$")
-      line = nil
-    end
-
-    if macro then
-      -- Multiline macros handling.
-      if line and macro:match("^.-%s*\\%s*$") then
-        macro = macro .. '\n' .. line
-      end
-
-      if not macro:match("^.-%s*\\%s*$") then
-        rpm.define(macro)
-        macro = nil
-      end
-    end
-  end
-end
-
-}
-
-%define load() %{lua:source_macros(rpm.expand("%1"))}
-%endif
-%define kernel_version %{uname}
-
-%load %{SOURCE2}
-
 %description
 This package provides the Linux kernel for privileged and unprivileged domains.
 
