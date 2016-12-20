@@ -99,8 +99,20 @@
 0001-scsi-libfc-reset-exchange-manager-during-LOGO-handli.patch
 # a850ced42916a9bf25f4595c744156e6b8b8f5c0 (4.9-rc8)
 0001-scsi-libfc-do-not-send-ABTS-when-resetting-exchanges.patch
-# 4d2095cc42a2d8062590891f929d9d694cbd927f
+# 4d2095cc42a2d8062590891f929d9d694cbd927f (4.10-rc1)
 0001-libfc-Revisit-kref-handling.patch
+# a407c593398c886db4fa1fc5c6fec55e61187a09 (4.10-rc1)
+0001-scsi-libfc-Fixup-disc_mutex-handling.patch
+# 785141c62a26f055b27355ee9234e145955a51c6 (4.10-rc1)
+0001-scsi-libfc-Do-not-take-rdata-rp_mutex-when-processin.patch
+# e5a20009dae054344d71a79e9bfbea84152f3eb (4.10-rc1)
+0001-scsi-libfc-Do-not-drop-down-to-FLOGI-for-fc_rport_lo.patch
+# 06ee2571a438653bd14c33c70379a5f008a91901 (4.10-rc1)
+0001-scsi-libfc-Do-not-login-if-the-port-is-already-start.patch
+# f89b8d67db792a8a303e14e3d02785035e6f1a05 (4.10-rc1)
+0001-scsi-libfc-don-t-advance-state-machine-for-incoming-.patch
+# fd37f66eb6801b6188155ce276d346754ac1799e (4.10-rc1)
+0001-scsi-fcoe-Harden-CVL-handling-when-we-have-not-logge.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
