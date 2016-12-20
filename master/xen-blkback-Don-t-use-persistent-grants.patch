@@ -9,7 +9,7 @@ improved.
 
 Signed-off-by: Ross Lagerwall <ross.lagerwall@citrix.com>
 diff --git a/drivers/block/xen-blkback/xenbus.c b/drivers/block/xen-blkback/xenbus.c
-index 45c7b1f..1bf6762 100644
+index 45c7b1f..bdde604 100644
 --- a/drivers/block/xen-blkback/xenbus.c
 +++ b/drivers/block/xen-blkback/xenbus.c
 @@ -835,12 +835,6 @@ again:
@@ -51,8 +51,8 @@ index 45c7b1f..1bf6762 100644
 -	pr_info("ring-pages:%d, event-channel %d, protocol %d (%s) %s\n",
 -		nr_grefs, evtchn, be->blkif->blk_protocol, protocol,
 -		pers_grants ? "persistent grants" : "");
-+	pr_info("ring-ref %ld, event-channel %d, protocol %d (%s)\n",
-+		ring_ref, evtchn, be->blkif->blk_protocol, protocol);
++	pr_info("ring-pages:%d, event-channel %d, protocol %d (%s)\n",
++		nr_grefs, evtchn, be->blkif->blk_protocol, protocol);
  
  	for (i = 0; i < nr_grefs * XEN_BLKIF_REQS_PER_PAGE; i++) {
  		req = kzalloc(sizeof(*req), GFP_KERNEL);
