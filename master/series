@@ -173,6 +173,10 @@
 0007-xen-netback-add-fraglist-support-for-to-guest-rx.patch
 # dfe4e84d6ddcc45859113e78cd5b26ecc8c97949
 0001-xen-netback-make-sure-that-hashes-are-not-send-to-un.patch
+# 9a6cdf52b85ea5fb21d2bb31e4a7bc61b79923a7 (4.10-rc5)
+0001-xen-netback-fix-memory-leaks-on-XenBus-disconnect.patch
+# f16f1df65f1cf139ff9e9f84661e6573d6bb27fc (4.10-rc5)
+0002-xen-netback-protect-resource-cleaning-on-XenBus-disc.patch
 
 #
 # Build system integration
