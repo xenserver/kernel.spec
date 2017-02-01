@@ -1,6 +1,8 @@
 #
 # Backports from upstream
 #
+# 9691eac5593ff1e2f82391ad327f21d90322aec1 (3.10.104)
+0001-mm-remove-gup_flags-FOLL_WRITE-games-from-__get_user.patch
 # 3565184ed0c1ea46bea5b792da5f72a83c43e49b (3.11-rc1)
 0001-x86-Increase-precision-of-x86_platform.get-set_wallc.patch
 # 7c4c3a0f18ba57ea2a2985034532303d2929902a (3.11-rc1)
