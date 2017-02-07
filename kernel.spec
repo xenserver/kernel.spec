@@ -71,7 +71,7 @@ Requires(pre): %{kernel_prereq}
 Conflicts: %{kernel_dot_org_conflicts}
 Conflicts: %{package_conflicts}
 
-Source0: https://code.citrite.net/rest/archive/latest/projects/XS/repos/linux-4.x/archive?at=refs%2Ftags%2Fv%{version}&format=tar.gz#/%{name}.tar.gz
+Source0: https://code.citrite.net/rest/archive/latest/projects/XSU/repos/linux-stable/archive?at=refs%2Ftags%2Fv%{version}&format=tar.gz#/%{name}.tar.gz
 Source1: kernel-%{arch}.config
 Source2: macros.kernel
 %if %{undefined load}
