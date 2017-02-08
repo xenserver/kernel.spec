@@ -131,6 +131,8 @@
 0001-ext4-validate-s_first_meta_bg-at-mount-time.patch
 # 4772c79599564bd08ee6682715a7d3516f67433f (4.10-rc1)
 0001-CIFS-Fix-missing-nls-unload-in-smb2_reconnect.patch
+# e3d240e9d505fc67f8f8735836df97a794bbd946 (4.10-rc1)
+0001-CIFS-Fix-a-possible-memory-corruption-in-push-locks.patch
 # d199fab63c11998a602205f7ee7ff7c05c97164b (4.10)
 0001-packet-fix-races-in-fanout_add.patch
 # 2bd624b4611ffee36422782d16e1c944d1351e98 (4.10)
