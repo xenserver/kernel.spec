@@ -3,6 +3,8 @@
 #
 # adfeb3e00e8e1b9fb4ad19eb7367e7c272d16003 (4.5-rc1)
 0001-cifs-Make-echo-interval-tunable.patch
+# f34d69c3e54908c97708d0d65075f7c6074fc87e (4.5-rc5)
+0001-cifs-fix-potential-overflow-in-cifs_compose_mount_op.patch
 # 224516b3a798a0563346748744f8cd19feaf09be (4.6)
 0001-flow_dissector-Correctly-handle-parsing-FCoE.patch
 # 9eb45d5cc541142896f5fe7896d824c1091197c9 (4.6-rc1)
