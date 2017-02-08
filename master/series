@@ -93,6 +93,8 @@
 0015-scsi-smartpqi-bump-driver-version.patch
 # e018ef572ba4ff17caa9e82d5e1b5cea0d76f903 (4.9-rc1)
 0016-scsi-smartpqi-raid-bypass-lba-calculation-fix.patch
+# 3baf1a7b921500596b77487d5a34a27d656fc032 (4.9-rc1)
+0001-SMB2-Separate-Kerberos-authentication-from-SMB2_sess.patch
 # baa6719f902af9c03e528b08dfb847de295b5137 (4.9-rc8)
 0001-libfc-Update-rport-reference-counting.patch
 # fa06883281afaa158b2b350f16c377c448df6b61 (4.9-rc8)
