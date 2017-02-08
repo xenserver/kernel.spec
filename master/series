@@ -131,6 +131,8 @@
 0001-CIFS-Fix-a-possible-memory-corruption-in-push-locks.patch
 # 53e0e11efe9289535b060a51d4cf37c25e0d0f2b (4.10-rc1)
 0001-CIFS-Fix-a-possible-memory-corruption-during-reconne.patch
+# 96a988ffeb90dba33a71c3826086fe67c897a183 (4.10-rc1)
+0001-CIFS-Fix-a-possible-double-locking-of-mutex-during-r.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
