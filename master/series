@@ -95,6 +95,8 @@
 0016-scsi-smartpqi-raid-bypass-lba-calculation-fix.patch
 # 6664498280cf17a59c3e7cf1a931444c02633ed1 (4.9-rc1)
 0001-packet-call-fanout_release-while-UNREGISTERING-a-net.patch
+# 3baf1a7b921500596b77487d5a34a27d656fc032 (4.9-rc1)
+0001-SMB2-Separate-Kerberos-authentication-from-SMB2_sess.patch
 # baa6719f902af9c03e528b08dfb847de295b5137 (4.9-rc8)
 0001-libfc-Update-rport-reference-counting.patch
 # fa06883281afaa158b2b350f16c377c448df6b61 (4.9-rc8)
