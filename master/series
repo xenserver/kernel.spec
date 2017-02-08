@@ -256,6 +256,8 @@ nullblk_3_13.patch
 0002-PCI-Use-bitfield-instead-of-bool-for-struct-pci_vpd_.patch
 # 104daa71b39614343929e1982170d5fcb0569bb5 (4.6-rc1)
 0003-PCI-Determine-actual-VPD-size-on-first-access.patch
+# 3a4b77cd47bb837b8557595ec7425f281f2ca1fe (4.10-rc1)
+0001-ext4-validate-s_first_meta_bg-at-mount-time.patch
 
 # Backport component subsystem. 
 # 2a41e6070dd7ef539d0f3b1652b4839d04378e11 (3.14-rc1)
