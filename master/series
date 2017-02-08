@@ -133,6 +133,8 @@
 0001-CIFS-Fix-missing-nls-unload-in-smb2_reconnect.patch
 # e3d240e9d505fc67f8f8735836df97a794bbd946 (4.10-rc1)
 0001-CIFS-Fix-a-possible-memory-corruption-in-push-locks.patch
+# 53e0e11efe9289535b060a51d4cf37c25e0d0f2b (4.10-rc1)
+0001-CIFS-Fix-a-possible-memory-corruption-during-reconne.patch
 # d199fab63c11998a602205f7ee7ff7c05c97164b (4.10)
 0001-packet-fix-races-in-fanout_add.patch
 # 2bd624b4611ffee36422782d16e1c944d1351e98 (4.10)
