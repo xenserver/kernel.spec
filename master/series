@@ -125,6 +125,8 @@
 0001-scsi-libfc-don-t-advance-state-machine-for-incoming-.patch
 # fd37f66eb6801b6188155ce276d346754ac1799e (4.10-rc1)
 0001-scsi-fcoe-Harden-CVL-handling-when-we-have-not-logge.patch
+# 4772c79599564bd08ee6682715a7d3516f67433f (4.10-rc1)
+0001-CIFS-Fix-missing-nls-unload-in-smb2_reconnect.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
