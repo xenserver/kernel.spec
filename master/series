@@ -111,6 +111,8 @@
 0001-scsi-libfc-reset-exchange-manager-during-LOGO-handli.patch
 # a850ced42916a9bf25f4595c744156e6b8b8f5c0 (4.9-rc8)
 0001-scsi-libfc-do-not-send-ABTS-when-resetting-exchanges.patch
+# b8c600120fc87d53642476f48c8055b38d6e14c7 (4.9-rc8)
+0001-Call-echo-service-immediately-after-socket-reconnect.patch
 # 4d2095cc42a2d8062590891f929d9d694cbd927f (4.10-rc1)
 0001-libfc-Revisit-kref-handling.patch
 # a407c593398c886db4fa1fc5c6fec55e61187a09 (4.10-rc1)
