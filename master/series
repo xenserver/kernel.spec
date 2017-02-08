@@ -21,6 +21,8 @@
 0002-cifs-Check-uniqueid-for-SMB2-and-return-ESTALE-if-ne.patch
 # 3846470a1bd4eaaf321386db96772769d630f169 (4.6-rc1)
 0001-scsi-Export-function-scsi_scan.c-sanitize_inquiry_st.patch
+# b782fcc1cbeb7e336c0ed1f00004b2208f48ffe0 (4.8-rc1)
+0001-cifs-unbreak-TCP-session-reuse.patch
 # 9a035a40f7f3f6708b79224b86c5777a3334f7ea (4.8-rc4)
 0001-xenbus-don-t-look-up-transaction-IDs-for-ordinary-wr.patch
 # 4214ebf4654798309364d0c678b799e402f38288 (4.8-rc7)
