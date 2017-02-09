@@ -1,8 +1,8 @@
 From 141891f4727c08829755be6c785e125d2e96c899 Mon Sep 17 00:00:00 2001
 From: Steve French <smfrench@gmail.com>
 Date: Fri, 23 Sep 2016 00:44:16 -0500
-Subject: [PATCH 12/12] SMB3: Add mount parameter to allow user to override
- max credits
+Subject: [PATCH] SMB3: Add mount parameter to allow user to override max
+ credits
 
 Add mount option "max_credits" to allow setting maximum SMB3
 credits to any value from 10 to 64000 (default is 32000).
@@ -27,8 +27,8 @@ index 65f78b7..cd80594 100644
 --- a/fs/cifs/cifsglob.h
 +++ b/fs/cifs/cifsglob.h
 @@ -75,6 +75,18 @@
- /* SMB echo "timeout" -- FIXME: tunable? */
- #define SMB_ECHO_INTERVAL (60 * HZ)
+ #define SMB_ECHO_INTERVAL_MAX 600
+ #define SMB_ECHO_INTERVAL_DEFAULT 60
  
 +/*
 + * Default number of credits to keep available for SMB3.
@@ -46,9 +46,9 @@ index 65f78b7..cd80594 100644
  
  #ifndef XATTR_DOS_ATTRIB
 @@ -510,6 +522,7 @@ struct smb_vol {
- 	struct sockaddr_storage dstaddr; /* destination address */
  	struct sockaddr_storage srcaddr; /* allow binding to a local IP */
  	struct nls_table *local_nls;
+ 	unsigned int echo_interval; /* echo interval in secs */
 +	unsigned int max_credits; /* smb3 max_credits 10 < credits < 60000 */
  };
  
@@ -75,25 +75,26 @@ index 7b67179..657369d 100644
  	/* Mount options that take no arguments */
  	Opt_user_xattr, Opt_nouser_xattr,
  	Opt_forceuid, Opt_noforceuid,
-@@ -95,6 +94,7 @@ enum {
+@@ -95,7 +94,7 @@ enum {
  	Opt_cruid, Opt_gid, Opt_file_mode,
  	Opt_dirmode, Opt_port,
  	Opt_rsize, Opt_wsize, Opt_actimeo,
-+	Opt_max_credits,
+-	Opt_echo_interval,
++	Opt_echo_interval, Opt_max_credits,
  
  	/* Mount options which take string value */
  	Opt_user, Opt_pass, Opt_ip,
 @@ -190,6 +189,7 @@ static const match_table_t cifs_mount_option_tokens = {
- 	{ Opt_rsize, "rsize=%s" },
  	{ Opt_wsize, "wsize=%s" },
  	{ Opt_actimeo, "actimeo=%s" },
+ 	{ Opt_echo_interval, "echo_interval=%s" },
 +	{ Opt_max_credits, "max_credits=%s" },
  
  	{ Opt_blank_user, "user=" },
  	{ Opt_blank_user, "username=" },
 @@ -1586,6 +1586,15 @@ cifs_parse_mount_options(const char *mountdata, const char *devname,
- 				goto cifs_parse_mount_err;
  			}
+ 			vol->echo_interval = option;
  			break;
 +		case Opt_max_credits:
 +			if (get_option_ul(args, &option) || (option < 20) ||

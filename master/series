@@ -1,6 +1,10 @@
 #
 # Backports from upstream
 #
+# adfeb3e00e8e1b9fb4ad19eb7367e7c272d16003 (4.5-rc1)
+0001-cifs-Make-echo-interval-tunable.patch
+# f34d69c3e54908c97708d0d65075f7c6074fc87e (4.5-rc5)
+0001-cifs-fix-potential-overflow-in-cifs_compose_mount_op.patch
 # 224516b3a798a0563346748744f8cd19feaf09be (4.6)
 0001-flow_dissector-Correctly-handle-parsing-FCoE.patch
 # 9eb45d5cc541142896f5fe7896d824c1091197c9 (4.6-rc1)
@@ -17,6 +21,8 @@
 0002-cifs-Check-uniqueid-for-SMB2-and-return-ESTALE-if-ne.patch
 # 3846470a1bd4eaaf321386db96772769d630f169 (4.6-rc1)
 0001-scsi-Export-function-scsi_scan.c-sanitize_inquiry_st.patch
+# b782fcc1cbeb7e336c0ed1f00004b2208f48ffe0 (4.8-rc1)
+0001-cifs-unbreak-TCP-session-reuse.patch
 # 9a035a40f7f3f6708b79224b86c5777a3334f7ea (4.8-rc4)
 0001-xenbus-don-t-look-up-transaction-IDs-for-ordinary-wr.patch
 # 4214ebf4654798309364d0c678b799e402f38288 (4.8-rc7)
@@ -87,6 +93,10 @@
 0015-scsi-smartpqi-bump-driver-version.patch
 # e018ef572ba4ff17caa9e82d5e1b5cea0d76f903 (4.9-rc1)
 0016-scsi-smartpqi-raid-bypass-lba-calculation-fix.patch
+# 3baf1a7b921500596b77487d5a34a27d656fc032 (4.9-rc1)
+0001-SMB2-Separate-Kerberos-authentication-from-SMB2_sess.patch
+# 166cea4dc3a4f66f020cfb9286225ecd228ab61d (4.9-rc1)
+0001-SMB2-Separate-RawNTLMSSP-authentication-from-SMB2_se.patch
 # baa6719f902af9c03e528b08dfb847de295b5137 (4.9-rc8)
 0001-libfc-Update-rport-reference-counting.patch
 # fa06883281afaa158b2b350f16c377c448df6b61 (4.9-rc8)
@@ -99,6 +109,8 @@
 0001-scsi-libfc-reset-exchange-manager-during-LOGO-handli.patch
 # a850ced42916a9bf25f4595c744156e6b8b8f5c0 (4.9-rc8)
 0001-scsi-libfc-do-not-send-ABTS-when-resetting-exchanges.patch
+# b8c600120fc87d53642476f48c8055b38d6e14c7 (4.9-rc8)
+0001-Call-echo-service-immediately-after-socket-reconnect.patch
 # 4d2095cc42a2d8062590891f929d9d694cbd927f (4.10-rc1)
 0001-libfc-Revisit-kref-handling.patch
 # a407c593398c886db4fa1fc5c6fec55e61187a09 (4.10-rc1)
@@ -115,6 +127,14 @@
 0001-scsi-fcoe-Harden-CVL-handling-when-we-have-not-logge.patch
 # 3a4b77cd47bb837b8557595ec7425f281f2ca1fe (4.10-rc1)
 0001-ext4-validate-s_first_meta_bg-at-mount-time.patch
+# 4772c79599564bd08ee6682715a7d3516f67433f (4.10-rc1)
+0001-CIFS-Fix-missing-nls-unload-in-smb2_reconnect.patch
+# e3d240e9d505fc67f8f8735836df97a794bbd946 (4.10-rc1)
+0001-CIFS-Fix-a-possible-memory-corruption-in-push-locks.patch
+# 53e0e11efe9289535b060a51d4cf37c25e0d0f2b (4.10-rc1)
+0001-CIFS-Fix-a-possible-memory-corruption-during-reconne.patch
+# 96a988ffeb90dba33a71c3826086fe67c897a183 (4.10-rc1)
+0001-CIFS-Fix-a-possible-double-locking-of-mutex-during-r.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
