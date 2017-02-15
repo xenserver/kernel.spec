@@ -707,6 +707,7 @@ netback-xenvif_idx_release-race-fix.patch
 0003-xen-netback-check-for-guest-Rx-req-prod-overflow.patch
 xen-netback-record-rx-queue-for-skb.patch
 0001-CA-237182-Fix-xen-netback-memory-leaks-on-disconnect.patch
+0001-CA-243210-Fix-race-condition-on-XenBus-disconnect.patch
 
 # Blkback
 xen-blkback-Complete-IO-before-freeing-persistent-gr.patch
