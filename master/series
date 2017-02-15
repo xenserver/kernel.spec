@@ -243,6 +243,7 @@ xen-gntdev-use-VM_MIXEDMAP.patch
 # Netback
 0001-xen-netback-fix-guest-Rx-stall-detection-after-guest.patch
 xen-netback-record-rx-queue-for-skb.patch
+0001-CA-243210-Fix-race-condition-on-XenBus-disconnect.patch
 
 # Privcmd
 0001-xen-privcmd-use-ENOTTY-if-the-IOCTL-is-not-supported.patch
