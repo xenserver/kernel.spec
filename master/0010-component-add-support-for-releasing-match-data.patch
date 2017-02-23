@@ -15,11 +15,6 @@ users should use component_match_add_release() which takes an additional
 function pointer for releasing this reference.
 
 Signed-off-by: Russell King <rmk+kernel@arm.linux.org.uk>
----
- drivers/base/component.c  | 101 ++++++++++++++++++++++++++++++----------------
- include/linux/component.h |  28 +++++++++----
- 2 files changed, 87 insertions(+), 42 deletions(-)
-
 diff --git a/drivers/base/component.c b/drivers/base/component.c
 index d99b06b..89f5cf68 100644
 --- a/drivers/base/component.c
@@ -199,10 +194,10 @@ index d99b06b..89f5cf68 100644
  	master = kzalloc(sizeof(*master), GFP_KERNEL);
  	if (!master)
 diff --git a/include/linux/component.h b/include/linux/component.h
-index 71c434a..a559eeb 100644
+index 71c434a..6bc7952 100644
 --- a/include/linux/component.h
 +++ b/include/linux/component.h
-@@ -1,24 +1,28 @@
+@@ -1,24 +1,29 @@
  #ifndef COMPONENT_H
  #define COMPONENT_H
  
@@ -232,12 +227,13 @@ index 71c434a..a559eeb 100644
  struct component_master_ops {
 -	int (*bind)(struct device *);
 -	void (*unbind)(struct device *);
++ 	int (*add_components)(struct device *, struct master *);
 +	int (*bind)(struct device *master);
 +	void (*unbind)(struct device *master);
  };
  
  void component_master_del(struct device *,
-@@ -28,7 +32,17 @@ struct component_match;
+@@ -28,7 +33,17 @@ struct component_match;
  
  int component_master_add_with_match(struct device *,
  	const struct component_master_ops *, struct component_match *);
@@ -256,6 +252,3 @@ index 71c434a..a559eeb 100644
 +}
 +
  #endif
--- 
-1.7.12.4
-

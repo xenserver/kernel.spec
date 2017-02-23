@@ -25,11 +25,6 @@ This behavior was seen with a NetApp filer (NetApp Release 9.0RC2).
 Signed-off-by: Ross Lagerwall <ross.lagerwall@citrix.com>
 CC: Stable <stable@vger.kernel.org>
 Signed-off-by: Steve French <smfrench@gmail.com>
----
- fs/cifs/smb2glob.h |   10 ++++++++++
- fs/cifs/smb2pdu.c  |   18 +++++++++++++++++-
- 2 files changed, 27 insertions(+), 1 deletion(-)
-
 diff --git a/fs/cifs/smb2glob.h b/fs/cifs/smb2glob.h
 index 0ffa180..238759c 100644
 --- a/fs/cifs/smb2glob.h
@@ -50,11 +45,11 @@ index 0ffa180..238759c 100644
 +
  #endif	/* _SMB2_GLOB_H */
 diff --git a/fs/cifs/smb2pdu.c b/fs/cifs/smb2pdu.c
-index 29e06db..967a790 100644
+index 0b6dc19..749cc3e 100644
 --- a/fs/cifs/smb2pdu.c
 +++ b/fs/cifs/smb2pdu.c
-@@ -100,7 +100,21 @@ smb2_hdr_assemble(struct smb2_hdr *hdr, __le16 smb2_cmd /* command */ ,
- 	hdr->ProtocolId = SMB2_PROTO_NUMBER;
+@@ -103,7 +103,21 @@ smb2_hdr_assemble(struct smb2_hdr *hdr, __le16 smb2_cmd /* command */ ,
+ 	hdr->ProtocolId[3] = 'B';
  	hdr->StructureSize = cpu_to_le16(64);
  	hdr->Command = smb2_cmd;
 -	hdr->CreditRequest = cpu_to_le16(2); /* BB make this dynamic */
@@ -76,7 +71,7 @@ index 29e06db..967a790 100644
  	hdr->ProcessId = cpu_to_le32((__u16)current->tgid);
  
  	if (!tcon)
-@@ -2057,6 +2071,7 @@ smb2_async_readv(struct cifs_readdata *rdata)
+@@ -2059,6 +2073,7 @@ smb2_async_readv(struct cifs_readdata *rdata)
  	if (rdata->credits) {
  		buf->CreditCharge = cpu_to_le16(DIV_ROUND_UP(rdata->bytes,
  						SMB2_MAX_BUFFER_SIZE));
@@ -84,7 +79,7 @@ index 29e06db..967a790 100644
  		spin_lock(&server->req_lock);
  		server->credits += rdata->credits -
  						le16_to_cpu(buf->CreditCharge);
-@@ -2243,6 +2258,7 @@ smb2_async_writev(struct cifs_writedata *wdata,
+@@ -2245,6 +2260,7 @@ smb2_async_writev(struct cifs_writedata *wdata,
  	if (wdata->credits) {
  		req->hdr.CreditCharge = cpu_to_le16(DIV_ROUND_UP(wdata->bytes,
  						    SMB2_MAX_BUFFER_SIZE));
@@ -92,6 +87,3 @@ index 29e06db..967a790 100644
  		spin_lock(&server->req_lock);
  		server->credits += wdata->credits -
  					le16_to_cpu(req->hdr.CreditCharge);
--- 
-1.7.10.4
-
