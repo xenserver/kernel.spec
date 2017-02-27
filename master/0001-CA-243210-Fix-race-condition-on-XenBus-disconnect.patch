@@ -1,0 +1,88 @@
+From 29953ef3d98fc7f5910d13682a98289b9de3e42b Mon Sep 17 00:00:00 2001
+From: Igor Druzhinin <igor.druzhinin@citrix.com>
+Date: Tue, 14 Feb 2017 22:52:53 +0000
+Subject: [PATCH] CA-243210 Fix race condition on XenBus disconnect
+
+In some cases during XenBus disconnect event handling and subsequent
+queue resource release there may be some TX handlers active on
+other processors. Use RCU in order to synchronize with them.
+
+Signed-off-by: Igor Druzhinin <igor.druzhinin@citrix.com>
+---
+ drivers/net/xen-netback/interface.c | 11 +++++++----
+ drivers/net/xen-netback/xenbus.c    | 10 ++++++----
+ 2 files changed, 13 insertions(+), 8 deletions(-)
+
+diff --git a/drivers/net/xen-netback/interface.c b/drivers/net/xen-netback/interface.c
+index c48252a..15a7942 100644
+--- a/drivers/net/xen-netback/interface.c
++++ b/drivers/net/xen-netback/interface.c
+@@ -230,18 +230,21 @@ static struct net_device_stats *xenvif_get_stats(struct net_device *dev)
+ {
+ 	struct xenvif *vif = netdev_priv(dev);
+ 	struct xenvif_queue *queue = NULL;
++	unsigned int num_queues;
+ 	unsigned long rx_bytes = 0;
+ 	unsigned long rx_packets = 0;
+ 	unsigned long tx_bytes = 0;
+ 	unsigned long tx_packets = 0;
+ 	unsigned int index;
+ 
+-	spin_lock(&vif->lock);
+-	if (vif->queues == NULL)
++	rcu_read_lock();
++
++	num_queues = vif->num_queues;
++	if (num_queues < 1)
+ 		goto out;
+ 
+ 	/* Aggregate tx and rx stats from each queue */
+-	for (index = 0; index < vif->num_queues; ++index) {
++	for (index = 0; index < num_queues; ++index) {
+ 		queue = &vif->queues[index];
+ 		rx_bytes += queue->stats.rx_bytes;
+ 		rx_packets += queue->stats.rx_packets;
+@@ -250,7 +253,7 @@ static struct net_device_stats *xenvif_get_stats(struct net_device *dev)
+ 	}
+ 
+ out:
+-	spin_unlock(&vif->lock);
++	rcu_read_unlock();
+ 
+ 	vif->dev->stats.rx_bytes = rx_bytes;
+ 	vif->dev->stats.rx_packets = rx_packets;
+diff --git a/drivers/net/xen-netback/xenbus.c b/drivers/net/xen-netback/xenbus.c
+index d82cd71..8da5575 100644
+--- a/drivers/net/xen-netback/xenbus.c
++++ b/drivers/net/xen-netback/xenbus.c
+@@ -493,6 +493,7 @@ static int backend_create_xenvif(struct backend_info *be)
+ static void backend_disconnect(struct backend_info *be)
+ {
+ 	if (be->vif) {
++		unsigned int num_queues = be->vif->num_queues;
+ 		unsigned int queue_index;
+ 
+ 		xen_unregister_watchers(be->vif);
+@@ -500,14 +501,15 @@ static void backend_disconnect(struct backend_info *be)
+ 		xenvif_debugfs_delif(be->vif);
+ #endif /* CONFIG_DEBUG_FS */
+ 		xenvif_disconnect_data(be->vif);
+-		for (queue_index = 0; queue_index < be->vif->num_queues; ++queue_index)
++
++		be->vif->num_queues = 0;
++		synchronize_net();
++
++		for (queue_index = 0; queue_index < num_queues; ++queue_index)
+ 			xenvif_deinit_queue(&be->vif->queues[queue_index]);
+ 
+-		spin_lock(&be->vif->lock);
+ 		vfree(be->vif->queues);
+-		be->vif->num_queues = 0;
+ 		be->vif->queues = NULL;
+-		spin_unlock(&be->vif->lock);
+ 
+ 		xenvif_disconnect_ctrl(be->vif);
+ 	}
+-- 
+1.8.3.1
+
