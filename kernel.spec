@@ -65,6 +65,7 @@ BuildRequires: module-init-tools, patch >= 2.5.4, bash >= 2.03, sh-utils, tar
 BuildRequires: bzip2, findutils, gzip, m4, perl, make >= 3.78
 BuildRequires: gcc >= 2.96-98, binutils >= 2.12, redhat-rpm-config >= 8.0.32.1
 BuildRequires: bc
+BuildRequires: hostname
 Provides: kernel-uname-r = %{uname}
 Autoreqprov: no
 Requires(pre): %{kernel_prereq}
