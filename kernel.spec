@@ -56,8 +56,8 @@
 Name: kernel
 Vendor: Citrix Systems, Inc.
 License: GPLv2
-Version: 4.4.27
-Release: 518.564584
+Version: 4.4.52
+Release: 1
 ExclusiveArch: noarch i686 x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel built for Xen.
