@@ -53,6 +53,17 @@
 %define __find_provides %{nil}
 %define __find_requires %{nil}
 
+#
+# Adjust debuginfo generation to suit building a kernel:
+#
+# Don't run dwz.
+%undefine _find_debuginfo_dwz_opts
+# Don't try to generate minidebuginfo.
+%undefine _include_minidebuginfo
+# Resolve trivial relocations in debug sections.
+# This reduces the size of debuginfo.
+%define _find_debuginfo_opts -r
+
 Name: kernel
 Vendor: Citrix Systems, Inc.
 License: GPLv2
