@@ -87,6 +87,8 @@
 0015-scsi-smartpqi-bump-driver-version.patch
 # e018ef572ba4ff17caa9e82d5e1b5cea0d76f903 (4.9-rc1)
 0016-scsi-smartpqi-raid-bypass-lba-calculation-fix.patch
+# 6664498280cf17a59c3e7cf1a931444c02633ed1 (4.9-rc1)
+0001-packet-call-fanout_release-while-UNREGISTERING-a-net.patch
 # baa6719f902af9c03e528b08dfb847de295b5137 (4.9-rc8)
 0001-libfc-Update-rport-reference-counting.patch
 # fa06883281afaa158b2b350f16c377c448df6b61 (4.9-rc8)
@@ -115,6 +117,10 @@
 0001-scsi-fcoe-Harden-CVL-handling-when-we-have-not-logge.patch
 # 3a4b77cd47bb837b8557595ec7425f281f2ca1fe (4.10-rc1)
 0001-ext4-validate-s_first_meta_bg-at-mount-time.patch
+# d199fab63c11998a602205f7ee7ff7c05c97164b (4.10)
+0001-packet-fix-races-in-fanout_add.patch
+# 2bd624b4611ffee36422782d16e1c944d1351e98 (4.10)
+0001-packet-Do-not-call-fanout_release-from-atomic-contex.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
@@ -179,10 +185,6 @@
 0001-xen-netback-fix-memory-leaks-on-XenBus-disconnect.patch
 # f16f1df65f1cf139ff9e9f84661e6573d6bb27fc (4.10-rc5)
 0002-xen-netback-protect-resource-cleaning-on-XenBus-disc.patch
-# d199fab63c11998a602205f7ee7ff7c05c97164b (4.10)
-0001-packet-fix-races-in-fanout_add.patch
-# 2bd624b4611ffee36422782d16e1c944d1351e98 (4.10)
-0001-packet-Do-not-call-fanout_release-from-atomic-contex.patch
 
 #
 # Build system integration
@@ -272,7 +274,6 @@ CP-9457-blkback-kthread-pid.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 make-dev_load-noop.patch
 mm-Ignore-zones-with-no-managed-pages.patch
-packet-call-fanout_release-while-UNREGISTERING-a-net.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
