@@ -179,6 +179,10 @@
 0001-xen-netback-fix-memory-leaks-on-XenBus-disconnect.patch
 # f16f1df65f1cf139ff9e9f84661e6573d6bb27fc (4.10-rc5)
 0002-xen-netback-protect-resource-cleaning-on-XenBus-disc.patch
+# d199fab63c11998a602205f7ee7ff7c05c97164b (4.10)
+0001-packet-fix-races-in-fanout_add.patch
+# 2bd624b4611ffee36422782d16e1c944d1351e98 (4.10)
+0001-packet-Do-not-call-fanout_release-from-atomic-contex.patch
 
 #
 # Build system integration
