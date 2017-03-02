@@ -22,6 +22,11 @@
 	esac ; \
 	MAKEOPTS="%{COMMON_MAKEOPTS} ARCH=${ARCH} CROSS_COMPILE=${CROSS_COMPILE}"
 
+# Control whether we perform a compat. check against published ABI.
+# Default enabled: (to override: --without kabichk)
+%define do_kabichk  %{?_without_kabichk: 0} %{?!_without_kabichk: 1}
+# Default disabled: (to override: --with kabichk)
+#%%define do_kabichk  %{?_with_kabichk: 1} %{?!_with_kabichk: 0}
 
 #
 # First the general kernel required versions as per
@@ -65,6 +70,9 @@ BuildRequires: module-init-tools, patch >= 2.5.4, bash >= 2.03, sh-utils, tar
 BuildRequires: bzip2, findutils, gzip, m4, perl, make >= 3.78
 BuildRequires: gcc >= 2.96-98, binutils >= 2.12, redhat-rpm-config >= 8.0.32.1
 BuildRequires: bc
+%if %{do_kabichk}
+BuildRequires: python
+%endif
 Provides: kernel-uname-r = %{uname}
 Autoreqprov: no
 Requires(pre): %{kernel_prereq}
@@ -117,6 +125,11 @@ end
 %define kernel_version %{uname}
 
 %load %{SOURCE2}
+
+%if %{do_kabichk}
+Source3: check-kabi
+Source4: Module.kabi
+%endif
 
 %description
 This package provides the Linux kernel for privileged and unprivileged domains.
@@ -187,6 +200,39 @@ else
 fi
 
 %{?cov_wrap} make ${MAKEOPTS} bzImage $mkmodules
+
+#
+# Check the kernel ABI (KABI) has not changed.
+#
+# The format of kernel ABI version is V.P.0+A.
+#
+#   V - kernel version (e.g., 3)
+#   P - kernel patch level (e.g., 10)
+#   A - KABI version.
+#
+# Note that the version does not include the sub-level version used in
+# the stable kernels.  This allows the kernel updates to include the
+# latest stable release without changing the KABI.
+#
+# ABI checking should be disabled by default for development kernels
+# (those with a "0" ABI version).
+#
+# If this check fails you can:
+#
+# 1. Remove or edit patches until the ABI is the same again.
+#
+# 2. Remove the functions from the KABI file (if those functions are
+#    guaranteed to not be used by any driver or third party module).
+#    Be careful with this option.
+#
+# 3. Increase the ABI version (in the abi-version patch) and copy
+#    the Module.symvers file from the build directory to the root of
+#    the patchqueue repository and name it Module.kabi.
+#
+%if %{do_kabichk}
+    echo "**** kABI checking is enabled in kernel SPEC file. ****"
+    $RPM_SOURCE_DIR/check-kabi -k $RPM_SOURCE_DIR/Module.kabi -s Module.symvers || exit 1
+%endif
 
 %install
 

@@ -190,7 +190,6 @@
 # Build system integration
 #
 kbuild-AFTER_LINK.patch
-build-system-integration.patch
 avoid_svn_execution.patch
 
 #
