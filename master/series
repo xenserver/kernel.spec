@@ -256,7 +256,6 @@ CP-9457-blkback-kthread-pid.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 make-dev_load-noop.patch
 mm-Ignore-zones-with-no-managed-pages.patch
-packet-call-fanout_release-while-UNREGISTERING-a-net.patch
 xen-blkback-Don-t-use-persistent-grants.patch
 
 # Local bonding and bridging patches
