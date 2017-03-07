@@ -185,6 +185,8 @@
 0001-xen-netback-fix-memory-leaks-on-XenBus-disconnect.patch
 # f16f1df65f1cf139ff9e9f84661e6573d6bb27fc (4.10-rc5)
 0002-xen-netback-protect-resource-cleaning-on-XenBus-disc.patch
+# 9f674e48c13dcbc31ac903433727837795b81efe (4.11-rc1)
+0001-xen-netback-Use-GFP_ATOMIC-to-allocate-hash.patch
 
 #
 # Build system integration
