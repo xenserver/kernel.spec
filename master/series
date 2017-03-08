@@ -288,6 +288,11 @@ pv-iommu-support.patch
 kexec-reserve-crashkernel-region.patch
 
 #
+# AMD MxGPU Support
+#
+amd-mxgpu.patch
+
+#
 # Debugging
 #
 
