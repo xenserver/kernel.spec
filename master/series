@@ -180,6 +180,62 @@
 # 9f674e48c13dcbc31ac903433727837795b81efe (4.11-rc1)
 0001-xen-netback-Use-GFP_ATOMIC-to-allocate-hash.patch
 
+# Backport ETHTOOL_xLINKSETTINGS API
+# e52bc7c28ac9f54db6f86b19ed65c599def18c98 (4.6-rc1)
+0001-lib-bitmap.c-conversion-routines-to-from-u32-array.patch
+# 4f03980ca4d7f56222c8397d7b91f15efafa2918 (4.6-rc1)
+0001-net-usnic-remove-unused-call-to-ethtool_ops-get_sett.patch
+# 48133335d7e0a661f40a5899d20945dabb600f0a (4.6-rc1)
+0002-net-usnic-use-__ethtool_get_settings.patch
+# 3f1ac7a700d039c61d8d8b99f28d605d489a60cf (4.6-rc1)
+0001-net-ethtool-add-new-ETHTOOL_xLINKSETTINGS-API.patch
+# 091a9277c69be8d9ae1debca4f3eb1fee82d366a (4.6-rc1)
+0003-tx4939-use-__ethtool_get_ksettings.patch
+# 96a0c39633cd3a50f1129c5f542e3a653b9fb8c9 (4.6-rc1)
+0004-net-usnic-use-__ethtool_get_ksettings.patch
+# 9856909c2abb32a795d9782bff2ce987696ffb9b (4.6-rc1)
+0005-net-bonding-use-__ethtool_get_ksettings.patch
+# 314d10d73b2580c0a036536f6444d704d96d6082 (4.6-rc1)
+0006-net-ipvlan-use-__ethtool_get_ksettings.patch
+# 85f9581975dc0315b1b47c5323a8ee497ebd6a8f (4.6-rc1)
+0007-net-macvlan-use-__ethtool_get_ksettings.patch
+# 0ab6b544c185de913fa662c7565d78bdeccb54c4 (4.6-rc1)
+0008-net-team-use-__ethtool_get_ksettings.patch
+# 008eb736932dcec25e99232dd280ed87e59635c8 (4.6-rc1)
+0009-net-fcoe-use-__ethtool_get_ksettings.patch
+# 17605b961f766757fddec20810453fc51b266e77 (4.6-rc1)
+0010-net-rdma-use-__ethtool_get_ksettings.patch
+# 577097981d72a034e4e2354881478cf202a9ba72 (4.6-rc1)
+0011-net-8021q-use-__ethtool_get_ksettings.patch
+# 702b26a24d3d012b9286efb3efbf2b81b23271f5 (4.6-rc1)
+0012-net-bridge-use-__ethtool_get_ksettings.patch
+# 7cad1bac96d381d953b47695f6602b4e2480aa5d (4.6-rc1)
+0013-net-core-use-__ethtool_get_ksettings.patch
+# 3d8f7cc78d0eb07641fdcfb3961e8794778a6678 (4.6-rc1)
+0001-net-mlx4-use-new-ETHTOOL_G-SSETTINGS-API.patch
+# 793cf87de9d1a62dc9079c3ec5fcc01cfc62fafb (4.6-rc1)
+0002-ethtool-Set-cmd-field-in-ETHTOOL_GLINKSETTINGS-respo.patch
+# 5f2d472450c94402627f54b603d271076f3f97c2 (4.6-rc1)
+0003-ethtool-minor-doc-update.patch
+# 6e4c21894673baabdbef03c3ac2458a28246128b (4.6-rc6)
+0001-net-mlx5e-Fix-MLX5E_100BASE_T-define.patch
+# 6d62b4d5fac620ee0ca65dc6d99b0306d96bc541 (4.7-rc1)
+0003-net-ethtool-export-conversion-function-between-u32-a.patch
+# 3851112e4737cd52aaeda0ce8d084be9ee128106 (4.7-rc2)
+0004-ethtool-add-support-for-25G-50G-100G-speed-modes.patch
+# 89da45b8b5b2187734a11038b8593714f964ffd1 (4.8-rc1)
+0005-ethtool-Add-50G-baseSR2-link-mode.patch
+# 4a50e35b04c9008558a73ed4e349b3b483ef6739 (4.8-rc1)
+0001-net-mlx5e-Add-missing-50G-baseSR2-link-mode.patch
+# 665bc53969d79af9cfd080e25b91b0415a2b5eec (4.8-rc1)
+0001-net-mlx5e-Use-new-ethtool-get-set-link-ksettings-API.patch
+# 5711a98221443aec54c4c81ee98c6ae46acccb65 (4.9-rc1)
+0006-net-ethtool-add-support-for-1000BaseX-and-missing-10.patch
+# 8006f6bf5e39f11c697f48df20382b81d2f2f8b8 (4.9-rc7)
+0004-net-ethtool-don-t-require-CAP_NET_ADMIN-for-ETHTOOL_.patch
+# 94842b4fc4d6b1691cfc86c6f5251f299d27f4ba (4.10-rc7)
+0007-net-ethtool-add-support-for-2500BaseT-and-5000BaseT-.patch
+
 #
 # Build system integration
 #
