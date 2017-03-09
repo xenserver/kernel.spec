@@ -297,8 +297,6 @@ amd-mxgpu.patch
 #
 
 #
-# Kernel Configuration.
+# ABI version
 #
-kernel-configuration
-drm-configuration #+drm
 abi-version
