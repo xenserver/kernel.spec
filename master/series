@@ -240,6 +240,7 @@
 # Build system integration
 #
 kbuild-AFTER_LINK.patch
+commit-info.patch
 
 #
 # Blktap
