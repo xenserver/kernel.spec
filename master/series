@@ -305,6 +305,7 @@
 #
 kbuild-AFTER_LINK.patch
 avoid_svn_execution.patch
+commit-info.patch
 expose-xsversion.patch
 
 #

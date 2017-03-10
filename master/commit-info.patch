@@ -1,0 +1,26 @@
+Add commit information when exporting an archive
+
+When archiving the patchqueue, generate a file describing the patchqueue
+commit information.  Also include a file in the base repository that
+descibes the base repository commit information. This must be regenerated
+each time the base commit is changed. To do that, run the following from
+the top of the base repo and refresh this patch:
+
+git log -1 --pretty='format:Commit: %H%nCommit date: %cD%n' <base-commit> > .gitarchive-info
+
+diff --git a/.gitarchive-info b/.gitarchive-info
+new file mode 100644
+index 0000000..f16b4e41
+--- /dev/null
++++ b/.gitarchive-info
+@@ -0,0 +1,2 @@
++Commit: 3afd8362fabd167bb04f79501f21dd67aa9cb99f
++Commit date: Sat, 22 Oct 2016 12:27:13 +0200
+diff --git a/.gitarchive-info-pq b/.gitarchive-info-pq
+new file mode 100644
+index 0000000..83e5b86
+--- /dev/null
++++ b/.gitarchive-info-pq
+@@ -0,0 +1,2 @@
++Commit: $Format:%H$
++Commit date: $Format:%cD$
