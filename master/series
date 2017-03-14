@@ -179,6 +179,8 @@
 0002-xen-netback-protect-resource-cleaning-on-XenBus-disc.patch
 # 9f674e48c13dcbc31ac903433727837795b81efe (4.11-rc1)
 0001-xen-netback-Use-GFP_ATOMIC-to-allocate-hash.patch
+# b17075d5c1988b83f840d272c795ac17d57ce804 (4.11-rc3)
+0001-xen-netback-fix-race-condition-on-XenBus-disconnect.patch
 
 # Backport ETHTOOL_xLINKSETTINGS API
 # e52bc7c28ac9f54db6f86b19ed65c599def18c98 (4.6-rc1)
@@ -277,7 +279,6 @@ xen-gntdev-grant-copy.patch
 # Netback
 0001-xen-netback-fix-guest-Rx-stall-detection-after-guest.patch
 xen-netback-record-rx-queue-for-skb.patch
-0001-CA-243210-Fix-race-condition-on-XenBus-disconnect.patch
 
 #
 # Other
