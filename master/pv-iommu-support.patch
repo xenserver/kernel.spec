@@ -1,5 +1,5 @@
 diff --git a/arch/x86/include/asm/xen/hypercall.h b/arch/x86/include/asm/xen/hypercall.h
-index 1db95b7..77e1fc1 100644
+index c9540e6..28a0714 100644
 --- a/arch/x86/include/asm/xen/hypercall.h
 +++ b/arch/x86/include/asm/xen/hypercall.h
 @@ -47,6 +47,7 @@
@@ -36,7 +36,7 @@ index cab9f76..71eeee8 100644
  }
  
 diff --git a/arch/x86/xen/pci-swiotlb-xen.c b/arch/x86/xen/pci-swiotlb-xen.c
-index a5d180a..9f8856a 100644
+index a5d180a..8c3a031 100644
 --- a/arch/x86/xen/pci-swiotlb-xen.c
 +++ b/arch/x86/xen/pci-swiotlb-xen.c
 @@ -2,21 +2,77 @@
@@ -123,8 +123,8 @@ index a5d180a..9f8856a 100644
  
 +static struct dma_map_ops xen_pv_iommu_dma_ops = {
 +	.mapping_error = swiotlb_dma_mapping_error,
-+	.alloc = xen_pv_iommu_alloc_coherent,
-+	.free = xen_pv_iommu_free_coherent,
++	.alloc = x86_swiotlb_alloc_coherent,
++	.free = x86_swiotlb_free_coherent,
 +	.map_sg = xen_pv_iommu_map_sg_attrs,
 +	.map_page = xen_pv_iommu_map_page,
 +	.unmap_sg = swiotlb_unmap_sg_attrs,
@@ -559,10 +559,10 @@ index 369b897..7cb2584 100644
 +EXPORT_SYMBOL(xen_ioemu_unmap_foreign_gfn_to_bfn);
 diff --git a/drivers/xen/pv-iommu-xen.c b/drivers/xen/pv-iommu-xen.c
 new file mode 100644
-index 0000000..c9c1393
+index 0000000..463fe96
 --- /dev/null
 +++ b/drivers/xen/pv-iommu-xen.c
-@@ -0,0 +1,158 @@
+@@ -0,0 +1,134 @@
 +/*
 + *  Copyright 2014
 + *  by Malcolm Crossley <malcolm.crossley@citrix.com>
@@ -594,30 +594,6 @@ index 0000000..c9c1393
 +extern bool pv_iommu_1_to_1_setup_complete;
 +
 +extern phys_addr_t io_tlb_start, io_tlb_end;
-+
-+void *xen_pv_iommu_alloc_coherent(struct device *hwdev, size_t size,
-+					dma_addr_t *dma_handle, gfp_t flags,
-+					struct dma_attrs *attrs)
-+{
-+	void *vaddr;
-+
-+	vaddr = dma_generic_alloc_coherent(hwdev, size, dma_handle, flags,
-+					   attrs);
-+	if (vaddr)
-+		return vaddr;
-+
-+	return swiotlb_alloc_coherent(hwdev, size, dma_handle, flags);
-+}
-+EXPORT_SYMBOL_GPL(xen_pv_iommu_alloc_coherent);
-+
-+void xen_pv_iommu_free_coherent(struct device *dev, size_t size,
-+				      void *vaddr, dma_addr_t dma_addr,
-+				      struct dma_attrs *attrs)
-+{
-+	swiotlb_free_coherent(dev, size, vaddr, dma_addr);
-+}
-+EXPORT_SYMBOL_GPL(xen_pv_iommu_free_coherent);
-+
 +
 +dma_addr_t xen_pv_iommu_get_foreign_addr(unsigned long p2m_entry)
 +{
@@ -862,10 +838,10 @@ index 0000000..0cc4ecc
 + * End:
 + */
 diff --git a/include/xen/interface/xen.h b/include/xen/interface/xen.h
-index 167071c..51ca924 100644
+index 24a5e04..3d8a610 100644
 --- a/include/xen/interface/xen.h
 +++ b/include/xen/interface/xen.h
-@@ -92,6 +92,7 @@
+@@ -93,6 +93,7 @@
  #define __HYPERVISOR_arch_6               54
  #define __HYPERVISOR_arch_7               55
  
