@@ -36,7 +36,7 @@ index cab9f76..71eeee8 100644
  }
  
 diff --git a/arch/x86/xen/pci-swiotlb-xen.c b/arch/x86/xen/pci-swiotlb-xen.c
-index a5d180a..8c3a031 100644
+index a5d180a..b7df210 100644
 --- a/arch/x86/xen/pci-swiotlb-xen.c
 +++ b/arch/x86/xen/pci-swiotlb-xen.c
 @@ -2,21 +2,77 @@
@@ -292,7 +292,7 @@ index a5d180a..8c3a031 100644
  		return 0;
  
 +	if (xen_initial_domain()){
-+		int op, count = 0;
++		int count = 0;
 +		u64 pfn, pfn_limit, max_host_mfn = 0;
 +		struct pv_iommu_op iommu_op;
 +		int rc;
