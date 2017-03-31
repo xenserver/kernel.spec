@@ -23,6 +23,8 @@
 0001-scsi-Export-function-scsi_scan.c-sanitize_inquiry_st.patch
 # b782fcc1cbeb7e336c0ed1f00004b2208f48ffe0 (4.8-rc1)
 0001-cifs-unbreak-TCP-session-reuse.patch
+# fbc872c38c8fed31948c85683b5326ee5ab9fccc (4.8-rc1)
+0001-xen-evtchn-add-IOCTL_EVTCHN_RESTRICT.patch
 # 4214ebf4654798309364d0c678b799e402f38288 (4.8-rc7)
 0001-Fix-memory-leaks-in-cifs_do_mount.patch
 # c1d8b24d18192764fe82067ec6aa8d4c3bf094e0 (4.8-rc7)
@@ -310,7 +312,6 @@ x86-apic-disable-physflat-under-xen.patch
 xen-no-pmu.patch
 map-1MiB-1-1.patch
 default-xen-swiotlb-size-128MiB.patch
-restricted-evtchn-dev.patch
 restricted-privcmd.patch
 CP-9457-blkback-kthread-pid.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
