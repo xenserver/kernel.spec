@@ -298,6 +298,10 @@ sunrpc-force-disconnect-on-connection-timeout.patch
 
 # CIFS
 fix_default_behaviour_for_empty_domains_and_add_domainauto_option
+cifs__queue_reconnect_thread_with_a_delay.patch
+cifs__reconnect_thread_reschedule_itself.patch
+cifs__remove_bad_network_name_flag.patch
+cifs__store_results_of_cifs_reopen_file_to_avoid_infinite_wait.patch
 cifs__handle_guest_access_errors_to_windows_shares
 
 #
