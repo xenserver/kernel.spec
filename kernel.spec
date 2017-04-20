@@ -1,7 +1,7 @@
 # -*- rpm-spec -*-
 
 # The full kernel uname version
-%define uname         4.4.0+0
+%define uname         4.4.0+10
 
 %ifarch %{ix86}
 %define target       %{_target_cpu}
@@ -24,9 +24,9 @@
 
 # Control whether we perform a compat. check against published ABI.
 # Default enabled: (to override: --without kabichk)
-#%%define do_kabichk  %{?_without_kabichk: 0} %{?!_without_kabichk: 1}
+%define do_kabichk  %{?_without_kabichk: 0} %{?!_without_kabichk: 1}
 # Default disabled: (to override: --with kabichk)
-%define do_kabichk  %{?_with_kabichk: 1} %{?!_with_kabichk: 0}
+#%%define do_kabichk  %{?_with_kabichk: 1} %{?!_with_kabichk: 0}
 
 #
 # First the general kernel required versions as per
@@ -73,7 +73,7 @@ Name: kernel
 Vendor: Citrix Systems, Inc.
 License: GPLv2
 Version: 4.4.52
-Release: 1
+Release: 2.0.7
 ExclusiveArch: noarch i686 x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel built for Xen.
