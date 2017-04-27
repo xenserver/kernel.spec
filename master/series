@@ -302,6 +302,7 @@ CP-9457-blkback-kthread-pid.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 make-dev_load-noop.patch
 mm-Ignore-zones-with-no-managed-pages.patch
+0001-Revert-efi-Introduce-EFI_NX_PE_DATA-bit-and-set-it-f.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
 xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
