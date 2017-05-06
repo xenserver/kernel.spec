@@ -281,6 +281,7 @@ xen-gntdev-grant-copy.patch
 # Netback
 0001-xen-netback-fix-guest-Rx-stall-detection-after-guest.patch
 xen-netback-record-rx-queue-for-skb.patch
+0001-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
 
 #
 # Other
