@@ -230,6 +230,7 @@ xen-gntdev-grant-copy.patch
 0001-xen-netback-fix-guest-Rx-stall-detection-after-guest.patch
 xen-netback-record-rx-queue-for-skb.patch
 0001-CA-243210-Fix-race-condition-on-XenBus-disconnect.patch
+0001-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
 
 # Blkback
 xen-blkback-Complete-IO-before-freeing-persistent-gr.patch
