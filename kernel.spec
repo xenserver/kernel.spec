@@ -74,7 +74,7 @@ Vendor: Citrix Systems, Inc.
 License: GPLv2
 Version: 4.4.52
 Release: 3.0
-ExclusiveArch: noarch i686 x86_64
+ExclusiveArch: i686 x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel built for Xen.
 BuildRequires: module-init-tools, patch >= 2.5.4, bash >= 2.03, sh-utils, tar
