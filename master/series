@@ -327,6 +327,7 @@ mm-Ignore-zones-with-no-managed-pages.patch
 xen-blkback-Don-t-use-persistent-grants.patch
 openvswitch-clear-sender-cpu-before-forwarding-packe.patch
 0001-Revert-efi-Introduce-EFI_NX_PE_DATA-bit-and-set-it-f.patch
+hide-nr_cpus-warning.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
