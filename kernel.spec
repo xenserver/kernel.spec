@@ -15,7 +15,7 @@
 
 %define COMMON_MAKEOPTS %{?_smp_mflags}
 %define DEFINE_MAKEOPTS \
-	ARCH=%{arch}; \
+	ARCH=%{_arch}; \
 	unset CROSS_COMPILE; \
  	case ${ARCH} in \
 	    *64) [ $(uname -m) = ${ARCH} ] || CROSS_COMPILE=x86_64-linux- ;; \
@@ -92,7 +92,7 @@ Conflicts: %{kernel_dot_org_conflicts}
 Conflicts: %{package_conflicts}
 
 Source0: https://code.citrite.net/rest/archive/latest/projects/XSU/repos/linux-stable/archive?at=refs%2Ftags%2Fv%{version}&format=tar.gz&prefix=%{name}-%{version}#/%{name}-%{version}.tar.gz
-Source1: kernel-%{arch}.config
+Source1: kernel-%{_arch}.config
 Source2: macros.kernel
 %if %{undefined load}
 %{lua:
