@@ -1,62 +1,12 @@
-# -*- rpm-spec -*-
-
-# The full kernel uname version
-%define uname         4.4.0+0
-
-%ifarch %{ix86}
-%define target       %{_target_cpu}
-%define arch	     i386
-%endif
-
-%ifarch x86_64
-%define target       %{_target_cpu}
-%define arch         %{_target_cpu}
-%endif
-
-%define COMMON_MAKEOPTS %{?_smp_mflags}
-%define DEFINE_MAKEOPTS \
-	ARCH=%{_arch}; \
-	unset CROSS_COMPILE; \
- 	case ${ARCH} in \
-	    *64) [ $(uname -m) = ${ARCH} ] || CROSS_COMPILE=x86_64-linux- ;; \
-	esac ; \
-	MAKEOPTS="%{COMMON_MAKEOPTS} ARCH=${ARCH} CROSS_COMPILE=${CROSS_COMPILE}"
+%define uname 4.4.0+0
+%define short_uname 4.4
+%define srcpath /usr/src/kernels/%{uname}-%{_arch}
 
 # Control whether we perform a compat. check against published ABI.
 # Default enabled: (to override: --without kabichk)
 #%%define do_kabichk  %{?_without_kabichk: 0} %{?!_without_kabichk: 1}
 # Default disabled: (to override: --with kabichk)
 %define do_kabichk  %{?_with_kabichk: 1} %{?!_with_kabichk: 0}
-
-#
-# First the general kernel required versions as per
-# Documentation/Changes
-#
-%define kernel_dot_org_conflicts  ppp < 2.4.3-3, isdn4k-utils < 3.2-32, nfs-utils < 1.0.7-12, e2fsprogs < 1.37-4, util-linux < 2.12, jfsutils < 1.1.7-2, reiserfs-utils < 3.6.19-2, xfsprogs < 2.6.13-4, procps < 3.2.5-6.3, oprofile < 0.9.1-2
-
-#
-# Then a series of requirements that are distribution specific, either
-# because we add patches for something, or the older versions have
-# problems with the newer kernel or lack certain things that make
-# integration in the distro harder than needed.
-#
-%define package_conflicts  initscripts < 7.23, udev < 145-11, iptables < 1.3.2-1, ipw2200-firmware < 2.4, iwl4965-firmware < 228.57.2, selinux-policy-targeted < 1.25.3-14, squashfs-tools < 4.0, wireless-tools < 29-3, bfa-firmware < 3.0.3.1
-
-#
-# Packages that need to be installed before the kernel is, because the %post
-# scripts use them.
-#
-%define kernel_prereq  fileutils, module-init-tools, initscripts >= 8.11.1-1, grubby >= 7.0.4-1, dracut >= 001-7
-
-#
-# don't use RPM's internal dependency generator, instead
-# just use our magic one that finds the versions of kernel modules for
-# provides and don't do any requires
-# (we used to just turn off AutoReqProv on all packages)
-#
-%define _use_internal_dependency_generator 0
-%define __find_provides %{nil}
-%define __find_requires %{nil}
 
 #
 # Adjust debuginfo generation to suit building a kernel:
@@ -70,127 +20,71 @@
 %define _find_debuginfo_opts -r
 
 Name: kernel
-Vendor: Citrix Systems, Inc.
 License: GPLv2
 Version: 4.4.52
-Release: 3.0
-ExclusiveArch: i686 x86_64
+Release: 3.1
+ExclusiveArch: x86_64
 ExclusiveOS: Linux
-Summary: The Linux kernel built for Xen.
-BuildRequires: module-init-tools, patch >= 2.5.4, bash >= 2.03, sh-utils, tar
-BuildRequires: bzip2, findutils, gzip, m4, perl, make >= 3.78
-BuildRequires: gcc >= 2.96-98, binutils >= 2.12, redhat-rpm-config >= 8.0.32.1
+Summary: The Linux kernel
+BuildRequires: kmod
 BuildRequires: bc
 BuildRequires: hostname
 %if %{do_kabichk}
 BuildRequires: python
 %endif
+AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
-Autoreqprov: no
-Requires(pre): %{kernel_prereq}
-Conflicts: %{kernel_dot_org_conflicts}
-Conflicts: %{package_conflicts}
+Provides: kernel = %{version}-%{release}
+Provides: kernel-%{_arch} = %{version}-%{release}
+Requires(post): coreutils kmod
+Requires(posttrans): coreutils dracut
 
 Source0: https://code.citrite.net/rest/archive/latest/projects/XSU/repos/linux-stable/archive?at=refs%2Ftags%2Fv%{version}&format=tar.gz&prefix=%{name}-%{version}#/%{name}-%{version}.tar.gz
 Source1: kernel-%{_arch}.config
 Source2: macros.kernel
-%if %{undefined load}
-%{lua:
-
--- see if the file exists
-function file_exists(file)
-  local f = io.open(file, "r")
-    if f then f:close() end
-    return f ~= nil
-end
-
-function source_macros(file)
-  local macro = nil
-
-  if not file_exists(file) then return end
-
-  for line in io.lines(file) do
-    -- Ignore comment lines.
-    if not macro and line:match("^%%") then
-      macro = line:match("^%%(.*)$")
-      line = nil
-    end
-
-    if macro then
-      -- Multiline macros handling.
-      if line and macro:match("^.-%s*\\%s*$") then
-        macro = macro .. '\n' .. line
-      end
-
-      if not macro:match("^.-%s*\\%s*$") then
-        rpm.define(macro)
-        macro = nil
-      end
-    end
-  end
-end
-
-}
-
-%define load() %{lua:source_macros(rpm.expand("%1"))}
-%endif
-%define kernel_version %{uname}
-
-%load %{SOURCE2}
-
 %if %{do_kabichk}
 Source3: check-kabi
 Source4: Module.kabi
 %endif
 
 %description
-This package provides the Linux kernel for privileged and unprivileged domains.
+The kernel package contains the Linux kernel (vmlinuz), the core of any
+Linux operating system.  The kernel handles the basic functions
+of the operating system: memory allocation, process allocation, device
+input and output, etc.
 
 %package headers
 Summary: Header files for the Linux kernel for use by glibc
 Group: Development/System
-Obsoletes: glibc-kernheaders
+Obsoletes: glibc-kernheaders < 3.0-46
+Provides: glibc-kernheaders = 3.0-46
 Provides: kernel-headers = %{uname}
 Conflicts: kernel-headers < %{uname}
 
 %description headers
-This package provides the C header files that specify the interface
-between the Linux kernel and userspace libraries & programs. The
-header files define structures and constants that are needed when
-building most standard programs. They are also required when
-rebuilding the glibc package.
-
+Kernel-headers includes the C header files that specify the interface
+between the Linux kernel and userspace libraries and programs.  The
+header files define structures and constants that are needed for
+building most standard programs and are also needed for rebuilding the
+glibc package.
 
 %package devel
-Summary: Development package for building kernel modules to match the xen kernel.
+Summary: Development package for building kernel modules to match the %{uname} kernel
 Group: System Environment/Kernel
 AutoReqProv: no
-Provides: kernel-devel = %{uname}
+Provides: kernel-devel-%{_arch} = %{version}-%{release}
+Provides: kernel-devel-uname-r = %{uname}
 
 %description devel
 This package provides kernel headers and makefiles sufficient to build modules
 against the %{uname} kernel.
 
-
-#%package doc
-#Summary: Various documentation bits found in the kernel source.
-#Group: Documentation
-#
-#%description doc
-#This package contains documentation files from the kernel
-#source. Various bits of information about the Linux kernel and the
-#device drivers shipped with it are documented in these files.
-#
-#You'll want to install this package if you need a reference to the
-#options that can be passed to Linux kernel modules at load time.
-
 %prep
 
 %autosetup -p1
 
-%{DEFINE_MAKEOPTS}
-make ${MAKEOPTS} mrproper
-cp -f %{_sourcedir}/kernel-%{target}.config .config
+make mrproper
+cp -f %{SOURCE1} .config
 
 %build
 
@@ -200,18 +94,11 @@ cp -f %{_sourcedir}/kernel-%{target}.config .config
 # in the stripped object, but repeating debugedit is a no-op.  We do it
 # beforehand to get the proper final build ID bits into the embedded image.
 # This affects the vDSO images in vmlinux, and the vmlinux image in bzImage.
-export AFTER_LINK='sh -xc "/usr/lib/rpm/debugedit -b $$RPM_BUILD_DIR -d /usr/src/debug -i $@ > $@.id"'
+export AFTER_LINK='sh -xc "/usr/lib/rpm/debugedit -b %{buildroot} -d /usr/src/debug -i $@ > $@.id"'
 
-#cd linux-3.x-%{version}
-%{DEFINE_MAKEOPTS}
-make ${MAKEOPTS} silentoldconfig
-if grep -q ^CONFIG_MODULES=y$ .config ; then
-    mkmodules=modules
-else
-    mkmodules=
-fi
-
-%{?cov_wrap} make ${MAKEOPTS} bzImage $mkmodules
+make silentoldconfig
+make %{?_smp_mflags} bzImage
+make %{?_smp_mflags} modules
 
 #
 # Check the kernel ABI (KABI) has not changed.
@@ -243,159 +130,139 @@ fi
 #
 %if %{do_kabichk}
     echo "**** kABI checking is enabled in kernel SPEC file. ****"
-    $RPM_SOURCE_DIR/check-kabi -k $RPM_SOURCE_DIR/Module.kabi -s Module.symvers || exit 1
+    %{SOURCE3} -k ${SOURCE3}/Module.kabi -s Module.symvers || exit 1
 %endif
 
 %install
-
-#cd linux-3.x-%{version}
-%{DEFINE_MAKEOPTS}
 # Install kernel
-install -d -m 755 $RPM_BUILD_ROOT/boot
-install -m 644 .config $RPM_BUILD_ROOT/boot/config-%{uname}
-install -m 644 System.map $RPM_BUILD_ROOT/boot/System.map-%{uname}
-install -m 644 arch/x86/boot/bzImage $RPM_BUILD_ROOT/boot/vmlinuz-%{uname}
+install -d -m 755 %{buildroot}/boot
+install -m 644 .config %{buildroot}/boot/config-%{uname}
+install -m 644 System.map %{buildroot}/boot/System.map-%{uname}
+install -m 644 arch/x86/boot/bzImage %{buildroot}/boot/vmlinuz-%{uname}
+truncate -s 20M %{buildroot}/boot/initrd-%{uname}.img
+ln -sf vmlinuz-%{uname} %{buildroot}/boot/vmlinuz-%{short_uname}-xen
+ln -sf initrd-%{uname}.img %{buildroot}/boot/initrd-%{short_uname}-xen.img
 
-install -d -m 755 $RPM_BUILD_ROOT/lib/modules/%{uname}
-if grep -q ^CONFIG_MODULES=y$ .config ; then
-    # Install modules
-    make ${MAKEOPTS} INSTALL_MOD_PATH=$RPM_BUILD_ROOT modules_install
-    # mark modules executable so that strip-to-file can strip them
-    find $RPM_BUILD_ROOT/lib/modules/%{uname} -name "*.ko" -type f | xargs chmod u+x
-fi
+# Install modules
+# Override $(mod-fw) because we don't want it to install any firmware
+# we'll get it from the linux-firmware package and we don't want conflicts
+make INSTALL_MOD_PATH=%{buildroot} modules_install mod-fw=
+# mark modules executable so that strip-to-file can strip them
+find %{buildroot}/lib/modules/%{uname} -name "*.ko" -type f | xargs chmod u+x
+
+install -d -m 755 %{buildroot}/lib/modules/%{uname}/extra
+install -d -m 755 %{buildroot}/lib/modules/%{uname}/updates
+
+make INSTALL_MOD_PATH=%{buildroot} vdso_install
 
 # Save debuginfo
-install -d -m 755 $RPM_BUILD_ROOT/usr/lib/debug/lib/modules/%{uname}
-install -m 755 vmlinux $RPM_BUILD_ROOT/usr/lib/debug/lib/modules/%{uname}
+install -d -m 755 %{buildroot}/usr/lib/debug/lib/modules/%{uname}
+install -m 755 vmlinux %{buildroot}/usr/lib/debug/lib/modules/%{uname}
 
 # Install -headers files
-make ${MAKEOPTS} INSTALL_HDR_PATH=$RPM_BUILD_ROOT/usr headers_install
+make INSTALL_HDR_PATH=%{buildroot}/usr headers_install
 
 # Install -devel files
-install -d -m 755 $RPM_BUILD_ROOT/usr/src/kernels/%{uname}-%{target}
-install -d -m 755 $RPM_BUILD_ROOT%{_rpmconfigdir}/macros.d
-install -m 644 %{SOURCE2} $RPM_BUILD_ROOT%{_rpmconfigdir}/macros.d
-echo '%%kernel_version %{uname}' >>$RPM_BUILD_ROOT%{_rpmconfigdir}/macros.d/macros.kernel
+install -d -m 755 %{buildroot}/usr/src/kernels/%{uname}-%{_arch}
+install -d -m 755 %{buildroot}%{_rpmconfigdir}/macros.d
+install -m 644 %{SOURCE2} %{buildroot}%{_rpmconfigdir}/macros.d
+echo '%%kernel_version %{uname}' >> %{buildroot}%{_rpmconfigdir}/macros.d/macros.kernel
 
 # Setup -devel links correctly
-SOURCE=/usr/src/kernels/%{uname}-%{target}
-rm -f $RPM_BUILD_ROOT/lib/modules/%{uname}/build
-rm -f $RPM_BUILD_ROOT/lib/modules/%{uname}/source
-ln -sf $SOURCE $RPM_BUILD_ROOT/lib/modules/%{uname}/source
-ln -sf $SOURCE $RPM_BUILD_ROOT/lib/modules/%{uname}/build
+ln -nsf %{srcpath} %{buildroot}/lib/modules/%{uname}/source
+ln -nsf %{srcpath} %{buildroot}/lib/modules/%{uname}/build
 
-install -d -m 755 $RPM_BUILD_ROOT${SOURCE}/arch/x86/kernel
+# Copy Makefiles and Kconfigs except in some directories
+paths=$(find . -path './Documentation' -prune -o -path './scripts' -prune -o -path './include' -prune -o -type f -a \( -name "Makefile*" -o -name "Kconfig*" \) -print)
+cp --parents $paths %{buildroot}%{srcpath}
+cp Module.symvers %{buildroot}%{srcpath}
+cp System.map %{buildroot}%{srcpath}
+cp .config %{buildroot}%{srcpath}
+cp -a scripts %{buildroot}%{srcpath}
+find %{buildroot}%{srcpath}/scripts -type f -name '*.o' -delete
 
-cp --parents `find  -type f -name "Makefile*" -o -name "Kconfig*"` $RPM_BUILD_ROOT${SOURCE}
-if [ -e Module.symvers ]; then
-    install -m 644 Module.symvers $RPM_BUILD_ROOT${SOURCE}
-fi
-cp System.map $RPM_BUILD_ROOT${SOURCE}
-if [ -s Module.markers ]; then
-      cp Module.markers $RPM_BUILD_ROOT${SOURCE}
-fi
-# then drop all but the needed Makefiles/Kconfig files
-rm -rf $RPM_BUILD_ROOT${SOURCE}/Documentation
-rm -rf $RPM_BUILD_ROOT${SOURCE}/scripts
-rm -rf $RPM_BUILD_ROOT${SOURCE}/include
-install -m 644 arch/x86/kernel/asm-offsets.s $RPM_BUILD_ROOT${SOURCE}/arch/x86/kernel || :
-install -m 644 .config $RPM_BUILD_ROOT${SOURCE}
-install -m 644 .kernelrelease $RPM_BUILD_ROOT${SOURCE} || :
-cp -a scripts $RPM_BUILD_ROOT${SOURCE}
-cp -a arch/x86/scripts $RPM_BUILD_ROOT${SOURCE}/arch/x86 || :
-cp -a arch/x86/*lds $RPM_BUILD_ROOT${SOURCE}/arch/x86 || :
-rm -f $RPM_BUILD_ROOT${SOURCE}/scripts/*.o
-rm -f $RPM_BUILD_ROOT${SOURCE}/scripts/*/*.o
+cp -a --parents arch/x86/include %{buildroot}%{srcpath}
+cp -a include %{buildroot}%{srcpath}/include
 
-if [ -d arch/x86/include ] ; then
-    cp -a --parents arch/x86/include $RPM_BUILD_ROOT${SOURCE}
-fi
-if [ -d arch/x86/syscalls ] ; then
-    cp -a --parents arch/x86/syscalls $RPM_BUILD_ROOT${SOURCE}
-fi
-
-cp -a include $RPM_BUILD_ROOT${SOURCE}/include
-
-rm -f $RPM_BUILD_ROOT${SOURCE}/include/Kbuild
-cp -a include/generated/uapi/linux/version.h $RPM_BUILD_ROOT${SOURCE}/include/linux/
-cp -a include/generated/autoconf.h $RPM_BUILD_ROOT${SOURCE}/include/linux/
+# files for 'make prepare' to succeed with kernel-devel
+cp -a --parents arch/x86/entry/syscalls/syscall_32.tbl %{buildroot}%{srcpath}
+cp -a --parents arch/x86/entry/syscalls/syscalltbl.sh %{buildroot}%{srcpath}
+cp -a --parents arch/x86/entry/syscalls/syscallhdr.sh %{buildroot}%{srcpath}
+cp -a --parents arch/x86/entry/syscalls/syscall_64.tbl %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs_32.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs_64.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs_common.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs.h %{buildroot}%{srcpath}
+cp -a --parents tools/include/tools/le_byteshift.h %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/purgatory.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/sha256.h %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/sha256.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/stack.S %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/string.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/setup-x86_64.S %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/entry64.S %{buildroot}%{srcpath}
+cp -a --parents arch/x86/boot/string.h %{buildroot}%{srcpath}
+cp -a --parents arch/x86/boot/string.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/boot/ctype.h %{buildroot}%{srcpath}
 
 # Copy .config to include/config/auto.conf so "make prepare" is unnecessary.
-cp $RPM_BUILD_ROOT${SOURCE}/.config $RPM_BUILD_ROOT${SOURCE}/include/config/auto.conf
+cp -a %{buildroot}%{srcpath}/.config %{buildroot}%{srcpath}/include/config/auto.conf
 
-# Make sure the Makefile, .config, auto.conf, autoconf.h and version.h have a matching
-# timestamp so that external modules can be built
-touch -r $RPM_BUILD_ROOT${SOURCE}/Makefile $RPM_BUILD_ROOT${SOURCE}/.config
-touch -r $RPM_BUILD_ROOT${SOURCE}/Makefile $RPM_BUILD_ROOT${SOURCE}/include/config/auto.conf
-touch -r $RPM_BUILD_ROOT${SOURCE}/Makefile $RPM_BUILD_ROOT${SOURCE}/include/linux/autoconf.h
-touch -r $RPM_BUILD_ROOT${SOURCE}/Makefile $RPM_BUILD_ROOT${SOURCE}/include/linux/version.h
-touch -r $RPM_BUILD_ROOT${SOURCE}/Makefile $RPM_BUILD_ROOT${SOURCE}/include/generated/autoconf.h
-touch -r $RPM_BUILD_ROOT${SOURCE}/Makefile $RPM_BUILD_ROOT${SOURCE}/include/generated/uapi/linux/version.h
+# Make sure the Makefile and version.h have a matching timestamp so that
+# external modules can be built
+touch -r %{buildroot}%{srcpath}/Makefile %{buildroot}%{srcpath}/include/generated/uapi/linux/version.h
 
-# Firmware is provided by the linux-firmware package.
-rm -rf $RPM_BUILD_ROOT/lib/firmware
-
-find $RPM_BUILD_ROOT -name ..install.cmd -type f -delete
+find %{buildroot} -name '.*.cmd' -type f -delete
 
 %post
-%{regenerate_initrd_post}
-short_uname=$(echo %{uname} | awk -F '[.]' '{print $1 "." $2}')
+> %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname}
 
-if [ -e /boot/vmlinuz-$short_uname-xen ]; then
-  /sbin/new-kernel-pkg --update --depmod %{uname}
-else
-  /sbin/new-kernel-pkg --install --make-default --depmod %{uname}
-fi
-
-ln -sf vmlinuz-%{uname} /boot/vmlinuz-$short_uname-xen
-ln -sf initrd-%{uname}.img /boot/initrd-$short_uname-xen.img
+depmod -ae -F /boot/System.map-%{uname} %{uname}
 
 mkdir -p %{_rundir}/reboot-required.d/%{name}
-touch %{_rundir}/reboot-required.d/%{name}/%{version}-%{release}
-
-%preun
-if [ "$1" = "0" ]; then
-  /sbin/new-kernel-pkg --remove --rminitrd --rmmoddep %{uname}
-fi
+> %{_rundir}/reboot-required.d/%{name}/%{version}-%{release}
 
 %posttrans
-%{regenerate_initrd_posttrans}
-
-%triggerin -- xen-hypervisor
-new-kernel-pkg --install %{uname}
+if [ -e %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname} ]; then
+    rm %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname}
+    dracut -f /boot/initrd-%{uname}.img %{uname}
+fi
 
 %files
-%defattr(-,root,root)
 /boot/vmlinuz-%{uname}
+/boot/vmlinuz-%{short_uname}-xen
+/boot/initrd-%{short_uname}-xen.img
+%ghost /boot/initrd-%{uname}.img
 /boot/System.map-%{uname}
 /boot/config-%{uname}
 %dir /lib/modules/%{uname}
+/lib/modules/%{uname}/extra
 /lib/modules/%{uname}/kernel
 /lib/modules/%{uname}/modules.order
 /lib/modules/%{uname}/modules.builtin
-%exclude /lib/modules/%{uname}/modules.alias
-%exclude /lib/modules/%{uname}/modules.alias.bin
-%exclude /lib/modules/%{uname}/modules.builtin.bin
-%exclude /lib/modules/%{uname}/modules.dep
-%exclude /lib/modules/%{uname}/modules.dep.bin
-%exclude /lib/modules/%{uname}/modules.devname
-%exclude /lib/modules/%{uname}/modules.softdep
-%exclude /lib/modules/%{uname}/modules.symbols
-%exclude /lib/modules/%{uname}/modules.symbols.bin
+/lib/modules/%{uname}/updates
+/lib/modules/%{uname}/vdso
+%exclude /lib/modules/%{uname}/vdso/.build-id
+%ghost /lib/modules/%{uname}/modules.alias
+%ghost /lib/modules/%{uname}/modules.alias.bin
+%ghost /lib/modules/%{uname}/modules.builtin.bin
+%ghost /lib/modules/%{uname}/modules.dep
+%ghost /lib/modules/%{uname}/modules.dep.bin
+%ghost /lib/modules/%{uname}/modules.devname
+%ghost /lib/modules/%{uname}/modules.softdep
+%ghost /lib/modules/%{uname}/modules.symbols
+%ghost /lib/modules/%{uname}/modules.symbols.bin
 
 %files headers
-%defattr(-,root,root)
-/usr/include
+/usr/include/*
 
 %files devel
-%defattr(-,root,root)
 /lib/modules/%{uname}/build
 /lib/modules/%{uname}/source
-%verify(not mtime) /usr/src/kernels/%{uname}-%{target}
+%verify(not mtime) /usr/src/kernels/%{uname}-%{_arch}
 %{_rpmconfigdir}/macros.d/macros.kernel
 
 %changelog
-* Wed Sep 25 2013 Malcolm Crossley <malcolm.crossley@eu.citrix.com> - 3.10
-- Synced with elrepo kernel-ml packaging style
-* Thu Mar 29 2012 Simon Rowe <simon.rowe@eu.citrix.com> - 3.3.0-rc3
-- Packaged for XenServer
+* Wed May 17 2017 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.4.52-3.1
+- Rewrote spec file.
