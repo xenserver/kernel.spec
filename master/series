@@ -767,6 +767,7 @@ CP-9457-blkback-kthread-pid.patch
 x86-xen-correctly-sanitize-e820-map.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 hide-nr_cpus-warning.patch
+disable-pm-timer.patch
 xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
 
 # Local bonding and bridging patches
