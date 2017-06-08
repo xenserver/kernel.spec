@@ -25,10 +25,10 @@ Usage:
 Signed-off-by: Daniel Stodden <daniel.stodden@citrix.com>
 
 diff --git a/drivers/block/xen-blkback/blkback.c b/drivers/block/xen-blkback/blkback.c
-index d81dfca..d18cdcf 100644
+index 41fb1a9..d4baa3f 100644
 --- a/drivers/block/xen-blkback/blkback.c
 +++ b/drivers/block/xen-blkback/blkback.c
-@@ -363,7 +363,7 @@ abort:
+@@ -556,7 +556,7 @@ abort:
  /*
   * Notification from the guest OS.
   */
@@ -38,19 +38,19 @@ index d81dfca..d18cdcf 100644
  	blkif->waiting_reqs = 1;
  	wake_up(&blkif->wq);
 diff --git a/drivers/block/xen-blkback/xenbus.c b/drivers/block/xen-blkback/xenbus.c
-index 8bfd1bc..d3ac95e 100644
+index f53cff4..45c7b1f 100644
 --- a/drivers/block/xen-blkback/xenbus.c
 +++ b/drivers/block/xen-blkback/xenbus.c
-@@ -36,6 +36,8 @@ static int connect_ring(struct backend_info *);
- static void backend_changed(struct xenbus_watch *, const char **,
- 			    unsigned int);
+@@ -44,6 +44,8 @@ static void backend_changed(struct xenbus_watch *, const char **,
+ static void xen_blkif_free(struct xen_blkif *blkif);
+ static void xen_vbd_free(struct xen_vbd *vbd);
  
 +void blkif_notify_work(struct xen_blkif *blkif);
 +
  struct xenbus_device *xen_blkbk_xenbus(struct backend_info *be)
  {
  	return be->dev;
-@@ -257,6 +259,67 @@ static struct attribute_group xen_vbdstat_group = {
+@@ -335,6 +337,67 @@ static struct attribute_group xen_vbdstat_group = {
  VBD_SHOW(physical_device, "%x:%x\n", be->major, be->minor);
  VBD_SHOW(mode, "%s\n", be->mode);
  
@@ -118,7 +118,7 @@ index 8bfd1bc..d3ac95e 100644
  static int xenvbd_sysfs_addif(struct xenbus_device *dev)
  {
  	int error;
-@@ -273,8 +336,13 @@ static int xenvbd_sysfs_addif(struct xenbus_device *dev)
+@@ -351,8 +414,13 @@ static int xenvbd_sysfs_addif(struct xenbus_device *dev)
  	if (error)
  		goto fail3;
  
@@ -132,7 +132,7 @@ index 8bfd1bc..d3ac95e 100644
  fail3:	sysfs_remove_group(&dev->dev.kobj, &xen_vbdstat_group);
  fail2:	device_remove_file(&dev->dev, &dev_attr_mode);
  fail1:	device_remove_file(&dev->dev, &dev_attr_physical_device);
-@@ -286,6 +354,7 @@ static void xenvbd_sysfs_delif(struct xenbus_device *dev)
+@@ -364,6 +432,7 @@ static void xenvbd_sysfs_delif(struct xenbus_device *dev)
  	sysfs_remove_group(&dev->dev.kobj, &xen_vbdstat_group);
  	device_remove_file(&dev->dev, &dev_attr_mode);
  	device_remove_file(&dev->dev, &dev_attr_physical_device);

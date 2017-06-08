@@ -1,8 +1,8 @@
 diff --git a/drivers/xen/gntdev.c b/drivers/xen/gntdev.c
-index 51f4c95..5f7e8c2 100644
+index 1be5dd0..b4ed6a6 100644
 --- a/drivers/xen/gntdev.c
 +++ b/drivers/xen/gntdev.c
-@@ -705,6 +705,117 @@ static long gntdev_ioctl_notify(struct gntdev_priv *priv, void __user *u)
+@@ -748,6 +748,117 @@ static long gntdev_ioctl_notify(struct gntdev_priv *priv, void __user *u)
  	return rc;
  }
  
@@ -120,7 +120,7 @@ index 51f4c95..5f7e8c2 100644
  static long gntdev_ioctl(struct file *flip,
  			 unsigned int cmd, unsigned long arg)
  {
-@@ -724,6 +835,9 @@ static long gntdev_ioctl(struct file *flip,
+@@ -767,6 +878,9 @@ static long gntdev_ioctl(struct file *flip,
  	case IOCTL_GNTDEV_SET_UNMAP_NOTIFY:
  		return gntdev_ioctl_notify(priv, ptr);
  
@@ -131,7 +131,7 @@ index 51f4c95..5f7e8c2 100644
  		pr_debug("priv %p, unknown cmd %x\n", priv, cmd);
  		return -ENOIOCTLCMD;
 diff --git a/include/uapi/xen/gntdev.h b/include/uapi/xen/gntdev.h
-index 5304bd3..2db3186 100644
+index aa7610a..f2ec7ea 100644
 --- a/include/uapi/xen/gntdev.h
 +++ b/include/uapi/xen/gntdev.h
 @@ -33,6 +33,12 @@
@@ -144,11 +144,11 @@ index 5304bd3..2db3186 100644
 +#include <sys/uio.h>
 +#endif
 +
+ #include <linux/types.h>
+ 
  struct ioctl_gntdev_grant_ref {
- 	/* The domain ID of the grant to be mapped. */
- 	uint32_t domid;
-@@ -142,6 +144,38 @@ struct ioctl_gntdev_unmap_notify {
- 	uint32_t event_channel_port;
+@@ -144,6 +150,38 @@ struct ioctl_gntdev_unmap_notify {
+ 	__u32 event_channel_port;
  };
  
 +struct gntdev_grant_copy_segment {

@@ -11,33 +11,29 @@ This can be reproduced by running an IO workload in a guest a
 force-killing the domain.
 
 Signed-off-by: Ross Lagerwall <ross.lagerwall@citrix.com>
----
- drivers/block/xen-blkback/blkback.c | 10 +++++++---
- 1 file changed, 7 insertions(+), 3 deletions(-)
-
 diff --git a/drivers/block/xen-blkback/blkback.c b/drivers/block/xen-blkback/blkback.c
-index b035d1d..f9230c7 100644
+index d4baa3f..2a0c9bc 100644
 --- a/drivers/block/xen-blkback/blkback.c
 +++ b/drivers/block/xen-blkback/blkback.c
-@@ -121,6 +121,8 @@ struct xen_blkbk {
- 
- static struct xen_blkbk *blkbk;
+@@ -113,6 +113,8 @@ module_param(log_stats, int, 0644);
+ /* Number of free pages to remove on each call to gnttab_free_pages */
+ #define NUM_BATCH_FREE_PAGES 10
  
 +static void xen_blk_drain_io(struct xen_blkif *blkif, bool force);
 +
- /*
-  * Maximum number of grant pages that can be mapped in blkback.
-  * BLKIF_MAX_SEGMENTS_PER_REQUEST * RING_SIZE is the maximum number of
-@@ -523,6 +525,8 @@ int xen_blkif_schedule(void *arg)
+ static inline int get_free_page(struct xen_blkif *blkif, struct page **page)
+ {
+ 	unsigned long flags;
+@@ -643,6 +645,8 @@ purge_gnt_list:
  			print_stats(blkif);
  	}
  
 +	xen_blk_drain_io(blkif, true);
 +
- 	/* Since we are shutting down remove all pages from the buffer */
- 	shrink_free_pagepool(blkif, 0 /* All */);
+ 	/* Drain pending purge work */
+ 	flush_work(&blkif->persistent_purge_work);
  
-@@ -842,7 +846,7 @@ static int dispatch_other_io(struct xen_blkif *blkif,
+@@ -1033,7 +1037,7 @@ static int dispatch_other_io(struct xen_blkif *blkif,
  	return -EIO;
  }
  
@@ -46,7 +42,7 @@ index b035d1d..f9230c7 100644
  {
  	atomic_set(&blkif->drain, 1);
  	do {
-@@ -855,7 +859,7 @@ static void xen_blk_drain_io(struct xen_blkif *blkif)
+@@ -1044,7 +1048,7 @@ static void xen_blk_drain_io(struct xen_blkif *blkif)
  
  		if (!atomic_read(&blkif->drain))
  			break;
@@ -55,7 +51,7 @@ index b035d1d..f9230c7 100644
  	atomic_set(&blkif->drain, 0);
  }
  
-@@ -1093,7 +1097,7 @@ static int dispatch_rw_block_io(struct xen_blkif *blkif,
+@@ -1313,7 +1317,7 @@ static int dispatch_rw_block_io(struct xen_blkif *blkif,
  	 * issue the WRITE_FLUSH.
  	 */
  	if (drain)
@@ -64,6 +60,3 @@ index b035d1d..f9230c7 100644
  
  	/*
  	 * If we have failed at this point, we need to undo the M2P override,
--- 
-2.4.11
-
