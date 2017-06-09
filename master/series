@@ -329,6 +329,7 @@ openvswitch-clear-sender-cpu-before-forwarding-packe.patch
 0001-Revert-efi-Introduce-EFI_NX_PE_DATA-bit-and-set-it-f.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
+xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
