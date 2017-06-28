@@ -22,7 +22,7 @@
 Name: kernel
 License: GPLv2
 Version: 4.4.52
-Release: 3.1.1
+Release: 3.1.2
 ExclusiveArch: x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel
