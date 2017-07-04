@@ -130,7 +130,7 @@ make %{?_smp_mflags} modules
 #
 %if %{do_kabichk}
     echo "**** kABI checking is enabled in kernel SPEC file. ****"
-    %{SOURCE3} -k ${SOURCE3}/Module.kabi -s Module.symvers || exit 1
+    %{SOURCE3} -k %{SOURCE4} -s Module.symvers || exit 1
 %endif
 
 %install
