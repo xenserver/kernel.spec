@@ -311,6 +311,8 @@ netlink-alloc-allow-direct-reclaim.patch
 
 blkback-xsa216.patch
 
+tg3-alloc-repeat.patch
+
 #
 # Local patches.
 #
