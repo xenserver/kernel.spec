@@ -313,6 +313,8 @@ blkback-xsa216.patch
 
 tg3-alloc-repeat.patch
 
+0001-dlm-avoid-double-free-on-error-path-in-dlm_device_-r.patch
+
 #
 # Local patches.
 #
