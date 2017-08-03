@@ -745,6 +745,8 @@ pciback-xsa-157-4.patch
 pciback-xsa-157-5.patch
 blkback-xsa216.patch
 
+xsa229.patch
+
 #
 # Local patches.
 #
