@@ -308,6 +308,7 @@ cifs__handle_guest_access_errors_to_windows_shares
 netlink-alloc-allow-direct-reclaim.patch
 
 blkback-xsa216.patch
+xsa229.patch
 
 #
 # Local patches.
