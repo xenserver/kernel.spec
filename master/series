@@ -117,8 +117,6 @@
 0001-xen-privcmd-Add-IOCTL_PRIVCMD_DM_OP.patch
 # 4610d240d691768203fdd210a5da0a2e02eddb76 (4.11-rc1)
 0001-xen-privcmd-add-IOCTL_PRIVCMD_RESTRICT.patch
-# 6f8830f5bbab16e54f261de187f3df4644a5b977 (4.11-rc3)
-0001-scsi-libiscsi-add-lock-around-task-lists-to-fix-list.patch
 
 # Backport component subsystem.
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
