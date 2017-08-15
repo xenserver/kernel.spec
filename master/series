@@ -310,6 +310,7 @@ hide-nr_cpus-warning.patch
 disable-pm-timer.patch
 xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
+enable-fragmention-gre-packets.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
