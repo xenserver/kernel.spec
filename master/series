@@ -117,6 +117,8 @@
 0001-xen-privcmd-Add-IOCTL_PRIVCMD_DM_OP.patch
 # 4610d240d691768203fdd210a5da0a2e02eddb76 (4.11-rc1)
 0001-xen-privcmd-add-IOCTL_PRIVCMD_RESTRICT.patch
+# 462cdace790ac2ed6aad1b19c9c0af0143b6aab0 (4.13-rc6)
+0001-xen-fix-bio-vec-merging.patch
 
 # Backport component subsystem.
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
