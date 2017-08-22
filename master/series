@@ -143,6 +143,8 @@
 0001-packet-fix-races-in-fanout_add.patch
 # 2bd624b4611ffee36422782d16e1c944d1351e98 (4.10)
 0001-packet-Do-not-call-fanout_release-from-atomic-contex.patch
+# 6f8830f5bbab16e54f261de187f3df4644a5b977 (4.11-rc3)
+0001-scsi-libiscsi-add-lock-around-task-lists-to-fix-list.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
