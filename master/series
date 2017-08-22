@@ -187,6 +187,8 @@
 0001-xen-netback-Use-GFP_ATOMIC-to-allocate-hash.patch
 # b17075d5c1988b83f840d272c795ac17d57ce804 (4.11-rc3)
 0001-xen-netback-fix-race-condition-on-XenBus-disconnect.patch
+# 6f8830f5bbab16e54f261de187f3df4644a5b977 (4.11-rc3)
+0001-scsi-libiscsi-add-lock-around-task-lists-to-fix-list.patch
 
 # Backport ETHTOOL_xLINKSETTINGS API
 # e52bc7c28ac9f54db6f86b19ed65c599def18c98 (4.6-rc1)
