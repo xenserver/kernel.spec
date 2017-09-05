@@ -137,6 +137,8 @@
 0001-CIFS-Fix-a-possible-memory-corruption-during-reconne.patch
 # 96a988ffeb90dba33a71c3826086fe67c897a183 (4.10-rc1)
 0001-CIFS-Fix-a-possible-double-locking-of-mutex-during-r.patch
+# bc27c01b5c46d3bfec42c96537c7a3fae0bb2cc4 (4.10-rc1)
+0001-blk-mq-Do-not-invoke-.queue_rq-for-a-stopped-queue.patch
 # d199fab63c11998a602205f7ee7ff7c05c97164b (4.10)
 0001-packet-fix-races-in-fanout_add.patch
 # 2bd624b4611ffee36422782d16e1c944d1351e98 (4.10)
