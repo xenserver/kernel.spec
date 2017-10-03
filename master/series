@@ -21,6 +21,10 @@
 0002-cifs-Check-uniqueid-for-SMB2-and-return-ESTALE-if-ne.patch
 # 3846470a1bd4eaaf321386db96772769d630f169 (4.6-rc1)
 0001-scsi-Export-function-scsi_scan.c-sanitize_inquiry_st.patch
+# 45040978c8994d1401baf5cc5ac71c1495d4e120 (4.6-rc1)
+0001-netfilter-ipset-Fix-set-list-type-crash-when-flush-d.patch
+# 596cf3fe5854fe2b1703b0466ed6bf9cfb83c91e (4.6-rc2)
+0001-netfilter-ipset-fix-race-condition-in-ipset-save-swa.patch
 # da77b67195de1c65bef4908fa29967c4d0af2da2 (4.7-rc1)
 0003-x86-PCI-Mark-Broadwell-EP-Home-Agent-1-as-having-non.patch
 # b782fcc1cbeb7e336c0ed1f00004b2208f48ffe0 (4.8-rc1)
@@ -119,6 +123,8 @@
 0001-xen-privcmd-add-IOCTL_PRIVCMD_RESTRICT.patch
 # 462cdace790ac2ed6aad1b19c9c0af0143b6aab0 (4.13-rc6)
 0001-xen-fix-bio-vec-merging.patch
+# 40b446a1d8af17274746ff7079aa0a618dffbac3 (4.11-rc1)
+0001-netfilter-ipset-Null-pointer-exception-in-ipset-list.patch
 
 # Backport component subsystem.
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
@@ -319,6 +325,8 @@ tg3-alloc-repeat.patch
 
 0001-dlm-avoid-double-free-on-error-path-in-dlm_device_-r.patch
 
+0001-netfilter-ipset-Fix-race-between-dump-and-swap.patch
+
 #
 # Local patches.
 #
@@ -344,6 +352,7 @@ disable-pm-timer.patch
 xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
+ipset-restore-kabi.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
