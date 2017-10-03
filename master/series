@@ -21,6 +21,10 @@
 0002-cifs-Check-uniqueid-for-SMB2-and-return-ESTALE-if-ne.patch
 # 3846470a1bd4eaaf321386db96772769d630f169 (4.6-rc1)
 0001-scsi-Export-function-scsi_scan.c-sanitize_inquiry_st.patch
+# 45040978c8994d1401baf5cc5ac71c1495d4e120 (4.6-rc1)
+0001-netfilter-ipset-Fix-set-list-type-crash-when-flush-d.patch
+# 596cf3fe5854fe2b1703b0466ed6bf9cfb83c91e (4.6-rc2)
+0001-netfilter-ipset-fix-race-condition-in-ipset-save-swa.patch
 # b782fcc1cbeb7e336c0ed1f00004b2208f48ffe0 (4.8-rc1)
 0001-cifs-unbreak-TCP-session-reuse.patch
 # 9a035a40f7f3f6708b79224b86c5777a3334f7ea (4.8-rc4)
@@ -143,6 +147,8 @@
 0001-packet-fix-races-in-fanout_add.patch
 # 2bd624b4611ffee36422782d16e1c944d1351e98 (4.10)
 0001-packet-Do-not-call-fanout_release-from-atomic-contex.patch
+# 40b446a1d8af17274746ff7079aa0a618dffbac3 (4.11-rc1)
+0001-netfilter-ipset-Null-pointer-exception-in-ipset-list.patch
 # 6f8830f5bbab16e54f261de187f3df4644a5b977 (4.11-rc3)
 0001-scsi-libiscsi-add-lock-around-task-lists-to-fix-list.patch
 
@@ -289,6 +295,8 @@ cifs__handle_guest_access_errors_to_windows_shares
 blkback-xsa216.patch
 xsa229.patch
 
+0001-netfilter-ipset-Fix-race-between-dump-and-swap.patch
+
 #
 # Local patches.
 #
@@ -313,6 +321,7 @@ disable-pm-timer.patch
 xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
+ipset-restore-kabi.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
