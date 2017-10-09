@@ -244,6 +244,8 @@ nullblk_3_13.patch
 0001-sched-preempt-mm-fault-Count-pagefault_disable-level.patch
 # 7196ac113a4f38b7ca1a3282fd9edf328bd22287 (v4.1-rc6)
 0003-Fix-to-check-Unique-id-and-FileType-when-client-refe.patch
+# 9c1ba5c809381fb9fb779e2cc22a1c878a269ffb (4.2-rc1)
+0001-netfilter-ipset-Make-sure-listing-doesn-t-grab-a-set.patch
 # 14fe22e334623e451b5592193415c644005461ea (v4.3-rc1)
 0001-Revert-ipv4-use-skb-coalescing-in-defragmentation.patch
 # c56d4450eb6886225a5a0bb231ad2cea9f03284a (v4.4-rc1)
@@ -256,6 +258,8 @@ nullblk_3_13.patch
 0002-PCI-Use-bitfield-instead-of-bool-for-struct-pci_vpd_.patch
 # 104daa71b39614343929e1982170d5fcb0569bb5 (4.6-rc1)
 0003-PCI-Determine-actual-VPD-size-on-first-access.patch
+# 596cf3fe5854fe2b1703b0466ed6bf9cfb83c91e (4.6-rc2)
+0001-netfilter-ipset-fix-race-condition-in-ipset-save-swa.patch
 # 3a4b77cd47bb837b8557595ec7425f281f2ca1fe (4.10-rc1)
 0001-ext4-validate-s_first_meta_bg-at-mount-time.patch
 
@@ -475,6 +479,8 @@ xen-netback-revert-to-v3.10
 0001-xen-netback-stop-the-guest-rx-thread-after-a-fatal-e.patch
 # 1650d5455bd2dc6b5ee134bd6fc1a3236c266b5b (3.20-rc1)
 0001-xen-netback-always-fully-coalesce-guest-Rx-packets.patch
+
+0001-netfilter-ipset-Fix-race-between-dump-and-swap.patch
 
 #
 # EFI backports
@@ -771,6 +777,7 @@ x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
 xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
+ipset-restore-kabi.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
