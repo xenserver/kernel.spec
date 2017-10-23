@@ -125,6 +125,8 @@
 0001-xen-fix-bio-vec-merging.patch
 # 40b446a1d8af17274746ff7079aa0a618dffbac3 (4.11-rc1)
 0001-netfilter-ipset-Null-pointer-exception-in-ipset-list.patch
+# d1b3f51ee1eab3a6db1b09a60e61280c48eb0b01 (4.14-rc6)
+0001-scsi-libfc-fix-a-deadlock-in-fc_rport_work.patch
 
 # Backport component subsystem.
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
