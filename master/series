@@ -151,6 +151,8 @@
 0001-netfilter-ipset-Null-pointer-exception-in-ipset-list.patch
 # 6f8830f5bbab16e54f261de187f3df4644a5b977 (4.11-rc3)
 0001-scsi-libiscsi-add-lock-around-task-lists-to-fix-list.patch
+# 62a6cfddcc0a5313e7da3e8311ba16226fe0ac10 (4.11-rc8)
+0001-cifs-Do-not-send-echoes-before-Negotiate-is-complete.patch
 # d1b3f51ee1eab3a6db1b09a60e61280c48eb0b01 (4.14-rc6)
 0001-scsi-libfc-fix-a-deadlock-in-fc_rport_work.patch
 
