@@ -395,6 +395,7 @@ amd-mxgpu.patch
 #
 # Debugging
 #
+debug-pwq-null-point-deref.patch
 
 #
 # ABI version
