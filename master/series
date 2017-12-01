@@ -5,6 +5,8 @@
 0001-cifs-Make-echo-interval-tunable.patch
 # f34d69c3e54908c97708d0d65075f7c6074fc87e (4.5-rc5)
 0001-cifs-fix-potential-overflow-in-cifs_compose_mount_op.patch
+# 4d6af73d9e43f78651a43ee4c5ad221107ac8365 (4.5-rc7)
+0001-block-support-large-requests-in-blk_rq_map_user_iov.patch
 # 224516b3a798a0563346748744f8cd19feaf09be (4.6)
 0001-flow_dissector-Correctly-handle-parsing-FCoE.patch
 # 9eb45d5cc541142896f5fe7896d824c1091197c9 (4.6-rc1)
@@ -25,6 +27,8 @@
 0001-netfilter-ipset-Fix-set-list-type-crash-when-flush-d.patch
 # 596cf3fe5854fe2b1703b0466ed6bf9cfb83c91e (4.6-rc2)
 0001-netfilter-ipset-fix-race-condition-in-ipset-save-swa.patch
+# 357f435d8a0d32068c75f3c7176434d992b3adb7 (4.6)
+0001-fix-the-copy-vs.-map-logics-in-blk_rq_map_user_iov.patch
 # da77b67195de1c65bef4908fa29967c4d0af2da2 (4.7-rc1)
 0003-x86-PCI-Mark-Broadwell-EP-Home-Agent-1-as-having-non.patch
 # b782fcc1cbeb7e336c0ed1f00004b2208f48ffe0 (4.8-rc1)
