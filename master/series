@@ -303,6 +303,8 @@ xsa229.patch
 
 0001-netfilter-ipset-Fix-race-between-dump-and-swap.patch
 
+gntdev-mmap-cleanup.patch
+
 #
 # Local patches.
 #
