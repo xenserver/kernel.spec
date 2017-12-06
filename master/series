@@ -757,6 +757,8 @@ blkback-xsa216.patch
 
 xsa229.patch
 
+gntdev-mmap-cleanup.patch
+
 #
 # Local patches.
 #
