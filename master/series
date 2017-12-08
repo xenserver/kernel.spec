@@ -119,6 +119,8 @@
 0001-scsi-fcoe-Harden-CVL-handling-when-we-have-not-logge.patch
 # 96a988ffeb90dba33a71c3826086fe67c897a183 (4.10-rc1)
 0001-CIFS-Fix-a-possible-double-locking-of-mutex-during-r.patch
+# 2d1148f0f45079d25a0fa0d67e4fdb2a656d12fb (4.10-rc4)
+0001-scsi-bfa-Increase-requested-firmware-version.patch
 # dc9eab6fd94dd26340749321bba2c58634761516 (4.11-rc1)
 0001-xen-privcmd-return-ENOTTY-for-unimplemented-IOCTLs.patch
 # ab520be8cd5d56867fc95cfbc34b90880faf1f9d (4.11-rc1)
