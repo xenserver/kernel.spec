@@ -687,6 +687,8 @@ gntdev-mmap-cleanup.patch
 
 0001-scsi-devinfo-Add-Microsoft-iSCSI-target-to-1024-sect.patch
 
+dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
+
 #
 # Local patches.
 #
