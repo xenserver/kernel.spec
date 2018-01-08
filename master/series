@@ -248,8 +248,12 @@ nullblk_3_13.patch
 0001-netfilter-ipset-Make-sure-listing-doesn-t-grab-a-set.patch
 # 14fe22e334623e451b5592193415c644005461ea (v4.3-rc1)
 0001-Revert-ipv4-use-skb-coalescing-in-defragmentation.patch
+# 176bed1de5bf977938cad26551969eca8f0883b1 (v4.3-rc6)
+0001-vmstat-explicitly-schedule-per-cpu-work-on-the-CPU-w.patch
 # c56d4450eb6886225a5a0bb231ad2cea9f03284a (v4.4-rc1)
 0001-PCI-Turn-off-Request-Attributes-to-avoid-Chelsio-T5-.patch
+# 6684710434d07dfd7e512e5ecc77eefb5a30151e (v4.4.4)
+0001-Revert-workqueue-make-sure-delayed-work-run-in-local.patch
 # b7a584598aea7ca73140cb87b40319944dd3393f (4.6-rc1)
 0001-x86-iopl-64-Properly-context-switch-IOPL-on-Xen-PV.patch
 # 9eb45d5cc541142896f5fe7896d824c1091197c9 (4.6-rc1)
