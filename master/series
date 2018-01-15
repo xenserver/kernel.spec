@@ -3,6 +3,8 @@
 #
 # adfeb3e00e8e1b9fb4ad19eb7367e7c272d16003 (4.5-rc1)
 0001-cifs-Make-echo-interval-tunable.patch
+# 6f3be9f562e3027c77bc4482ccf2cea8600a7f74 (4.5-rc1)
+0001-security-Add-hook-to-invalidate-inode-security-label.patch
 # f34d69c3e54908c97708d0d65075f7c6074fc87e (4.5-rc5)
 0001-cifs-fix-potential-overflow-in-cifs_compose_mount_op.patch
 # 4d6af73d9e43f78651a43ee4c5ad221107ac8365 (4.5-rc7)
@@ -35,6 +37,8 @@
 0001-cifs-unbreak-TCP-session-reuse.patch
 # fbc872c38c8fed31948c85683b5326ee5ab9fccc (4.8-rc1)
 0001-xen-evtchn-add-IOCTL_EVTCHN_RESTRICT.patch
+# b4bba38909c21689de21355e84259cb7b38f25ac (4.8-rc1)
+0001-fs-export-__block_write_full_page.patch
 # 4214ebf4654798309364d0c678b799e402f38288 (4.8-rc7)
 0001-Fix-memory-leaks-in-cifs_do_mount.patch
 # c1d8b24d18192764fe82067ec6aa8d4c3bf094e0 (4.8-rc7)
@@ -263,6 +267,270 @@
 0004-net-ethtool-don-t-require-CAP_NET_ADMIN-for-ETHTOOL_.patch
 # 94842b4fc4d6b1691cfc86c6f5251f299d27f4ba (4.10-rc7)
 0007-net-ethtool-add-support-for-2500BaseT-and-5000BaseT-.patch
+
+# Backport GFS2 from v4.14.12
+# acc546fd6108cb17f87f985e4235b68756d7b01f (4.5-rc1)
+0001-gfs2-Automatically-set-GFS2_DIF_SYSTEM-flag-on-syste.patch
+# 6fde22426be6af261816db5941744b8d3c4c7f96 (4.5-rc1)
+0002-GFS2-Delete-an-unnecessary-check-before-the-function.patch
+# 3dd1dd8c696bdb7c8dcc9456cb23558ad1b336b8 (4.5-rc1)
+0003-GFS2-Use-rht_for_each_entry_rcu-in-glock_hash_walk.patch
+# c8d577038449a718ad0027d1790b6ef4441715d4 (4.5-rc1)
+0004-gfs2-Extended-attribute-readahead.patch
+# 39b0555f7a1f96ecd303103df15596db49c36c65 (4.5-rc1)
+0005-gfs2-Extended-attribute-readahead-optimization.patch
+# b54e9a0b92d44843f6719ae22b0f6daf5b9b23b4 (4.5-rc1)
+0006-GFS2-Extract-quota-data-from-reservations-structure-.patch
+# 44cb0d3f778da6646f8e993245ee827a6b7df6d5 (4.5-rc1)
+0007-gfs2-Remove-gfs2_xattr_acl_chmod.patch
+# 97d79299223baab330b194437e676d301f12d5f6 (4.5-rc1)
+0008-posix-acls-Remove-duplicate-xattr-name-definitions.patch
+# a097dc7e24cba7980bc5e2df461a4ef228e97e59 (4.5-rc1)
+0010-GFS2-Make-rgrp-reservations-part-of-the-gfs2_inode-s.patch
+# b58bf407ca4669a2dfcc00f5888ee719d9c34150 (4.5-rc1)
+0011-GFS2-Reduce-size-of-incore-inode.patch
+# 901c6c665b1024ea2bbabc24ba609a118459a2d8 (4.5-rc1)
+0012-GFS2-Update-master-statfs-buffer-with-sd_statfs_spin.patch
+# 2aba1b5b4f78d56a764b92bae58298ad3fffdc4a (4.5-rc1)
+0013-GFS2-Reintroduce-a-timeout-in-function-gfs2_gl_hash_.patch
+# 340174722929d80a107120400bab527cfc7e47f1 (4.5-rc1)
+0014-gfs2-keep-offset-when-splitting-dir-leaf-blocks.patch
+# 471f3db2786bc32011d6693413eb93b0c3da2579 (4.5-rc1)
+0015-gfs2-change-gfs2-readdir-cookie.patch
+# 400ac52e805bb6852e743817bc05a136e85042a9 (4.5-rc1)
+0016-gfs2-clear-journal-live-bit-in-gfs2_log_flush.patch
+# 86d067a797d4e8546a7c92b985f31e8cd3ec39ad (4.5-rc1)
+0017-GFS2-Wait-for-iopen-glock-dequeues.patch
+# ee530beafeca9826b2086eab053312b182c09669 (4.5-rc1)
+0018-GFS2-Truncate-address-space-mapping-when-deleting-an.patch
+# 783013c0f5c7263a31703b15aeebbac279b4d4fe (4.5-rc1)
+0019-GFS2-Release-iopen-glock-in-gfs2_create_inode-error-.patch
+# 5ea31bc0a6524b4fee8dc9ae8005d4a114a79812 (4.5-rc1)
+0020-GFS2-Always-use-iopen-glock-for-gl_deletes.patch
+# 6cc4b6e801c725321e9f63ca7c2d00af8df24699 (4.5-rc1)
+0021-GFS2-Don-t-do-glock-put-on-when-inode-creation-fails.patch
+# a93a99838248bdab49db2eaac00236847670bc7f (4.5-rc1)
+0022-gfs2-fix-flock-panic-issue.patch
+# f39814f60ad0fa982ac87a97af1fb0bde244c319 (4.5-rc1)
+0023-gfs2-Invalid-security-labels-of-inodes-when-they-go-.patch
+# a1c6f05733c27ba7067c06c095f49e8732a5ae17 (4.5-rc1)
+0025-fs-use-block_device-name-vsprintf-helper.patch
+# 7508abc4bdac43dc87d2fdd31527063f72da7020 (4.6-rc1)
+0026-GFS2-Check-if-iopen-is-held-when-deleting-inode.patch
+# 5955102c9984fa081b2d570cfac75c97eecf8f3b (4.5-rc1)
+0028-wrappers-for-i_mutex-access.patch
+# 67893f12e5374bbcaaffbc6e570acbc2714ea884 (4.6-rc1)
+0029-gfs2-avoid-uninitialized-variable-warning.patch
+# 2df6f47150b6afbb258ed1d5c9ed78c23df05053 (4.6-rc1)
+0030-GFS2-Fix-direct-IO-write-rounding-error.patch
+# a4923865ea071b0bd708339df7a83c76732fa2db (4.6-rc1)
+0031-GFS2-Prevent-delete-work-from-occurring-on-glocks-us.patch
+# ff34245d524a898eee6e013eb1ec165095277148 (4.6-rc1)
+0032-GFS2-Don-t-filter-out-I_FREEING-inodes-anymore.patch
+# 73b462d2808d7cbca4d7886cf6aaed850640e6cd (4.6-rc1)
+0033-GFS2-Eliminate-parameter-non_block-on-gfs2_inode_loo.patch
+# 3e11e530415027a57936545957126aff49267b76 (4.7-rc1)
+0034-GFS2-ignore-unlock-failures-after-withdraw.patch
+# 09cbfeaf1a5a67bfb3201e0c83c810cecb2efa5a (4.6-rc3)
+0035-mm-fs-get-rid-of-PAGE_CACHE_-and-page_cache_-get-rel.patch
+# 8f6fd83c6c5ec66a4a70c728535ddcdfef4f3697 (4.7-rc1)
+0036-rhashtable-accept-GFP-flags-in-rhashtable_walk_init.patch
+# 73cc86252bd8a547349d2856497eceaf4f2d1766 (4.7-rc1)
+0037-GFS2-Get-rid-of-dead-code-in-inode_go_demote_ok.patch
+# 611526756a3d0fa7f4d1c519397ba8898f40443f (4.7-rc1)
+0038-gfs2-Use-gfs2-wrapper-to-sync-inode-before-calling-g.patch
+# fc64005c93090c052637f63578d810b037abb1a1 (4.7-rc1)
+0039-don-t-bother-with-d_inode-i_sb-it-s-always-equal-to-.patch
+# a527b38e1475211b67eb59b3fadb40689f035529 (4.7-rc1)
+0042-GFS2-fs-gfs2-glock.c-Deinline-do_error-save-1856-byt.patch
+# e97321fa095f1ea7110d4d2ba446bd6141ed9a03 (4.7-rc1)
+0043-GFS2-Don-t-dereference-inode-in-gfs2_inode_lookup-un.patch
+# 9c7fe83530a351845719acf1dda0587e8c743588 (4.7-rc1)
+0044-GFS2-Add-calls-to-gfs2_holder_uninit-in-two-error-ha.patch
+# 80f4781d2c0ba63bf9ab4de90a6829a1368b80a3 (4.7-rc1)
+0047-gfs2-use-inode_lock-unlock-instead-of-accessing-i_mu.patch
+# 8381e6022755863258a352128a55e375a766f50d (4.7-rc1)
+0048-GFS2-Remove-allocation-parms-from-gfs2_rbm_find.patch
+# 68cd4ce2caf22a81833eb1abfa075eb1cc39bfe2 (4.7-rc1)
+0050-GFS2-Refactor-gfs2_remove_from_journal.patch
+# 1a39ba99b5d533647c5dac45cd6a3e0baa7cb66a (4.7-rc1)
+0052-gfs2-Switch-to-generic-xattr-handlers.patch
+# 287980e49ffc0f6d911601e7e352a812ed27768e (4.7-rc1)
+0054-remove-lots-of-IS_ERR_VALUE-abuses.patch
+# 36e4ad0316c017d5b271378ed9a1c9a4b77fab5f (4.8-rc1)
+0059-GFS2-don-t-set-rgrp-gl_object-until-it-s-inserted-in.patch
+# 1e875f5a95a28b5286165db9fa832b0773657ddb (4.8-rc1)
+0060-gfs2-Initialize-iopen-glock-holder-for-new-inodes.patch
+# 3ce37b2cb4917674fa5b776e857dcea94c0e0835 (4.8-rc1)
+0061-gfs2-Fix-gfs2_lookup_by_inum-lock-inversion.patch
+# ec5ec66ba48bd3163110599359797858ac38e79b (4.8-rc1)
+0062-gfs2-Get-rid-of-gfs2_ilookup.patch
+# cda9dd4207aeb29d0aa2298085cc2d1ebcb87e04 (4.8-rc1)
+0063-gfs2-Large-filesystem-fix-for-32-bit-systems.patch
+# 6df9f9a253c7dc9f8ed18bf89d762de350a31813 (4.8-rc1)
+0064-gfs2-Lock-holder-cleanup.patch
+# fd4c5748b8d3f7420e8932ed0bde3d53cc8acc9d (4.8-rc1)
+0065-gfs2-writeout-truncated-pages.patch
+# 44f52122a22004de9c3bae288bbc6dff3624fe9c (4.8-rc1)
+0067-GFS2-Check-rs_free-with-rd_rsspin-protection.patch
+# e1cb6be9e142e6cc6246f3ab2776b4d7a2b3d9f0 (4.8-rc1)
+0069-GFS2-Fix-gfs2_replay_incr_blk-for-multiple-journal-s.patch
+# 47a9a527946842dd8d83d4c8c8be22b2615b65f5 (4.9-rc1)
+0070-GFS2-use-BIT-macro.patch
+# 337684a1746f93ae107e05d90977b070bb7e39d8 (4.8-rc1)
+0071-fs-return-EPERM-on-immutable-inode.patch
+# 1c185c02f454c47d573a17e3e7d8befb06f0d64d (4.9-rc1)
+0072-gfs2-Remove-dirty-buffer-warning-from-gfs2_releasepa.patch
+# 23e5671a79be00b2f1c895aa93ff40fb75a4647e (4.9-rc1)
+0073-gfs2-Fix-extended-attribute-readahead-optimization.patch
+# e0d735c1cc2749598f2d29f60f9a16658fd96ae9 (4.9-rc1)
+0074-gfs2-fix-to-detect-failure-of-register_shrinker.patch
+# d7c436cd605eb203ecf64c40f9b18aa610ac0248 (4.9-rc1)
+0077-gfs2-Update-file-times-after-grabbing-glock.patch
+# 332f51d7db13ffb7fcbe2407ed5b3667bc3750a7 (4.9-rc1)
+0078-gfs2-Initialize-atime-of-I_NEW-inodes.patch
+# 2f8b544477e627a42e66902e948d87f86554aeca (4.10-rc1)
+0085-block-fs-untangle-fs.h-and-blk_types.h.patch
+# 43388b21e72d36204822bcc3119e42abe6ebceef (4.10-rc1)
+0088-fix-gfs2_stuffed_write_end-on-short-copies.patch
+# 14d37564fa3dc4e5d4c6828afcd26ac14e6796c5 (4.11-rc1)
+0089-GFS2-Fix-reference-to-ERR_PTR-in-gfs2_glock_iter_nex.patch
+# 7c0f6ba682b9c7632072ffbedf8d328c8f3c42ba (4.10-rc1)
+0090-Replace-asm-uaccess.h-with-linux-uaccess.h-globally.patch
+# 2fcf5cc3be06126f9aa2430ca6d739c8b3c5aaf5 (4.11-rc1)
+0092-GFS2-Limit-number-of-transaction-blocks-requested-fo.patch
+# f07b352021483a3a38f081dc284928400a9c1d2c (4.11-rc1)
+0093-GFS2-Made-logd-daemon-take-into-account-log-demand.patch
+# b63f5e84826b3e1ae81e051a6a7c5a94b657aecb (4.11-rc1)
+0094-GFS2-Wake-up-io-waiters-whenever-a-flush-is-done.patch
+# 9862ca056e654633e521b303f74fb123f7f17e98 (4.11-rc1)
+0095-GFS2-Switch-tr_touched-to-flag-in-transaction.patch
+# 192738b711d3e41a7326347db5d6923d2136b6d0 (4.11-rc1)
+0096-GFS2-Inline-function-meta_lo_add.patch
+# aacee72061a352d52ef9d3854f8db3b86b93ea16 (4.11-rc1)
+0097-GFS2-Reduce-contention-on-gfs2_log_lock.patch
+# c548a1c175608e268f6495f3f82461303584d1c9 (4.11-rc1)
+0099-gfs2-Make-gfs2_write_full_page-static.patch
+# 98687f426bb3e93b9dbbfb614ba331192beae482 (4.11-rc1)
+0100-gfs2-Use-rhashtable-walk-interface-in-glock_hash_wal.patch
+# f38e5fb95a1f8feda88531eedc98f69b24748712 (4.11-rc1)
+0101-gfs2-Add-missing-rcu-locking-for-glock-lookup.patch
+# 5b825c3af1d8a0af4deb4a5eb349d0d0050c62e5 (4.11-rc1)
+0103-sched-headers-Prepare-to-remove-linux-cred.h-inclusi.patch
+# 28ea06c46fbcab63fd9a55531387b7928a18a590 (4.11-rc3)
+0106-gfs2-Avoid-alignment-hole-in-struct-lm_lockname.patch
+# 0d1c7ae9d849bdd3146e322f1e46fd3300e66d5f (4.12-rc1)
+0107-GFS2-Prevent-BUG-from-occurring-when-normal-Withdraw.patch
+# cc37a62785a584f4875788689f3fd1fa6e4eb291 (4.12-rc1)
+0108-gfs2-Replace-rhashtable_walk_init-with-rhashtable_wa.patch
+# 92ecd73a887c4a2b94daf5fc35179d75d1c4ef95 (4.12-rc1)
+0109-gfs2-Deduplicate-gfs2_-glocks-glstats-_open.patch
+# 972b044eeca582ef173d063773e292bd9e8633d6 (4.12-rc1)
+0110-gfs2-Don-t-pack-struct-lm_lockname.patch
+# cc963a11b67b796c25c5b827b25d2bcc92ce1779 (4.12-rc1)
+0111-GFS2-Temporarily-zero-i_no_addr-when-creating-a-dino.patch
+# 0a52aba7c2168636fc71635cf3ccb92a79a96c38 (4.12-rc1)
+0112-gfs2-Switch-to-rhashtable_lookup_get_insert_fast.patch
+# d4da31986c5da14277b3ecc479f1b0682756b54c (4.12-rc1)
+0113-Revert-GFS2-Wait-for-iopen-glock-dequeues.patch
+# d4d7fc12b642a16732adeacefdaebe684bcb2218 (4.12-rc1)
+0114-gfs2-Re-enable-fallocate-for-the-rindex.patch
+# d552a2b9b33eafdb5eb16c643e745deb564dda7f (4.12-rc1)
+0115-GFS2-Non-recursive-delete.patch
+# ed17545d01e4a40086f1622c88ce64cc0241cfc2 (4.12-rc1)
+0118-GFS2-Allow-glocks-to-be-unlocked-after-withdraw.patch
+# f729b66fca43d850d564b264c2033980c00a14b0 (4.13-rc1)
+0122-gfs2-remove-the-unused-sd_log_error-field.patch
+# d87d62b75dfd8d33dc1baf0c4d3792788b554661 (4.13-rc1)
+0124-GFS2-Withdraw-when-directory-entry-inconsistencies-a.patch
+# df68f20f56084cffd15add2d7652bcdfb38cd875 (4.13-rc1)
+0125-GFS2-Remove-gl_list-from-glock-structure.patch
+# 722f6f62a563108dc0f311bd86120b8fbfa0c6df (4.13-rc1)
+0126-GFS2-Eliminate-vestigial-sd_log_flush_wrapped.patch
+# 4fd1a5795214bc6405f14691c1344ae8c3f17215 (4.13-rc1)
+0127-gfs2-Get-rid-of-flush_delayed_work-in-gfs2_evict_ino.patch
+# 6f6597baae206c544c49ad7f1129d5adc1e9019d (4.13-rc1)
+0128-gfs2-Protect-gl-gl_object-by-spin-lock.patch
+# 6b0c7440bcb4b7e5a64836132caf56bf19a33f6e (4.13-rc1)
+0129-gfs2-Clean-up-glock-work-enqueuing.patch
+# e0b62e21b71bbe6d1015fe3e891cd9f50d04e660 (4.13-rc1)
+0130-gfs2-gfs2_create_inode-Keep-glock-across-iput.patch
+# 29695254ec51506d97b2a90ac27baabb438c70dd (4.13-rc1)
+0131-GFS2-constify-attribute_group-structures.patch
+# cdf01226b26e98c79c13b335fbe0cbbbe850cf44 (4.13-rc1)
+0132-VFS-Provide-empty-name-qstr.patch
+# 961ae1d83d055a4b9ebbfb4cc8ca62ec1a7a3b74 (4.13-rc1)
+0134-gfs2-Fix-glock-rhashtable-rcu-bug.patch
+# 61eaadcd52924b8015ee57b9abd3844c5f9e03a8 (4.14-rc1)
+0136-GFS2-Prevent-double-brelse-in-gfs2_meta_indirect_buf.patch
+# 283c9a97be1d7ab2cce2630b5f6cc793f3b387a1 (4.14-rc1)
+0137-gfs2-Lock-holder-cleanup-fixup.patch
+# 914cea93dd89f00b41c1d8ff93f17be47356a36a (4.14-rc1)
+0138-gfs2-Don-t-clear-SGID-when-inheriting-ACLs.patch
+# 98e5a91a6136af01198cfe9a3499f090718fd6ff (4.14-rc1)
+0139-gfs2-Fixup-to-Get-rid-of-flush_delayed_work-in-gfs2_.patch
+# e7cb550d79fba5876616ed33ccafafc4e2bd7e2e (4.14-rc1)
+0140-GFS2-fix-code-parameter-error-in-inode_go_lock.patch
+# e477b24b507998bc6568316a2e034025960d2404 (4.14-rc1)
+0141-gfs2-add-flag-REQ_PRIO-for-metadata-I-O.patch
+# df3d87bde121213560fde0edb71bc46f0f75692c (4.14-rc1)
+0142-GFS2-Introduce-helper-for-clearing-gl_object.patch
+# 4d7c18c7df89ef549f2de79b0faf873b49dea57a (4.14-rc1)
+0143-GFS2-Set-gl_object-in-inode-lookup-only-after-block-.patch
+# d07a6ac7b6f878c1078b75181cdae060daac5820 (4.14-rc1)
+0144-gfs2-convert-to-errseq_t-based-writeback-error-repor.patch
+# 9c1b28081f43c0f14ccbcad02a6e0f227c072da2 (4.14-rc1)
+0145-GFS2-Clear-gl_object-if-gfs2_create_inode-fails.patch
+# 240c6235dfe4fe46f2fd0f2b3c15b3a22100a75e (4.14-rc1)
+0146-GFS2-Clear-gl_object-when-deleting-an-inode-in-gfs2_.patch
+# 2d821a8b7192ed9d2ea0c30f3cb62b58aa46cf41 (4.14-rc1)
+0147-GFS2-Don-t-bother-trying-to-add-rgrps-to-the-lru-lis.patch
+# 645ebd49f0583f91234aa043ef71ddebe7e8351e (4.14-rc1)
+0148-GFS2-Don-t-waste-time-locking-lru_lock-for-non-lru-g.patch
+# b2fb7dab7f193909e9a0ad489a91666b8c55eff1 (4.14-rc1)
+0149-GFS2-Delete-debugfs-files-only-after-we-evict-the-gl.patch
+# 61b91cfdc6c0c49a8cc8258cbee846551029d694 (4.14-rc1)
+0150-gfs2-Fix-trivial-typos.patch
+# 0515480ad424f2d6853ffe448f444ba3c756c057 (4.14-rc1)
+0151-gfs2-gfs2_glock_get-Wait-on-freeing-glocks.patch
+# eebd2e813f7ef688e22cd0b68aea78fb3d1ef19c (4.14-rc1)
+0152-gfs2-Get-rid-of-gfs2_set_nlink.patch
+# 71c1b2136835c88c231f7a5e3dc618f7568f84f7 (4.14-rc1)
+0153-gfs2-gfs2_evict_inode-Put-glocks-asynchronously.patch
+# 6a1c8f6dcf815d96197a2723781cf700925d17ed (4.14-rc1)
+0154-gfs2-Defer-deleting-inodes-under-memory-pressure.patch
+# a91323e255fa8bc84b0acf63376b395c534a38fa (4.14-rc1)
+0155-gfs2-Clean-up-waiting-on-glocks.patch
+# b066a4eebd4f5ea77f7e5c7d13104d38e1a1d4bf (4.14-rc1)
+0156-gfs2-forcibly-flush-ail-to-relieve-memory-pressure.patch
+# cc1dfa8b7571ea16dec9a29e0f4c4cad90b2a761 (4.14-rc1)
+0157-gfs2-fix-slab-corruption-during-mounting-and-umounti.patch
+# 942b0cddfbf66295effc9fd879ca85ae10638565 (4.14-rc1)
+0159-GFS2-Withdraw-for-IO-errors-writing-to-the-journal-o.patch
+# 561b796987af8b169c47375194527219ef5b0974 (4.14-rc1)
+0160-gfs2-Silence-gcc-format-truncation-warning.patch
+# 27c3b415f6ffe6d29a95c8187e35436fcc9638b6 (4.14-rc1)
+0161-GFS2-Fix-up-some-sparse-warnings.patch
+# 7023a0b16f66a2f1358c95989d23142d8191fd6e (4.14-rc1)
+0162-GFS2-Fix-gl_object-warnings.patch
+# d296b15ed58231bd991c0fb0f3592d595539bcd1 (4.14-rc1)
+0163-gfs2-constify-rhashtable_params.patch
+# c4a9d1892f1ce6fe040b717b68bd21e689cc2410 (4.14-rc1)
+0164-GFS2-Fix-non-recursive-truncate-bug.patch
+# 54aae14beee6a6e9f72358f1873b3e497029c41d (4.14-rc1)
+0165-gfs2-don-t-return-ENODATA-in-__gfs2_xattr_set-unless.patch
+# 309e8cda596f6552a32dd14b969ce9b17f837f2f (4.14-rc1)
+0166-gfs2-preserve-i_mode-if-__gfs2_set_acl-fails.patch
+# 10201655b085df8e000822e496e5d4016a167a36 (4.14-rc3)
+0167-gfs2-Fix-debugfs-glocks-dump.patch
+# b24413180f5600bcb3bb70fbed5cf186b60864bd (4.14-rc8)
+0168-License-cleanup-add-SPDX-GPL-2.0-license-identifier-.patch
+# e2be04c7f9958dde770eeb8b30e829ca969b37bb (4.14-rc8)
+0169-License-cleanup-add-SPDX-license-identifier-to-uapi-.patch
+# 1678bb970113e62469ca510bff20eb95bbdeaec2 (4.14.8)
+0170-GFS2-Take-inode-off-order_write-list-when-setting-jd.patch
+
+gfs2-backport-rhashtable.patch
 
 #
 # Build system integration
