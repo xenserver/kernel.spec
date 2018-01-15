@@ -1,7 +1,7 @@
-From c1326a3c2207c39828f22066347de31090f0c356 Mon Sep 17 00:00:00 2001
+From 55acdd926f6b21a5cdba23da98a48aedf19ac9c3 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Edwin=20T=C3=B6r=C3=B6k?= <edvin.torok@citrix.com>
 Date: Thu, 3 Aug 2017 10:30:06 +0100
-Subject: [PATCH] dlm: avoid double-free on error path in
+Subject: [PATCH 41/45] dlm: avoid double-free on error path in
  dlm_device_{register,unregister}
 MIME-Version: 1.0
 Content-Type: text/plain; charset=UTF-8
@@ -128,15 +128,11 @@ cr2: 0000000000000001
 CC: stable@vger.kernel.org
 Signed-off-by: Edwin Török <edvin.torok@citrix.com>
 Signed-off-by: David Teigland <teigland@redhat.com>
----
- fs/dlm/user.c | 4 ++++
- 1 file changed, 4 insertions(+)
-
 diff --git a/fs/dlm/user.c b/fs/dlm/user.c
-index 322a6bc..d18e7a5 100644
+index 83ddd47..573b4b5 100644
 --- a/fs/dlm/user.c
 +++ b/fs/dlm/user.c
-@@ -357,6 +357,10 @@ static int dlm_device_register(struct dlm_ls *ls, char *name)
+@@ -356,6 +356,10 @@ static int dlm_device_register(struct dlm_ls *ls, char *name)
  	error = misc_register(&ls->ls_device);
  	if (error) {
  		kfree(ls->ls_device.name);
@@ -147,6 +143,3 @@ index 322a6bc..d18e7a5 100644
  	}
  fail:
  	return error;
--- 
-2.7.4
-

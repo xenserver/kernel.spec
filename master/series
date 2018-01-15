@@ -5,6 +5,8 @@
 0001-cifs-Make-echo-interval-tunable.patch
 # 6f3be9f562e3027c77bc4482ccf2cea8600a7f74 (4.5-rc1)
 0001-security-Add-hook-to-invalidate-inode-security-label.patch
+# e9d408e107db9a554b36c3a79f67b37dd3e16da0 (4.5-rc1)
+0001-new-helper-memdup_user_nul.patch
 # f34d69c3e54908c97708d0d65075f7c6074fc87e (4.5-rc5)
 0001-cifs-fix-potential-overflow-in-cifs_compose_mount_op.patch
 # 4d6af73d9e43f78651a43ee4c5ad221107ac8365 (4.5-rc7)
@@ -532,6 +534,78 @@
 
 gfs2-backport-rhashtable.patch
 
+# Backport DLM from v4.14.12
+# 16e5c1fc36040e592128a164499bc25eb138a80f (4.5-rc1)
+0001-convert-a-bunch-of-open-coded-instances-of-memdup_us.patch
+# 117aa41e8020fe493bbb677ebe828c3a4b380185 (4.5-rc1)
+0002-regression-fix-braino-in-fs-dlm-user.c.patch
+# 1a31833d085a339cf42573de0717209e8b2172e8 (4.6-rc1)
+0003-DLM-Replace-nodeid_to_addr-with-kernel_getpeername.patch
+# b81171cb6869111dbaf9fb642f4434514c21d696 (4.6-rc1)
+0004-DLM-Save-and-restore-socket-callbacks-properly.patch
+# 09cbfeaf1a5a67bfb3201e0c83c810cecb2efa5a (4.6-rc3)
+0007-mm-fs-get-rid-of-PAGE_CACHE_-and-page_cache_-get-rel.patch
+# 505ee5283c3d23220dfbf7630bfc4efdc391e743 (4.8-rc1)
+0008-dlm-add-log_info-config-option.patch
+# 5c93f56f770e69c4cf2dbaebecd6bcca205949f9 (4.8-rc1)
+0009-dlm-Use-kmemdup-instead-of-kmalloc-and-memcpy.patch
+# 079d37df3397d48aab0f014986c1b0a1ca6256aa (4.8-rc4)
+0010-dlm-fix-malfunction-of-dlm_tool-caused-by-debugfs-ch.patch
+# dbef1c05341b1eb4912154cc32bc1a8b64ac0f59 (4.10-rc1)
+0012-dlm-make-genl_ops-const.patch
+# 3735b4b9f1c102dcaf70241225339bdea4447dc8 (4.10-rc1)
+0014-dlm-don-t-save-callbacks-after-accept.patch
+# d2fee58a3bb15b2b8f1eaff14aa3432cf0f35d8c (4.10-rc1)
+0015-dlm-remove-lock_sock-to-avoid-scheduling-while-atomi.patch
+# aa9f1012858bc7f44368f1e4453c989d873b0860 (4.10-rc1)
+0016-dlm-don-t-specify-WQ_UNBOUND-for-the-ast-callback-wo.patch
+# 26c1ec2fe410ba861f15ebbfc9f44f907a41b6ff (4.10-rc1)
+0017-dlm-fix-error-return-code-in-sctp_accept_from_sock.patch
+# a07ea4d9941af5a0c6f0be2a71b51ac9c083c5e5 (4.10-rc1)
+0018-genetlink-no-longer-support-using-static-family-IDs.patch
+# 489111e5c25b93be80340c3113d71903d7c82136 (4.10-rc1)
+0019-genetlink-statically-initialize-families.patch
+# 7c0f6ba682b9c7632072ffbedf8d328c8f3c42ba (4.10-rc1)
+0021-Replace-asm-uaccess.h-with-linux-uaccess.h-globally.patch
+# 8286d6b14c7c0e2c52d565a8727f6028a487fcf0 (4.14-rc1)
+0027-dlm-Fix-kernel-memory-disclosure.patch
+# 8e1743748b7e967f4dc532e3969963e5175e6f30 (4.14-rc1)
+0028-dlm-Make-dismatch-error-message-more-clear.patch
+# 653996ca8d6f81be1b29f2a1cb622ff4afc0be04 (4.14-rc1)
+0029-dlm-Replace-six-seq_puts-calls-by-seq_putc.patch
+# 41922ce8318f6233c9023ab9270454e63ab1ed41 (4.14-rc1)
+0030-dlm-Add-spaces-for-better-code-readability.patch
+# 2c257e96df505a8472c8376524b3a68e8fde66dd (4.14-rc1)
+0031-dlm-Improve-a-size-determination-in-table_seq_start.patch
+# fbb1008151cabb83aeadf91ae363196def070eba (4.14-rc1)
+0032-dlm-Use-kcalloc-in-dlm_scan_waiters.patch
+# 102e67d4e35858644e525ab7d798f1c89d7f4231 (4.14-rc1)
+0033-dlm-Improve-a-size-determination-in-dlm_recover_wait.patch
+# 0d37eca752e0bd90b26bf6e7be6c68ed5d1178f2 (4.14-rc1)
+0034-dlm-Delete-an-error-message-for-a-failed-memory-allo.patch
+# 790854becc1921d0cf46180ee55beb4a1787e680 (4.14-rc1)
+0035-dlm-Use-kmalloc_array-in-make_member_array.patch
+# 2f48e06102b2541c0957a223c923dc8036112142 (4.14-rc1)
+0036-dlm-Use-kcalloc-in-two-functions.patch
+# d12ad1a96434793a58d2b9bfef8eb54787034206 (4.14-rc1)
+0037-dlm-Improve-a-size-determination-in-two-functions.patch
+# 2ab93ae13822741432338c9d0917a6009e737a5a (4.14-rc1)
+0038-dlm-Delete-an-unnecessary-variable-initialisation-in.patch
+# 3b0e761ba83cb063eb95734faece35378beebac4 (4.14-rc1)
+0039-dlm-print-log-message-when-cluster-name-is-not-set.patch
+# 417f7c59ed75bd87aed59052a72bb74674255ea7 (4.14-rc1)
+0040-dlm-constify-kset_uevent_ops-structure.patch
+# 55acdd926f6b21a5cdba23da98a48aedf19ac9c3 (4.14-rc1)
+0041-dlm-avoid-double-free-on-error-path-in-dlm_device_-r.patch
+# f02a60924c221985fb8b634734d6610706fa779a (4.14-rc1)
+0042-uapi-linux-dlm_netlink.h-include-linux-dlmconstants.patch
+# 1c24285372412b26af4f0f980c115e857fb87c02 (4.14-rc1)
+0043-dlm-use-sock_create_lite-inside-tcp_accept_from_sock.patch
+# b24413180f5600bcb3bb70fbed5cf186b60864bd (4.14-rc8)
+0044-License-cleanup-add-SPDX-GPL-2.0-license-identifier-.patch
+# e2be04c7f9958dde770eeb8b30e829ca969b37bb (4.14-rc8)
+0045-License-cleanup-add-SPDX-license-identifier-to-uapi-.patch
+
 #
 # Build system integration
 #
@@ -602,8 +676,6 @@ netlink-alloc-allow-direct-reclaim.patch
 blkback-xsa216.patch
 
 tg3-alloc-repeat.patch
-
-0001-dlm-avoid-double-free-on-error-path-in-dlm_device_-r.patch
 
 0001-netfilter-ipset-Fix-race-between-dump-and-swap.patch
 
