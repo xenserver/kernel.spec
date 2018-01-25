@@ -269,7 +269,7 @@ index 0000000..3473898
 +#include "grant_table.h"
 +//#include "hvm/save.h"
 +
-+#define XEN_DOMCTL_INTERFACE_VERSION 0x0000000f
++#define XEN_DOMCTL_INTERFACE_VERSION 0x00000010
 +
 +#if 1
 +/*
