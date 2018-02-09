@@ -12,10 +12,10 @@ index aa8a7f7..84aa7f1 100644
  
 diff --git a/drivers/xen/ioemu.c b/drivers/xen/ioemu.c
 new file mode 100644
-index 0000000..369b897
+index 0000000..7c89d11
 --- /dev/null
 +++ b/drivers/xen/ioemu.c
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,86 @@
 +/*
 + * Helpers for in-kernel device emulators.
 + *
@@ -46,10 +46,34 @@ index 0000000..369b897
 + * IN THE SOFTWARE.
 + */
 +#include <linux/kernel.h>
++#include <linux/string.h>
 +
 +#include <xen/interface/xen.h>
-+#include <xen/hvm.h>
++#include <xen/interface/hvm/dm_op.h>
 +#include <xen/ioemu.h>
++
++#include <asm/xen/hypercall.h>
++
++/*
++ * XEN_DMOP_inject_msi: Inject an MSI for an emulated device.
++ */
++#define XEN_DMOP_inject_msi 14
++
++struct xen_dm_op_inject_msi {
++	/* IN - MSI data (lower 32 bits) */
++	uint32_t data;
++	uint32_t pad;
++	/* IN - MSI address (0xfeexxxxx) */
++	uint64_t __attribute__((aligned(8))) addr;
++};
++
++struct xen_dm_op {
++	uint32_t op;
++	uint32_t pad;
++	union {
++		struct xen_dm_op_inject_msi inject_msi;
++	} u;
++};
 +
 +/**
 + * xen_ioemu_inject_msi - inject an MSI into a guest
@@ -61,13 +85,21 @@ index 0000000..369b897
 + */
 +int xen_ioemu_inject_msi(domid_t domid, uint64_t addr, uint32_t data)
 +{
-+	struct xen_hvm_inject_msi xinfo;
++	struct xen_dm_op_buf op_buf;
++	struct xen_dm_op op;
++	struct xen_dm_op_inject_msi *msi_data;
 +
-+	xinfo.domid = domid;
-+	xinfo.addr = addr;
-+	xinfo.data = data;
++	memset(&op, 0, sizeof(op));
++	op.op = XEN_DMOP_inject_msi;
++	msi_data = &op.u.inject_msi;
 +
-+	return HYPERVISOR_hvm_op(HVMOP_inject_msi, &xinfo);
++	msi_data->addr = addr;
++	msi_data->data = data;
++
++	set_xen_guest_handle(op_buf.h, &op);
++	op_buf.size = sizeof(op);
++
++	return HYPERVISOR_dm_op(domid, 1, &op_buf);
 +}
 +EXPORT_SYMBOL(xen_ioemu_inject_msi);
 diff --git a/include/xen/interface/hvm/hvm_op.h b/include/xen/interface/hvm/hvm_op.h
