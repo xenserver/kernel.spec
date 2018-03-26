@@ -95,6 +95,8 @@
 0001-SMB2-Separate-Kerberos-authentication-from-SMB2_sess.patch
 # 166cea4dc3a4f66f020cfb9286225ecd228ab61d (4.9-rc1)
 0001-SMB2-Separate-RawNTLMSSP-authentication-from-SMB2_se.patch
+# 4fa507992f0a1063d7326abaf705f9408548349e (4.9-rc3)
+0001-scsi-libiscsi-Fix-locking-in-__iscsi_conn_send_pdu.patch
 # baa6719f902af9c03e528b08dfb847de295b5137 (4.9-rc8)
 0001-libfc-Update-rport-reference-counting.patch
 # fa06883281afaa158b2b350f16c377c448df6b61 (4.9-rc8)
