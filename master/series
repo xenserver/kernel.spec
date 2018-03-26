@@ -311,6 +311,8 @@ xsa229.patch
 
 gntdev-mmap-cleanup.patch
 
+0001-scsi-devinfo-Add-Microsoft-iSCSI-target-to-1024-sect.patch
+
 #
 # Local patches.
 #
