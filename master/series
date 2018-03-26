@@ -139,6 +139,8 @@
 0001-xen-fix-bio-vec-merging.patch
 # 40b446a1d8af17274746ff7079aa0a618dffbac3 (4.11-rc1)
 0001-netfilter-ipset-Null-pointer-exception-in-ipset-list.patch
+# b2504a5dbef3305ef41988ad270b0e8ec289331c (4.11-rc1)
+0001-net-reduce-skb_warn_bad_offload-noise.patch
 # d1b3f51ee1eab3a6db1b09a60e61280c48eb0b01 (4.14-rc6)
 0001-scsi-libfc-fix-a-deadlock-in-fc_rport_work.patch
 # 298d275d4d9bea3524ff4bc76678c140611d8a8d (v4.14-rc7)
