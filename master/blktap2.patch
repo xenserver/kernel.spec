@@ -557,7 +557,7 @@ index 0000000..63480d4
 +MODULE_LICENSE("Dual BSD/GPL");
 diff --git a/drivers/block/blktap2/device.c b/drivers/block/blktap2/device.c
 new file mode 100644
-index 0000000..53dd227
+index 0000000..2fb0ce9
 --- /dev/null
 +++ b/drivers/block/blktap2/device.c
 @@ -0,0 +1,645 @@
@@ -1107,7 +1107,7 @@ index 0000000..53dd227
 +		goto fail;
 +	}
 + 
-+	elevator_init(rq, "noop");
++	elevator_change(rq, "noop");
 +
 +	gd->queue     = rq;
 +	rq->queuedata = tapdev;
