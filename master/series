@@ -614,6 +614,48 @@ gfs2-backport-rhashtable.patch
 # e2be04c7f9958dde770eeb8b30e829ca969b37bb (4.14-rc8)
 0045-License-cleanup-add-SPDX-license-identifier-to-uapi-.patch
 
+# Backport DLM from v4.15
+# 61d9102 (4.15-rc1)
+0001-DLM-Eliminate-CF_CONNECT_PENDING-flag.patch
+# 01da24d (4.15-rc1)
+0002-DLM-Eliminate-CF_WRITE_PENDING-flag.patch
+# cc661fc (4.15-rc1)
+0003-DLM-Fix-saving-of-NULL-callbacks.patch
+# 988419a (4.15-rc1)
+0004-DLM-fix-remove-save_cb-argument-from-add_sock.patch
+# f0fb83c (4.15-rc1)
+0005-DLM-fix-double-list_del.patch
+# b2a6662 (4.15-rc1)
+0006-DLM-fix-race-condition-between-dlm_send-and-dlm_recv.patch
+# c735582 (4.15-rc1)
+0007-DLM-fix-to-use-sock_mutex-correctly-in-xxx_accept_fr.patch
+# 5966121 (4.15-rc1)
+0008-DLM-retry-rcom-when-dlm_wait_function-is-timed-out.patch
+# c553e17 (4.15-rc1)
+0009-DLM-close-othercon-at-send-receive-error.patch
+# e412f92 (4.15-rc1)
+0010-DLM-fix-race-condition-between-dlm_recoverd_stop-and.patch
+# 8a4abb0 (4.15-rc1)
+0011-DLM-Reanimate-CF_WRITE_PENDING-flag.patch
+# 173a31f (4.15-rc1)
+0012-DLM-use-CF_CLOSE-flag-to-stop-dlm_send-correctly.patch
+# 294e7e4 (4.15-rc1)
+0013-DLM-fix-conversion-deadlock-when-DLM_LKF_NODLCKWT-fl.patch
+# 3421fb1 (4.15-rc1)
+0014-DLM-fix-memory-leak-in-tcp_accept_from_sock.patch
+# ccbbea0 (4.15-rc1)
+0015-DLM-fix-overflow-dlm_cb_seq.patch
+# 93eaade (4.15-rc1)
+0016-DLM-fix-to-use-sk_callback_lock-correctly.patch
+# 0aa1846 (4.15-rc1)
+0017-DLM-fix-to-reschedule-rwork.patch
+# 26b4109 (4.15-rc1)
+0018-DLM-fix-NULL-pointer-dereference-in-send_to_sock.patch
+# 9e1b021 (4.15-rc1)
+0019-dlm-recheck-kthread_should_stop-before-schedule.patch
+# 9250e52 (4.15-rc1)
+0020-dlm-remove-dlm_send_rcom_lookup_dump.patch
+
 #
 # Build system integration
 #
