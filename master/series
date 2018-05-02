@@ -542,6 +542,30 @@
 
 gfs2-backport-rhashtable.patch
 
+# # Backport GFS2 from v4.15
+# 20cdc19 (4.15-rc1)
+0001-gfs2-Clarify-gfs2_block_map.patch
+# 9b7c2dd (4.15-rc1)
+0002-gfs2-Update-ctime-in-setflags-ioctl.patch
+# 38eedf2 (4.15-rc1)
+0003-gfs2-Support-negative-atimes.patch
+# c2c4be2 (4.15-rc1)
+0004-gfs2-Always-update-inode-ctime-in-set_acl.patch
+# 5f8bd44 (4.15-rc1)
+0005-GFS2-Make-height-info-part-of-metapath.patch
+# adbc3dd (4.15-rc1)
+0009-GFS2-flush-the-log-and-all-pages-for-jdata-as-we-do-.patch
+# cc555b09 (4.15-rc1)
+0010-GFS2-Take-inode-off-order_write-list-when-setting-jd.patch
+# 6862c44 (4.15-rc1)
+0011-gfs2-Fix-xattr-fsync.patch
+# 61d6899 (4.15-rc1)
+0012-gfs2-Fix-a-harmless-typo.patch
+# b16f7e5 (4.15-rc1)
+0013-gfs2-Fix-and-clean-up-GET-SET-FLAGS-ioctl.patch
+# d0920a9 (4.15-rc1)
+0015-gfs2-Allow-gfs2_xattr_set-to-be-called-with-the-gloc.patch
+
 # Backport DLM from v4.14.12
 # 16e5c1fc36040e592128a164499bc25eb138a80f (4.5-rc1)
 0001-convert-a-bunch-of-open-coded-instances-of-memdup_us.patch
