@@ -504,12 +504,12 @@ index 7edb76c..0b29b91 100644
  #endif
  		list_del(&page->lru);
 diff --git a/drivers/xen/ioemu.c b/drivers/xen/ioemu.c
-index 369b897..7cb2584 100644
+index 7c89d11..e9a8022 100644
 --- a/drivers/xen/ioemu.c
 +++ b/drivers/xen/ioemu.c
-@@ -51,4 +51,49 @@ int xen_ioemu_inject_msi(domid_t domid, uint64_t addr, uint32_t data)
+@@ -83,4 +83,49 @@ int xen_ioemu_inject_msi(domid_t domid, uint64_t addr, uint32_t data)
  
- 	return HYPERVISOR_hvm_op(HVMOP_inject_msi, &xinfo);
+ 	return HYPERVISOR_dm_op(domid, 1, &op_buf);
  }
 +
 +/**
