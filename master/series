@@ -137,6 +137,8 @@
 0001-xen-privcmd-add-IOCTL_PRIVCMD_RESTRICT.patch
 # 62a6cfddcc0a5313e7da3e8311ba16226fe0ac10 (4.11-rc8)
 0001-cifs-Do-not-send-echoes-before-Negotiate-is-complete.patch
+# 511c54a2f69195b28afb9dd119f03787b1625bb4 (4.13-rc1)
+0001-CIFS-Reconnect-expired-SMB-sessions.patch
 # 462cdace790ac2ed6aad1b19c9c0af0143b6aab0 (4.13-rc6)
 0001-xen-fix-bio-vec-merging.patch
 # 40b446a1d8af17274746ff7079aa0a618dffbac3 (4.11-rc1)
