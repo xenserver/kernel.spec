@@ -816,6 +816,7 @@ intel-gvt-g-enable-out-of-tree-compile.patch
 # PV-IOMMU support
 pv-iommu-support.patch
 kexec-reserve-crashkernel-region.patch
+CA-290024-pv-iommu-sysfs-node.patch
 
 #
 # AMD MxGPU Support
