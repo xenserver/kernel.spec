@@ -601,6 +601,8 @@ gfs2-backport-rhashtable.patch
 0019-genetlink-statically-initialize-families.patch
 # 7c0f6ba682b9c7632072ffbedf8d328c8f3c42ba (4.10-rc1)
 0021-Replace-asm-uaccess.h-with-linux-uaccess.h-globally.patch
+# 62a67e123e058a67db58bc6a14354dd037bafd0a (v4.10-rc1)
+0001-x86-cpu-Merge-bugs.c-and-bugs_64.c.patch
 # 8286d6b14c7c0e2c52d565a8727f6028a487fcf0 (4.14-rc1)
 0027-dlm-Fix-kernel-memory-disclosure.patch
 # 8e1743748b7e967f4dc532e3969963e5175e6f30 (4.14-rc1)
@@ -681,6 +683,8 @@ gfs2-backport-rhashtable.patch
 0019-dlm-recheck-kthread_should_stop-before-schedule.patch
 # 9250e52 (4.15-rc1)
 0020-dlm-remove-dlm_send_rcom_lookup_dump.patch
+# 6cbd2171e89b13377261d15e64384df60ecb530e (v4.15-rc5)
+0002-x86-cpufeatures-Make-CPU-bugs-sticky.patch
 
 #
 # Build system integration
@@ -792,6 +796,16 @@ ipset-restore-kabi.patch
 cqm-fix-null-ptr.patch
 0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
 0001-x86-entry-64-Remove-ebx-handling-from-error_entry-ex.patch # XSA-274
+
+# L1TF mitigations
+0003-x86-speculation-l1tf-Change-order-of-offset-type-in-.patch
+0004-x86-speculation-l1tf-Protect-swap-entries-against-L1.patch
+0005-x86-speculation-l1tf-Protect-PROT_NONE-PTEs-against-.patch
+0006-x86-speculation-l1tf-Make-sure-the-first-page-is-alw.patch
+0007-x86-speculation-l1tf-Add-sysfs-reporting-for-l1tf.patch
+0008-x86-speculation-l1tf-Disallow-non-privileged-high-MM.patch
+0009-x86-speculation-l1tf-Limit-swap-file-size-to-MAX_PA-.patch
+0010-x86-speculation-l1tf-Extend-64bit-swap-file-size-lim.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
