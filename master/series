@@ -374,6 +374,7 @@ net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
 ipset-restore-kabi.patch
 xsa270.patch # xen-netback: fix input validation in xenvif_set_hash_mapping()
+0001-x86-entry-64-Remove-ebx-handling-from-error_entry-ex.patch # XSA-274
 
 # L1TF mitigations
 0003-x86-speculation-l1tf-Change-order-of-offset-type-in-.patch
