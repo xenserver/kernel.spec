@@ -791,6 +791,7 @@ enable-fragmention-gre-packets.patch
 ipset-restore-kabi.patch
 cqm-fix-null-ptr.patch
 0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
+0001-x86-entry-64-Remove-ebx-handling-from-error_entry-ex.patch # XSA-274
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
