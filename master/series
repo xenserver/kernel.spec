@@ -796,6 +796,7 @@ ipset-restore-kabi.patch
 cqm-fix-null-ptr.patch
 0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
 0001-x86-entry-64-Remove-ebx-handling-from-error_entry-ex.patch # XSA-274
+xsa270.patch # xen-netback: fix input validation in xenvif_set_hash_mapping()
 
 # L1TF mitigations
 0003-x86-speculation-l1tf-Change-order-of-offset-type-in-.patch
