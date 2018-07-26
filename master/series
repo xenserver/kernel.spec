@@ -790,6 +790,7 @@ net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
 ipset-restore-kabi.patch
 cqm-fix-null-ptr.patch
+0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
