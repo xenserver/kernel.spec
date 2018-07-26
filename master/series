@@ -724,6 +724,7 @@ xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
 ipset-restore-kabi.patch
+xsa270.patch # xen-netback: fix input validation in xenvif_set_hash_mapping()
 
 # L1TF mitigations
 0003-x86-speculation-l1tf-Change-order-of-offset-type-in-.patch
