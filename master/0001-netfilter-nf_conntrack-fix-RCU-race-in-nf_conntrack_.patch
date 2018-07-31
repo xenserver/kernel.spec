@@ -93,16 +93,12 @@ Cc: Cyrill Gorcunov <gorcunov@openvz.org>
 Signed-off-by: Andrey Vagin <avagin@openvz.org>
 Acked-by: Eric Dumazet <edumazet@google.com>
 Signed-off-by: Pablo Neira Ayuso <pablo@netfilter.org>
----
- net/netfilter/nf_conntrack_core.c | 21 +++++++++++++++++----
- 1 file changed, 17 insertions(+), 4 deletions(-)
-
 diff --git a/net/netfilter/nf_conntrack_core.c b/net/netfilter/nf_conntrack_core.c
-index 8824ed0..4d1fb5d 100644
+index 0283baedcdfb..9dc979abb461 100644
 --- a/net/netfilter/nf_conntrack_core.c
 +++ b/net/netfilter/nf_conntrack_core.c
-@@ -312,6 +312,21 @@ static void death_by_timeout(unsigned long ul_conntrack)
- 	nf_ct_delete((struct nf_conn *)ul_conntrack, 0, 0);
+@@ -311,6 +311,21 @@ static void death_by_timeout(unsigned long ul_conntrack)
+ 	nf_ct_put(ct);
  }
  
 +static inline bool
@@ -123,7 +119,7 @@ index 8824ed0..4d1fb5d 100644
  /*
   * Warning :
   * - Caller must take a reference on returned object
-@@ -333,8 +348,7 @@ ____nf_conntrack_find(struct net *net, u16 zone,
+@@ -332,8 +347,7 @@ ____nf_conntrack_find(struct net *net, u16 zone,
  	local_bh_disable();
  begin:
  	hlist_nulls_for_each_entry_rcu(h, n, &net->ct.hash[bucket], hnnode) {
@@ -133,7 +129,7 @@ index 8824ed0..4d1fb5d 100644
  			NF_CT_STAT_INC(net, found);
  			local_bh_enable();
  			return h;
-@@ -372,8 +386,7 @@ begin:
+@@ -380,8 +394,7 @@ begin:
  			     !atomic_inc_not_zero(&ct->ct_general.use)))
  			h = NULL;
  		else {
@@ -143,6 +139,3 @@ index 8824ed0..4d1fb5d 100644
  				nf_ct_put(ct);
  				goto begin;
  			}
--- 
-2.1.4
-

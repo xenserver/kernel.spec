@@ -9,10 +9,10 @@ Example warning:
 [ 0.000000] ACPI: NR_CPUS/possible_cpus limit of 24 reached. Processor 27/0x3c ignored.
 
 diff --git a/arch/x86/kernel/apic/apic.c b/arch/x86/kernel/apic/apic.c
-index a3e1f84..8cc649d 100644
+index 9620d18cb638..5a4c0d00efef 100644
 --- a/arch/x86/kernel/apic/apic.c
 +++ b/arch/x86/kernel/apic/apic.c
-@@ -2049,9 +2049,10 @@ int generic_processor_info(int apicid, int version)
+@@ -2095,9 +2095,10 @@ void __cpuinit generic_processor_info(int apicid, int version)
  	if (num_processors >= nr_cpu_ids) {
  		int thiscpu = max + disabled_cpus;
  
@@ -25,12 +25,12 @@ index a3e1f84..8cc649d 100644
 +				"  Processor %d/0x%x ignored.\n", max, thiscpu, apicid);
  
  		disabled_cpus++;
- 		return -EINVAL;
+ 		return;
 diff --git a/arch/x86/kernel/smpboot.c b/arch/x86/kernel/smpboot.c
-index fbabe4f..0ff18f2 100644
+index 87084ab90d19..ad8b3a3ba3dd 100644
 --- a/arch/x86/kernel/smpboot.c
 +++ b/arch/x86/kernel/smpboot.c
-@@ -1303,8 +1303,9 @@ __init void prefill_possible_map(void)
+@@ -1241,8 +1241,9 @@ __init void prefill_possible_map(void)
  
  	/* nr_cpu_ids could be reduced via nr_cpus= */
  	if (possible > nr_cpu_ids) {

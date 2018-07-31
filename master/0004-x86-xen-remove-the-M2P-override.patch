@@ -7,20 +7,11 @@ Now that VMAs can have pages directly associated with them, the broken M2P
 override mechanism is no longer needed and can be removed.
 
 FIXME: disentangle the kunmap_ops change from this.
----
- arch/x86/include/asm/xen/page.h     |   21 +--
- arch/x86/xen/p2m.c                  |  239 ++---------------------------------
- drivers/block/xen-blkback/blkback.c |    4 +-
- drivers/xen/gntdev.c                |   26 ++--
- drivers/xen/grant-table.c           |    6 +-
- include/xen/grant_table.h           |    4 +-
- 6 files changed, 35 insertions(+), 265 deletions(-)
-
 diff --git a/arch/x86/include/asm/xen/page.h b/arch/x86/include/asm/xen/page.h
-index cc0cbe2..393abb6 100644
+index 6c286a90fdf2..d27bc2a7c8ee 100644
 --- a/arch/x86/include/asm/xen/page.h
 +++ b/arch/x86/include/asm/xen/page.h
-@@ -52,16 +52,9 @@ extern unsigned long set_phys_range_identity(unsigned long pfn_s,
+@@ -53,16 +53,9 @@ extern unsigned long set_phys_range_identity(unsigned long pfn_s,
  extern int set_foreign_p2m_mapping(struct gnttab_map_grant_ref *map_ops,
  				   struct gnttab_map_grant_ref *kmap_ops,
  				   struct page **pages, unsigned int count);
@@ -38,7 +29,7 @@ index cc0cbe2..393abb6 100644
  
  static inline unsigned long pfn_to_mfn(unsigned long pfn)
  {
-@@ -117,16 +110,8 @@ static inline unsigned long mfn_to_pfn(unsigned long mfn)
+@@ -118,16 +111,8 @@ static inline unsigned long mfn_to_pfn(unsigned long mfn)
  		return mfn;
  
  	pfn = mfn_to_pfn_no_overrides(mfn);
@@ -58,10 +49,10 @@ index cc0cbe2..393abb6 100644
  	/*
  	 * pfn is ~0 if there are no entries in the m2p for mfn or if the
 diff --git a/arch/x86/xen/p2m.c b/arch/x86/xen/p2m.c
-index 390daa7..cd01877 100644
+index 3b9492de3ee7..99327048bcde 100644
 --- a/arch/x86/xen/p2m.c
 +++ b/arch/x86/xen/p2m.c
-@@ -177,8 +177,6 @@
+@@ -178,8 +178,6 @@
  #include "multicalls.h"
  #include "xen-ops.h"
  
@@ -69,8 +60,8 @@ index 390daa7..cd01877 100644
 -
  unsigned long xen_max_p2m_pfn __read_mostly;
  
- #define P2M_PER_PAGE		(PAGE_SIZE / sizeof(unsigned long))
-@@ -410,8 +408,6 @@ void __init xen_build_dynamic_phys_to_machine(void)
+ /* Placeholders for holes in the address space */
+@@ -401,8 +399,6 @@ void __init xen_build_dynamic_phys_to_machine(void)
  		}
  		p2m_top[topidx][mididx] = &mfn_list[pfn];
  	}
@@ -79,7 +70,7 @@ index 390daa7..cd01877 100644
  }
  #ifdef CONFIG_X86_64
  #include <linux/bootmem.h>
-@@ -907,30 +903,6 @@ bool set_phys_to_machine(unsigned long pfn, unsigned long mfn)
+@@ -921,30 +917,6 @@ bool set_phys_to_machine(unsigned long pfn, unsigned long mfn)
  	return true;
  }
  
@@ -110,7 +101,7 @@ index 390daa7..cd01877 100644
  static int
  init_page_grant_ref(struct page *p, domid_t domid, grant_ref_t grantref)
  {
-@@ -973,17 +945,15 @@ int set_foreign_p2m_mapping(struct gnttab_map_grant_ref *map_ops,
+@@ -987,17 +959,15 @@ int set_foreign_p2m_mapping(struct gnttab_map_grant_ref *map_ops,
  			    struct page **pages, unsigned int count)
  {
  	int i, ret = 0;
@@ -132,7 +123,7 @@ index 390daa7..cd01877 100644
  	}
  
  	for (i = 0; i < count; i++) {
-@@ -1012,95 +982,22 @@ int set_foreign_p2m_mapping(struct gnttab_map_grant_ref *map_ops,
+@@ -1026,95 +996,22 @@ int set_foreign_p2m_mapping(struct gnttab_map_grant_ref *map_ops,
  			ret = -ENOMEM;
  			goto out;
  		}
@@ -229,7 +220,7 @@ index 390daa7..cd01877 100644
  	for (i = 0; i < count; i++) {
  		unsigned long mfn = get_phys_to_machine(page_to_pfn(pages[i]));
  		unsigned long pfn = page_to_pfn(pages[i]);
-@@ -1112,135 +1009,17 @@ int clear_foreign_p2m_mapping(struct gnttab_unmap_grant_ref *unmap_ops,
+@@ -1126,135 +1023,17 @@ int clear_foreign_p2m_mapping(struct gnttab_unmap_grant_ref *unmap_ops,
  
  		clear_page_grant_ref(pages[i]);
  		set_phys_to_machine(pfn, INVALID_P2M_ENTRY);
@@ -370,7 +361,7 @@ index 390daa7..cd01877 100644
  #include <linux/debugfs.h>
  #include "debugfs.h"
 diff --git a/drivers/block/xen-blkback/blkback.c b/drivers/block/xen-blkback/blkback.c
-index 6445c4d..4ce0665 100644
+index 4dfec4cba95a..b035d1df114f 100644
 --- a/drivers/block/xen-blkback/blkback.c
 +++ b/drivers/block/xen-blkback/blkback.c
 @@ -316,7 +316,7 @@ static void free_persistent_gnts(struct xen_blkif *blkif, struct rb_root *root,
@@ -392,7 +383,7 @@ index 6445c4d..4ce0665 100644
  	work->count = invcount;
  
 diff --git a/drivers/xen/gntdev.c b/drivers/xen/gntdev.c
-index 14376e8..a78caaf 100644
+index fdddd54cbf4f..0d757a98e529 100644
 --- a/drivers/xen/gntdev.c
 +++ b/drivers/xen/gntdev.c
 @@ -89,6 +89,7 @@ struct grant_map {
@@ -473,10 +464,10 @@ index 14376e8..a78caaf 100644
  	unmap_data.count = pages;
  
 diff --git a/drivers/xen/grant-table.c b/drivers/xen/grant-table.c
-index 859c843..03b1b249 100644
+index cbe5fc69633a..736dea2d617f 100644
 --- a/drivers/xen/grant-table.c
 +++ b/drivers/xen/grant-table.c
-@@ -900,7 +900,7 @@ int gnttab_map_refs(struct gnttab_map_grant_ref *map_ops,
+@@ -904,7 +904,7 @@ int gnttab_map_refs(struct gnttab_map_grant_ref *map_ops,
  EXPORT_SYMBOL_GPL(gnttab_map_refs);
  
  int gnttab_unmap_refs(struct gnttab_unmap_grant_ref *unmap_ops,
@@ -485,7 +476,7 @@ index 859c843..03b1b249 100644
  		      struct page **pages, unsigned int count)
  {
  	int ret;
-@@ -909,7 +909,7 @@ int gnttab_unmap_refs(struct gnttab_unmap_grant_ref *unmap_ops,
+@@ -913,7 +913,7 @@ int gnttab_unmap_refs(struct gnttab_unmap_grant_ref *unmap_ops,
  	if (ret)
  		return ret;
  
@@ -494,7 +485,7 @@ index 859c843..03b1b249 100644
  }
  EXPORT_SYMBOL_GPL(gnttab_unmap_refs);
  
-@@ -942,7 +942,7 @@ void __gnttab_unmap_refs_async(struct gntab_unmap_queue_data* item)
+@@ -946,7 +946,7 @@ void __gnttab_unmap_refs_async(struct gntab_unmap_queue_data* item)
  		}
  	}
  
@@ -504,7 +495,7 @@ index 859c843..03b1b249 100644
  	item->done(ret, item);
  }
 diff --git a/include/xen/grant_table.h b/include/xen/grant_table.h
-index ee828c4..a49373a 100644
+index a9400891ce5f..9389671387a0 100644
 --- a/include/xen/grant_table.h
 +++ b/include/xen/grant_table.h
 @@ -69,7 +69,7 @@ struct gntab_unmap_queue_data
@@ -516,7 +507,7 @@ index ee828c4..a49373a 100644
  	struct page **pages;
  	unsigned int count;
  	unsigned int age;
-@@ -204,7 +204,7 @@ int gnttab_map_refs(struct gnttab_map_grant_ref *map_ops,
+@@ -205,7 +205,7 @@ int gnttab_map_refs(struct gnttab_map_grant_ref *map_ops,
  		    struct gnttab_map_grant_ref *kmap_ops,
  		    struct page **pages, unsigned int count);
  int gnttab_unmap_refs(struct gnttab_unmap_grant_ref *unmap_ops,
@@ -525,6 +516,3 @@ index ee828c4..a49373a 100644
  		      struct page **pages, unsigned int count);
  void gnttab_unmap_refs_async(struct gntab_unmap_queue_data* item);
  
--- 
-1.7.10.4
-
