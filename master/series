@@ -784,7 +784,6 @@ hide-nr_cpus-warning.patch
 disable-pm-timer.patch
 xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
 ipset-restore-kabi.patch
-0001-x86-entry-64-Remove-ebx-handling-from-error_entry-ex.patch # XSA-274
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
