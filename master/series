@@ -845,6 +845,11 @@ CA-290024-pv-iommu-sysfs-node.patch
 amd-mxgpu.patch
 
 #
+# GFS2 performance improvements
+#
+gfs2-add-skippiness.patch
+
+#
 # Debugging
 #
 debug-pwq-null-point-deref.patch
