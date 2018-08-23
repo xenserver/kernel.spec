@@ -11,19 +11,19 @@ Clear ignore_df, only when packet is being injected to another namespace.
 
 Signed-off-by: Anoob Soman <anoob.soman@citrix.com>
 diff --git a/net/core/skbuff.c b/net/core/skbuff.c
-index 4968b5d..4d0ffeb 100644
+index 2e5eeba..3c46c4d 100644
 --- a/net/core/skbuff.c
 +++ b/net/core/skbuff.c
-@@ -4217,7 +4217,6 @@ void skb_scrub_packet(struct sk_buff *skb, bool xnet)
- 	skb->tstamp.tv64 = 0;
+@@ -4857,7 +4857,6 @@ void skb_scrub_packet(struct sk_buff *skb, bool xnet)
+ 	skb->tstamp = 0;
  	skb->pkt_type = PACKET_HOST;
  	skb->skb_iif = 0;
 -	skb->ignore_df = 0;
  	skb_dst_drop(skb);
- 	skb_sender_cpu_clear(skb);
  	secpath_reset(skb);
-@@ -4229,6 +4228,7 @@ void skb_scrub_packet(struct sk_buff *skb, bool xnet)
- 
+ 	nf_reset(skb);
+@@ -4869,6 +4868,7 @@ void skb_scrub_packet(struct sk_buff *skb, bool xnet)
+ 	ipvs_reset(skb);
  	skb_orphan(skb);
  	skb->mark = 0;
 +	skb->ignore_df = 0;

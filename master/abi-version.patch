@@ -1,0 +1,16 @@
+diff --git a/Makefile b/Makefile
+index e69d0d0..eaa04aa 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,8 +1,9 @@
+ # SPDX-License-Identifier: GPL-2.0
+ VERSION = 4
+ PATCHLEVEL = 14
+-SUBLEVEL = 66
+-EXTRAVERSION =
++SUBLEVEL = 0
++EXTRAVERSION = +0
++STABLE_SUBLEVEL = 66
+ NAME = Petit Gorille
+ 
+ # *DOCUMENTATION*

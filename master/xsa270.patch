@@ -16,8 +16,12 @@ This is XSA-270.
 Signed-off-by: Jan Beulich <jbeulich@suse.com>
 Reviewed-by: Paul Durrant <paul.durrant@citrix.com>
 Tested-by: Paul Durrant <paul.durrant@citrix.com>
+---
+ drivers/net/xen-netback/hash.c | 12 +++++++-----
+ 1 file changed, 7 insertions(+), 5 deletions(-)
+
 diff --git a/drivers/net/xen-netback/hash.c b/drivers/net/xen-netback/hash.c
-index 0d1a0ac85c73..6414cc6b9032 100644
+index 0d1a0ac..6414cc6 100644
 --- a/drivers/net/xen-netback/hash.c
 +++ b/drivers/net/xen-netback/hash.c
 @@ -332,20 +332,22 @@ u32 xenvif_set_hash_mapping_size(struct xenvif *vif, u32 size)

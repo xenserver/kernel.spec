@@ -1,8 +1,32 @@
+diff --git a/block/elevator.c b/block/elevator.c
+index 153926a..9a0e7da 100644
+--- a/block/elevator.c
++++ b/block/elevator.c
+@@ -1088,6 +1088,19 @@ static int __elevator_change(struct request_queue *q, const char *name)
+ 	return elevator_switch(q, e);
+ }
+ 
++int elevator_change(struct request_queue *q, const char *name)
++{
++	int ret;
++
++	/* Protect q->elevator from elevator_init() */
++	mutex_lock(&q->sysfs_lock);
++	ret = __elevator_change(q, name);
++	mutex_unlock(&q->sysfs_lock);
++
++	return ret;
++}
++EXPORT_SYMBOL(elevator_change);
++
+ static inline bool elv_support_iosched(struct request_queue *q)
+ {
+ 	if (q->mq_ops && q->tag_set && (q->tag_set->flags &
 diff --git a/drivers/block/Kconfig b/drivers/block/Kconfig
-index 29819e7..5b13175 100644
+index 7b2df7a..8864344 100644
 --- a/drivers/block/Kconfig
 +++ b/drivers/block/Kconfig
-@@ -547,4 +547,13 @@ config BLK_DEV_RSXX
+@@ -484,4 +484,13 @@ config BLK_DEV_RSXX
  	  To compile this driver as a module, choose M here: the
  	  module will be called rsxx.
  
@@ -17,10 +41,10 @@ index 29819e7..5b13175 100644
 +
  endif # BLK_DEV
 diff --git a/drivers/block/Makefile b/drivers/block/Makefile
-index 6713290..f953ad4 100644
+index dc06115..56475f9 100644
 --- a/drivers/block/Makefile
 +++ b/drivers/block/Makefile
-@@ -45,3 +45,5 @@ obj-$(CONFIG_ZRAM) += zram/
+@@ -41,3 +41,5 @@ obj-$(CONFIG_ZRAM) += zram/
  
  skd-y		:= skd_main.o
  swim_mod-y	:= swim.o swim_asm.o
@@ -230,7 +254,7 @@ index 0000000..df8365c
 +#endif
 diff --git a/drivers/block/blktap2/control.c b/drivers/block/blktap2/control.c
 new file mode 100644
-index 0000000..63480d4
+index 0000000..1c12d29
 --- /dev/null
 +++ b/drivers/block/blktap2/control.c
 @@ -0,0 +1,321 @@
@@ -239,7 +263,7 @@ index 0000000..63480d4
 +#include <linux/miscdevice.h>
 +#include <linux/device.h>
 +#include <linux/slab.h>
-+#include <asm/uaccess.h>
++#include <linux/uaccess.h>
 +
 +#include "blktap.h"
 +
@@ -557,7 +581,7 @@ index 0000000..63480d4
 +MODULE_LICENSE("Dual BSD/GPL");
 diff --git a/drivers/block/blktap2/device.c b/drivers/block/blktap2/device.c
 new file mode 100644
-index 0000000..2fb0ce9
+index 0000000..5e62a99
 --- /dev/null
 +++ b/drivers/block/blktap2/device.c
 @@ -0,0 +1,645 @@
@@ -850,7 +874,7 @@ index 0000000..2fb0ce9
 +		if (!rq)
 +			break;
 +
-+		if (rq->cmd_type != REQ_TYPE_FS) {
++		if (blk_rq_is_passthrough(rq)) {
 +			__blktap_end_queued_rq(rq, -EOPNOTSUPP);
 +			continue;
 +		}
@@ -1686,7 +1710,7 @@ index 0000000..f38d586
 +}
 diff --git a/drivers/block/blktap2/ring.c b/drivers/block/blktap2/ring.c
 new file mode 100644
-index 0000000..8dc7efb
+index 0000000..a3fe046
 --- /dev/null
 +++ b/drivers/block/blktap2/ring.c
 @@ -0,0 +1,586 @@
@@ -1780,7 +1804,7 @@ index 0000000..8dc7efb
 +	 ((_req) * BLKTAP_SEGMENT_MAX * BLKTAP_PAGE_SIZE) +	\
 +	 ((_seg) * BLKTAP_PAGE_SIZE))
 +
-+static int blktap_ring_fault(struct vm_area_struct *vma, struct vm_fault *vmf)
++static int blktap_ring_fault(struct vm_fault *vmf)
 +{
 +	return VM_FAULT_SIGBUS;
 +}
@@ -1810,7 +1834,7 @@ index 0000000..8dc7efb
 +
 +	blktap_ring_fail_pending(tap);
 +
-+	zap_page_range(vma, vma->vm_start, PAGE_SIZE, NULL);
++	zap_page_range(vma, vma->vm_start, PAGE_SIZE);
 +	ClearPageReserved(page);
 +	__free_page(page);
 +
@@ -1878,7 +1902,7 @@ index 0000000..8dc7efb
 +		for (seg = 0; seg < request->nr_pages; seg++)
 +			blktap_request_bounce(tap, request, seg, !read);
 +
-+	zap_page_range(ring->vma, uaddr, size, NULL);
++	zap_page_range(ring->vma, uaddr, size);
 +}
 +
 +void
@@ -2052,7 +2076,7 @@ index 0000000..8dc7efb
 +
 +fail:
 +	if (page) {
-+		zap_page_range(vma, vma->vm_start, PAGE_SIZE, NULL);
++		zap_page_range(vma, vma->vm_start, PAGE_SIZE);
 +		ClearPageReserved(page);
 +		__free_page(page);
 +	}
@@ -2278,10 +2302,10 @@ index 0000000..8dc7efb
 +}
 diff --git a/drivers/block/blktap2/sysfs.c b/drivers/block/blktap2/sysfs.c
 new file mode 100644
-index 0000000..34a3c5f
+index 0000000..bf5b009
 --- /dev/null
 +++ b/drivers/block/blktap2/sysfs.c
-@@ -0,0 +1,244 @@
+@@ -0,0 +1,241 @@
 +#include <linux/types.h>
 +#include <linux/device.h>
 +#include <linux/module.h>
@@ -2450,15 +2474,14 @@ index 0000000..34a3c5f
 +}
 +
 +static ssize_t
-+blktap_sysfs_show_verbosity(struct class *class, struct class_attribute *attr, 
-+			    char *buf)
++verbosity_show(struct class *class, struct class_attribute *attr, char *buf)
 +{
 +	return sprintf(buf, "%d\n", blktap_debug_level);
 +}
 +
 +static ssize_t
-+blktap_sysfs_set_verbosity(struct class *class, struct class_attribute *attr,
-+			   const char *buf, size_t size)
++verbosity_store(struct class *class, struct class_attribute *attr,
++		const char *buf, size_t size)
 +{
 +	int level;
 +
@@ -2469,12 +2492,10 @@ index 0000000..34a3c5f
 +
 +	return -EINVAL;
 +}
-+static CLASS_ATTR(verbosity, S_IRUGO|S_IWUSR,
-+		  blktap_sysfs_show_verbosity, blktap_sysfs_set_verbosity);
++static CLASS_ATTR_RW(verbosity);
 +
 +static ssize_t
-+blktap_sysfs_show_devices(struct class *class, struct class_attribute *attr, 
-+			  char *buf)
++devices_show(struct class *class, struct class_attribute *attr, char *buf)
 +{
 +	int i, ret;
 +	struct blktap *tap;
@@ -2497,7 +2518,7 @@ index 0000000..34a3c5f
 +
 +	return ret;
 +}
-+static CLASS_ATTR(devices, S_IRUGO, blktap_sysfs_show_devices, NULL);
++static CLASS_ATTR_RO(devices);
 +
 +void
 +blktap_sysfs_exit(void)
@@ -2627,15 +2648,15 @@ index 0000000..eeee457
 +};
 +
 +#endif /* _LINUX_BLKTAP_H */
-diff --git a/include/uapi/linux/Kbuild b/include/uapi/linux/Kbuild
-index ebd10e6..5dec113 100644
---- a/include/uapi/linux/Kbuild
-+++ b/include/uapi/linux/Kbuild
-@@ -69,6 +69,7 @@ header-y += bcm933xx_hcs.h
- header-y += bfs_fs.h
- header-y += binfmts.h
- header-y += blkpg.h
-+header-y += blktap.h
- header-y += blktrace_api.h
- header-y += bpf_common.h
- header-y += bpf.h
+diff --git a/include/linux/elevator.h b/include/linux/elevator.h
+index ddb7632..c4626e8 100644
+--- a/include/linux/elevator.h
++++ b/include/linux/elevator.h
+@@ -221,6 +221,7 @@ extern int elv_set_request(struct request_queue *q, struct request *rq,
+ 
+ extern int elevator_init(struct request_queue *, char *);
+ extern void elevator_exit(struct request_queue *, struct elevator_queue *);
++extern int elevator_change(struct request_queue *, const char *);
+ extern bool elv_bio_merge_ok(struct request *, struct bio *);
+ extern struct elevator_queue *elevator_alloc(struct request_queue *,
+ 					struct elevator_type *);

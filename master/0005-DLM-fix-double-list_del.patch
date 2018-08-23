@@ -129,6 +129,3 @@ index 72247cb..980c58b 100644
  	work_stop();
  
  	kmem_cache_destroy(con_cache);
--- 
-1.8.3.1
-

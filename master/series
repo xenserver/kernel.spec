@@ -1,692 +1,74 @@
 #
 # Backports from upstream
 #
-# adfeb3e00e8e1b9fb4ad19eb7367e7c272d16003 (4.5-rc1)
-0001-cifs-Make-echo-interval-tunable.patch
-# 6f3be9f562e3027c77bc4482ccf2cea8600a7f74 (4.5-rc1)
-0001-security-Add-hook-to-invalidate-inode-security-label.patch
-# e9d408e107db9a554b36c3a79f67b37dd3e16da0 (4.5-rc1)
-0001-new-helper-memdup_user_nul.patch
-# f34d69c3e54908c97708d0d65075f7c6074fc87e (4.5-rc5)
-0001-cifs-fix-potential-overflow-in-cifs_compose_mount_op.patch
-# 4d6af73d9e43f78651a43ee4c5ad221107ac8365 (4.5-rc7)
-0001-block-support-large-requests-in-blk_rq_map_user_iov.patch
-# 224516b3a798a0563346748744f8cd19feaf09be (4.6)
-0001-flow_dissector-Correctly-handle-parsing-FCoE.patch
-# 9eb45d5cc541142896f5fe7896d824c1091197c9 (4.6-rc1)
-0001-PCI-Update-VPD-definitions.patch
-# c5563887a96912f84efe5c1322bfbc4f9a30e882 (4.6-rc1)
-0002-PCI-Use-bitfield-instead-of-bool-for-struct-pci_vpd_.patch
-# 104daa71b39614343929e1982170d5fcb0569bb5 (4.6-rc1)
-0003-PCI-Determine-actual-VPD-size-on-first-access.patch
-# 860cd9c07661f767dc2ea1fb2f054fcc02a199c5 (4.6-rc1)
-0001-scsi-qla4xxx-shut-up-warning-for-rd_reg_indirect.patch
-# 882137c4d64175e2bb38cd842e25d54e6de31da8 (4.5-rc1)
-0001-cifs-Allow-using-O_DIRECT-with-cache-loose.patch
-# a108471b5730b52017e73b58c9f486319d2ac308 (4.5-rc1)
-0002-cifs-Check-uniqueid-for-SMB2-and-return-ESTALE-if-ne.patch
-# 3846470a1bd4eaaf321386db96772769d630f169 (4.6-rc1)
-0001-scsi-Export-function-scsi_scan.c-sanitize_inquiry_st.patch
-# 45040978c8994d1401baf5cc5ac71c1495d4e120 (4.6-rc1)
-0001-netfilter-ipset-Fix-set-list-type-crash-when-flush-d.patch
-# 596cf3fe5854fe2b1703b0466ed6bf9cfb83c91e (4.6-rc2)
-0001-netfilter-ipset-fix-race-condition-in-ipset-save-swa.patch
-# 357f435d8a0d32068c75f3c7176434d992b3adb7 (4.6)
-0001-fix-the-copy-vs.-map-logics-in-blk_rq_map_user_iov.patch
-# da77b67195de1c65bef4908fa29967c4d0af2da2 (4.7-rc1)
-0003-x86-PCI-Mark-Broadwell-EP-Home-Agent-1-as-having-non.patch
-# b782fcc1cbeb7e336c0ed1f00004b2208f48ffe0 (4.8-rc1)
-0001-cifs-unbreak-TCP-session-reuse.patch
-# fbc872c38c8fed31948c85683b5326ee5ab9fccc (4.8-rc1)
-0001-xen-evtchn-add-IOCTL_EVTCHN_RESTRICT.patch
-# b4bba38909c21689de21355e84259cb7b38f25ac (4.8-rc1)
-0001-fs-export-__block_write_full_page.patch
-# 4214ebf4654798309364d0c678b799e402f38288 (4.8-rc7)
-0001-Fix-memory-leaks-in-cifs_do_mount.patch
-# c1d8b24d18192764fe82067ec6aa8d4c3bf094e0 (4.8-rc7)
-0002-Compare-prepaths-when-comparing-superblocks.patch
-# 348c1bfa84dfc47da1f1234b7f2bf09fa798edea (4.8-rc7)
-0003-Move-check-for-prefix-path-to-within-cifs_get_root.patch
-# fc56b9838a20d4c8a0ca6bb8ecfa2e7f0834ab0f (4.9-rc1)
-0001-cifs-don-t-use-memcpy-to-copy-struct-iov_iter.patch
-# 52ace1ef1259e119a24a34b45cb800c4e7529090 (4.9-rc1)
-0011-fs-cifs-reopen-persistent-handles-on-reconnect.patch
-# 141891f4727c08829755be6c785e125d2e96c899 (4.9-rc1)
-0012-SMB3-Add-mount-parameter-to-allow-user-to-override-m.patch
-# cb978ac8b85fa8861352e57fcf8020f7f7bfbd82 (4.9-rc1)
-0013-Expose-cifs-module-parameters-in-sysfs.patch
-# f2cca6a7c99fdeadacd0bdc37d825c4bc2b03653 (4.9-rc1)
-0014-CIFS-Fix-persistent-handles-re-opening-on-reconnect.patch
-# de74025052ef63852d80a444ea19f2bdd7bec63f (4.9-rc1)
-0015-CIFS-Reset-read-oplock-to-NONE-if-we-have-mandatory-.patch
-# 6c223761eb5482dca2bd981d0a800c4aba3c9009 (4.9-rc1)
-0001-smartpqi-initial-commit-of-Microsemi-smartpqi-driver.patch
-# a60eec0251fe1bfc0cd549c073591e6657761158 (4.9-rc1)
-0002-scsi-smartpqi-change-aio-sg-processing.patch
-# b17f048658c9b1bc8ac1d9a54b223f740c70f8fd (4.9-rc1)
-0003-scsi-smartpqi-change-tmf-macro-names.patch
-# 77668f412dbcd6a9dd04c92f0b170c5b5182a5fb (4.9-rc1)
-0004-scsi-smartpqi-simplify-spanning.patch
-# e58081a714275d1490e470bdaf1b5dc23043cf2a (4.9-rc1)
-0005-scsi-smartpqi-enhance-drive-offline-informational-me.patch
-# 14bb215d09de98a8e95fa2bb1b8f35b79672c5df (4.9-rc1)
-0006-scsi-smartpqi-enhance-reset-logic.patch
-# ff6abb7383d2eec6c8c988ff661352e66f245686 (4.9-rc1)
-0007-scsi-smartpqi-add-kdump-support.patch
-# e57a1f9b2fa4326ec289f1d03c658184ed6addb8 (4.9-rc1)
-0008-scsi-smartpqi-correct-controller-offline-issue.patch
-# 5e6429df9c8b3ab9e0a8d18af5248692ebe41871 (4.9-rc1)
-0009-scsi-smartpqi-correct-event-acknowledgment-timeout-i.patch
-# df7a1fcfc4761e658b60739e2ff4cd148afcae89 (4.9-rc1)
-0010-scsi-smartpqi-minor-function-reformating.patch
-# 4fbebf1a779d9f6890ddc1df90c497b161dfb34c (4.9-rc1)
-0011-scsi-smartpqi-minor-tweaks-to-update-time-support.patch
-# 7d81d2b8714ec72462a99875acbf2f976402f3f1 (4.9-rc1)
-0012-scsi-smartpqi-scsi-queuecommand-cleanup.patch
-# d48f8fad1e435eff26c29e8e109c1a50c441e533 (4.9-rc1)
-0013-scsi-smartpqi-remove-timeout-for-cache-flush-operati.patch
-# e8a31ebae1669f05254430d2fced99d77c63fc10 (4.9-rc1)
-0014-scsi-smartpqi-update-Kconfig.patch
-# 699bed758b1313f97a5ac78848090e8357d12ab1 (4.9-rc1)
-0015-scsi-smartpqi-bump-driver-version.patch
-# e018ef572ba4ff17caa9e82d5e1b5cea0d76f903 (4.9-rc1)
-0016-scsi-smartpqi-raid-bypass-lba-calculation-fix.patch
-# 3baf1a7b921500596b77487d5a34a27d656fc032 (4.9-rc1)
-0001-SMB2-Separate-Kerberos-authentication-from-SMB2_sess.patch
-# 166cea4dc3a4f66f020cfb9286225ecd228ab61d (4.9-rc1)
-0001-SMB2-Separate-RawNTLMSSP-authentication-from-SMB2_se.patch
-# 4fa507992f0a1063d7326abaf705f9408548349e (4.9-rc3)
-0001-scsi-libiscsi-Fix-locking-in-__iscsi_conn_send_pdu.patch
-# baa6719f902af9c03e528b08dfb847de295b5137 (4.9-rc8)
-0001-libfc-Update-rport-reference-counting.patch
-# fa06883281afaa158b2b350f16c377c448df6b61 (4.9-rc8)
-0001-libfc-sanity-check-cpu-number-extracted-from-xid.patch
-# 166f310b629c046b7f5ca846adf978cda47b06c2 (4.9-rc8)
-0001-scsi-libfc-Issue-PRLI-after-a-PRLO-has-been-received.patch
-# d391966a03846176a78ef8d53898de8b4302a2be (4.9-rc8)
-0001-scsi-libfc-send-LOGO-for-PLOGI-failure.patch
-# 649eb8693857e9b9fca009fba4eb7e80f9f3a326 (4.9-rc8)
-0001-scsi-libfc-reset-exchange-manager-during-LOGO-handli.patch
-# a850ced42916a9bf25f4595c744156e6b8b8f5c0 (4.9-rc8)
-0001-scsi-libfc-do-not-send-ABTS-when-resetting-exchanges.patch
-# b8c600120fc87d53642476f48c8055b38d6e14c7 (4.9-rc8)
-0001-Call-echo-service-immediately-after-socket-reconnect.patch
-# 4d2095cc42a2d8062590891f929d9d694cbd927f (4.10-rc1)
-0001-libfc-Revisit-kref-handling.patch
-# a407c593398c886db4fa1fc5c6fec55e61187a09 (4.10-rc1)
-0001-scsi-libfc-Fixup-disc_mutex-handling.patch
-# 785141c62a26f055b27355ee9234e145955a51c6 (4.10-rc1)
-0001-scsi-libfc-Do-not-take-rdata-rp_mutex-when-processin.patch
-# e5a20009dae054344d71a79e9bfbea84152f3eb (4.10-rc1)
-0001-scsi-libfc-Do-not-drop-down-to-FLOGI-for-fc_rport_lo.patch
-# 06ee2571a438653bd14c33c70379a5f008a91901 (4.10-rc1)
-0001-scsi-libfc-Do-not-login-if-the-port-is-already-start.patch
-# f89b8d67db792a8a303e14e3d02785035e6f1a05 (4.10-rc1)
-0001-scsi-libfc-don-t-advance-state-machine-for-incoming-.patch
-# fd37f66eb6801b6188155ce276d346754ac1799e (4.10-rc1)
-0001-scsi-fcoe-Harden-CVL-handling-when-we-have-not-logge.patch
-# 96a988ffeb90dba33a71c3826086fe67c897a183 (4.10-rc1)
-0001-CIFS-Fix-a-possible-double-locking-of-mutex-during-r.patch
-# 2d1148f0f45079d25a0fa0d67e4fdb2a656d12fb (4.10-rc4)
-0001-scsi-bfa-Increase-requested-firmware-version.patch
-# dc9eab6fd94dd26340749321bba2c58634761516 (4.11-rc1)
-0001-xen-privcmd-return-ENOTTY-for-unimplemented-IOCTLs.patch
-# ab520be8cd5d56867fc95cfbc34b90880faf1f9d (4.11-rc1)
-0001-xen-privcmd-Add-IOCTL_PRIVCMD_DM_OP.patch
-# 4610d240d691768203fdd210a5da0a2e02eddb76 (4.11-rc1)
-0001-xen-privcmd-add-IOCTL_PRIVCMD_RESTRICT.patch
-# 62a6cfddcc0a5313e7da3e8311ba16226fe0ac10 (4.11-rc8)
-0001-cifs-Do-not-send-echoes-before-Negotiate-is-complete.patch
-# 511c54a2f69195b28afb9dd119f03787b1625bb4 (4.13-rc1)
-0001-CIFS-Reconnect-expired-SMB-sessions.patch
-# 462cdace790ac2ed6aad1b19c9c0af0143b6aab0 (4.13-rc6)
-0001-xen-fix-bio-vec-merging.patch
-# 40b446a1d8af17274746ff7079aa0a618dffbac3 (4.11-rc1)
-0001-netfilter-ipset-Null-pointer-exception-in-ipset-list.patch
-# b2504a5dbef3305ef41988ad270b0e8ec289331c (4.11-rc1)
-0001-net-reduce-skb_warn_bad_offload-noise.patch
-# 6e7bc478c9a006c701c14476ec9d389a484b4864 (4.11-rc1)
-0001-net-skb_needs_check-accepts-CHECKSUM_NONE-for-tx.patch
-# 8d63bee643f1fb53e472f0e135cae4eb99d62d19 (v4.13-rc5)
-0001-net-avoid-skb_warn_bad_offload-false-positives-on-UF.patch
-# d1b3f51ee1eab3a6db1b09a60e61280c48eb0b01 (4.14-rc6)
-0001-scsi-libfc-fix-a-deadlock-in-fc_rport_work.patch
-# 298d275d4d9bea3524ff4bc76678c140611d8a8d (v4.14-rc7)
-0001-xen-gntdev-avoid-out-of-bounds-access-in-case-of-par.patch
-# df30bfccc463082cfc2a5b164e5590403f16af94 (4.18)
+# df30bfccc463082cfc2a5b164e5590403f16af94 (4.18)                                    
 0001-inet-frag-enforce-memory-limits-earlier.patch
 
-# Backport component subsystem.
-# fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
-0007-component-remove-old-add_components-method.patch
-# 29f1c7fd61a31e0335ce41d4b2788959ad7c468d (4.5-rc1)
-0008-component-move-check-for-unbound-master-into-try_to_.patch
-# ffc30b74fd6d01588bd3fdebc3b1acc0857e6fc8 (4.5-rc1)
-0009-component-track-components-via-array-rather-than-lis.patch
-# ce657b1cddf1f88c56ae683efa7130341c92808b (4.5-rc1)
-0010-component-add-support-for-releasing-match-data.patch
-
-# Backport xen-netback net patches
-# 99a2dea50d5deff134b6c346f53a3ad1f583ee96 (4.5-rc1)
-0001-xen-netback-use-skb-to-determine-number-of-required-.patch
-# 4a658527271bce43afb1cf4feec89afe6716ca59 (4.5-rc1)
-0002-xen-netback-delete-NAPI-instance-when-queue-fails-to.patch
-# 9c6f3ffe8200327d1cf2aad2ff2b414adaacbe96 (4.5-rc1)
-0003-xen-netback-free-queues-after-freeing-the-net-device.patch
-# 22fae97d863679994b951799dd4bbe7afd95897b (4.6-rc1)
-0004-xen-netback-implement-dynamic-multicast-control.patch
-# 6b8abef5f833b03be1b5af491193477ad609ad35 (4.6-rc1)
-0001-xen-netback-re-import-canonical-netif-header.patch
-# 562abd39a1902745bdcab266c7824cd6c5bc34d3 (4.6-rc1)
-0005-xen-netback-support-multiple-extra-info-fragments-pa.patch
-# 8e4ee59c1e75b74966476dcc3552c3b30d2768e7 (4.6-rc1)
-0006-xen-netback-reduce-log-spam.patch
-# 72eec92accabe3ec34f27a9d3cd459bf5a877c33 (4.6)
-0007-xen-netback-fix-extra_info-handling-in-xenvif_tx_err.patch
-# 4e15ee2cb46fed730fe6f0195a86d44e5aeef129 (4.7-rc1)
-0008-xen-netback-add-control-ring-boilerplate.patch
-# 40d8abdee806d496a60ee607a6d01b1cd7fabaf0 (4.7-rc1)
-0009-xen-netback-add-control-protocol-implementation.patch
-# f07f989338587bc2b202f6e3c8e8468c450bd6a2 (4.7-rc1)
-0010-xen-netback-pass-hash-value-to-the-frontend.patch
-# c2d09fde7299f68f29e84fe5a415d5c1a7abae75 (4.7-rc1)
-0011-xen-netback-use-hash-value-from-the-frontend.patch
-# f86911e2de129fb3c8ca402c251138d12c4a9d37 (4.7-rc1)
-0012-xen-netback-correct-length-checks-on-hash-copy_ops.patch
-# c0fcded2e6879d817cec822b8513a2f6b6e4dfe9 (4.7-rc1)
-0013-xen-netback-only-deinitialized-hash-if-it-was-initia.patch
-# c0c64c152389ad73306b9b0796357210ec6d32ee
-0014-xen-netback-create-a-debugfs-node-for-hash-informati.patch
-# 1345b1ac57a1b85d73912bd13c2bad5f9f26df91
-0015-xen-netback-using-kfree_rcu-to-simplify-the-code.patch
-# 092b3706502865201587c229d5b53a6964c9ea40
-0001-xen-netback-separate-guest-side-rx-code-into-separat.patch
-# ef013e72b66706c8c6ad41f491023a897c8553e4
-0002-xen-netback-retire-guest-rx-side-prefix-GSO-feature.patch
-# 41772ae4186bcde4e916d4db4071e46c70d7baad
-0003-xen-netback-refactor-guest-rx.patch
-# 91f1d98dc7f2e450ed92a25ee98c29e079b28452
-0004-xen-netback-immediately-wake-tx-queue-when-guest-rx-.patch
-# 79e39fc67de9c1309ecce71a0d61a33214c5bfc3
-0005-xen-netback-process-guest-rx-packets-in-batches.patch
-# 68f8f9bac1ed675283ce1c4552a436486fa8463a
-0006-xen-netback-batch-copies-for-multiple-to-guest-rx-pa.patch
-# 8c0655f9ba762114dc778dcd33697da34e25b232
-0007-xen-netback-add-fraglist-support-for-to-guest-rx.patch
-# dfe4e84d6ddcc45859113e78cd5b26ecc8c97949
-0001-xen-netback-make-sure-that-hashes-are-not-send-to-un.patch
-# 9a6cdf52b85ea5fb21d2bb31e4a7bc61b79923a7 (4.10-rc5)
-0001-xen-netback-fix-memory-leaks-on-XenBus-disconnect.patch
-# f16f1df65f1cf139ff9e9f84661e6573d6bb27fc (4.10-rc5)
-0002-xen-netback-protect-resource-cleaning-on-XenBus-disc.patch
-# 9f674e48c13dcbc31ac903433727837795b81efe (4.11-rc1)
-0001-xen-netback-Use-GFP_ATOMIC-to-allocate-hash.patch
-# b17075d5c1988b83f840d272c795ac17d57ce804 (4.11-rc3)
-0001-xen-netback-fix-race-condition-on-XenBus-disconnect.patch
-# 6f8830f5bbab16e54f261de187f3df4644a5b977 (4.11-rc3)
-0001-scsi-libiscsi-add-lock-around-task-lists-to-fix-list.patch
-
-# Backport ETHTOOL_xLINKSETTINGS API
-# e52bc7c28ac9f54db6f86b19ed65c599def18c98 (4.6-rc1)
-0001-lib-bitmap.c-conversion-routines-to-from-u32-array.patch
-# 4f03980ca4d7f56222c8397d7b91f15efafa2918 (4.6-rc1)
-0001-net-usnic-remove-unused-call-to-ethtool_ops-get_sett.patch
-# 48133335d7e0a661f40a5899d20945dabb600f0a (4.6-rc1)
-0002-net-usnic-use-__ethtool_get_settings.patch
-# 3f1ac7a700d039c61d8d8b99f28d605d489a60cf (4.6-rc1)
-0001-net-ethtool-add-new-ETHTOOL_xLINKSETTINGS-API.patch
-# 091a9277c69be8d9ae1debca4f3eb1fee82d366a (4.6-rc1)
-0003-tx4939-use-__ethtool_get_ksettings.patch
-# 96a0c39633cd3a50f1129c5f542e3a653b9fb8c9 (4.6-rc1)
-0004-net-usnic-use-__ethtool_get_ksettings.patch
-# 9856909c2abb32a795d9782bff2ce987696ffb9b (4.6-rc1)
-0005-net-bonding-use-__ethtool_get_ksettings.patch
-# 314d10d73b2580c0a036536f6444d704d96d6082 (4.6-rc1)
-0006-net-ipvlan-use-__ethtool_get_ksettings.patch
-# 85f9581975dc0315b1b47c5323a8ee497ebd6a8f (4.6-rc1)
-0007-net-macvlan-use-__ethtool_get_ksettings.patch
-# 0ab6b544c185de913fa662c7565d78bdeccb54c4 (4.6-rc1)
-0008-net-team-use-__ethtool_get_ksettings.patch
-# 008eb736932dcec25e99232dd280ed87e59635c8 (4.6-rc1)
-0009-net-fcoe-use-__ethtool_get_ksettings.patch
-# 17605b961f766757fddec20810453fc51b266e77 (4.6-rc1)
-0010-net-rdma-use-__ethtool_get_ksettings.patch
-# 577097981d72a034e4e2354881478cf202a9ba72 (4.6-rc1)
-0011-net-8021q-use-__ethtool_get_ksettings.patch
-# 702b26a24d3d012b9286efb3efbf2b81b23271f5 (4.6-rc1)
-0012-net-bridge-use-__ethtool_get_ksettings.patch
-# 7cad1bac96d381d953b47695f6602b4e2480aa5d (4.6-rc1)
-0013-net-core-use-__ethtool_get_ksettings.patch
-# 3d8f7cc78d0eb07641fdcfb3961e8794778a6678 (4.6-rc1)
-0001-net-mlx4-use-new-ETHTOOL_G-SSETTINGS-API.patch
-# 793cf87de9d1a62dc9079c3ec5fcc01cfc62fafb (4.6-rc1)
-0002-ethtool-Set-cmd-field-in-ETHTOOL_GLINKSETTINGS-respo.patch
-# 5f2d472450c94402627f54b603d271076f3f97c2 (4.6-rc1)
-0003-ethtool-minor-doc-update.patch
-# 6e4c21894673baabdbef03c3ac2458a28246128b (4.6-rc6)
-0001-net-mlx5e-Fix-MLX5E_100BASE_T-define.patch
-# 6d62b4d5fac620ee0ca65dc6d99b0306d96bc541 (4.7-rc1)
-0003-net-ethtool-export-conversion-function-between-u32-a.patch
-# 3851112e4737cd52aaeda0ce8d084be9ee128106 (4.7-rc2)
-0004-ethtool-add-support-for-25G-50G-100G-speed-modes.patch
-# 89da45b8b5b2187734a11038b8593714f964ffd1 (4.8-rc1)
-0005-ethtool-Add-50G-baseSR2-link-mode.patch
-# 4a50e35b04c9008558a73ed4e349b3b483ef6739 (4.8-rc1)
-0001-net-mlx5e-Add-missing-50G-baseSR2-link-mode.patch
-# 665bc53969d79af9cfd080e25b91b0415a2b5eec (4.8-rc1)
-0001-net-mlx5e-Use-new-ethtool-get-set-link-ksettings-API.patch
-# 5711a98221443aec54c4c81ee98c6ae46acccb65 (4.9-rc1)
-0006-net-ethtool-add-support-for-1000BaseX-and-missing-10.patch
-# 8006f6bf5e39f11c697f48df20382b81d2f2f8b8 (4.9-rc7)
-0004-net-ethtool-don-t-require-CAP_NET_ADMIN-for-ETHTOOL_.patch
-# 94842b4fc4d6b1691cfc86c6f5251f299d27f4ba (4.10-rc7)
-0007-net-ethtool-add-support-for-2500BaseT-and-5000BaseT-.patch
-
-# Backport GFS2 from v4.14.12
-# acc546fd6108cb17f87f985e4235b68756d7b01f (4.5-rc1)
-0001-gfs2-Automatically-set-GFS2_DIF_SYSTEM-flag-on-syste.patch
-# 6fde22426be6af261816db5941744b8d3c4c7f96 (4.5-rc1)
-0002-GFS2-Delete-an-unnecessary-check-before-the-function.patch
-# 3dd1dd8c696bdb7c8dcc9456cb23558ad1b336b8 (4.5-rc1)
-0003-GFS2-Use-rht_for_each_entry_rcu-in-glock_hash_walk.patch
-# c8d577038449a718ad0027d1790b6ef4441715d4 (4.5-rc1)
-0004-gfs2-Extended-attribute-readahead.patch
-# 39b0555f7a1f96ecd303103df15596db49c36c65 (4.5-rc1)
-0005-gfs2-Extended-attribute-readahead-optimization.patch
-# b54e9a0b92d44843f6719ae22b0f6daf5b9b23b4 (4.5-rc1)
-0006-GFS2-Extract-quota-data-from-reservations-structure-.patch
-# 44cb0d3f778da6646f8e993245ee827a6b7df6d5 (4.5-rc1)
-0007-gfs2-Remove-gfs2_xattr_acl_chmod.patch
-# 97d79299223baab330b194437e676d301f12d5f6 (4.5-rc1)
-0008-posix-acls-Remove-duplicate-xattr-name-definitions.patch
-# a097dc7e24cba7980bc5e2df461a4ef228e97e59 (4.5-rc1)
-0010-GFS2-Make-rgrp-reservations-part-of-the-gfs2_inode-s.patch
-# b58bf407ca4669a2dfcc00f5888ee719d9c34150 (4.5-rc1)
-0011-GFS2-Reduce-size-of-incore-inode.patch
-# 901c6c665b1024ea2bbabc24ba609a118459a2d8 (4.5-rc1)
-0012-GFS2-Update-master-statfs-buffer-with-sd_statfs_spin.patch
-# 2aba1b5b4f78d56a764b92bae58298ad3fffdc4a (4.5-rc1)
-0013-GFS2-Reintroduce-a-timeout-in-function-gfs2_gl_hash_.patch
-# 340174722929d80a107120400bab527cfc7e47f1 (4.5-rc1)
-0014-gfs2-keep-offset-when-splitting-dir-leaf-blocks.patch
-# 471f3db2786bc32011d6693413eb93b0c3da2579 (4.5-rc1)
-0015-gfs2-change-gfs2-readdir-cookie.patch
-# 400ac52e805bb6852e743817bc05a136e85042a9 (4.5-rc1)
-0016-gfs2-clear-journal-live-bit-in-gfs2_log_flush.patch
-# 86d067a797d4e8546a7c92b985f31e8cd3ec39ad (4.5-rc1)
-0017-GFS2-Wait-for-iopen-glock-dequeues.patch
-# ee530beafeca9826b2086eab053312b182c09669 (4.5-rc1)
-0018-GFS2-Truncate-address-space-mapping-when-deleting-an.patch
-# 783013c0f5c7263a31703b15aeebbac279b4d4fe (4.5-rc1)
-0019-GFS2-Release-iopen-glock-in-gfs2_create_inode-error-.patch
-# 5ea31bc0a6524b4fee8dc9ae8005d4a114a79812 (4.5-rc1)
-0020-GFS2-Always-use-iopen-glock-for-gl_deletes.patch
-# 6cc4b6e801c725321e9f63ca7c2d00af8df24699 (4.5-rc1)
-0021-GFS2-Don-t-do-glock-put-on-when-inode-creation-fails.patch
-# a93a99838248bdab49db2eaac00236847670bc7f (4.5-rc1)
-0022-gfs2-fix-flock-panic-issue.patch
-# f39814f60ad0fa982ac87a97af1fb0bde244c319 (4.5-rc1)
-0023-gfs2-Invalid-security-labels-of-inodes-when-they-go-.patch
-# a1c6f05733c27ba7067c06c095f49e8732a5ae17 (4.5-rc1)
-0025-fs-use-block_device-name-vsprintf-helper.patch
-# 7508abc4bdac43dc87d2fdd31527063f72da7020 (4.6-rc1)
-0026-GFS2-Check-if-iopen-is-held-when-deleting-inode.patch
-# 5955102c9984fa081b2d570cfac75c97eecf8f3b (4.5-rc1)
-0028-wrappers-for-i_mutex-access.patch
-# 67893f12e5374bbcaaffbc6e570acbc2714ea884 (4.6-rc1)
-0029-gfs2-avoid-uninitialized-variable-warning.patch
-# 2df6f47150b6afbb258ed1d5c9ed78c23df05053 (4.6-rc1)
-0030-GFS2-Fix-direct-IO-write-rounding-error.patch
-# a4923865ea071b0bd708339df7a83c76732fa2db (4.6-rc1)
-0031-GFS2-Prevent-delete-work-from-occurring-on-glocks-us.patch
-# ff34245d524a898eee6e013eb1ec165095277148 (4.6-rc1)
-0032-GFS2-Don-t-filter-out-I_FREEING-inodes-anymore.patch
-# 73b462d2808d7cbca4d7886cf6aaed850640e6cd (4.6-rc1)
-0033-GFS2-Eliminate-parameter-non_block-on-gfs2_inode_loo.patch
-# 3e11e530415027a57936545957126aff49267b76 (4.7-rc1)
-0034-GFS2-ignore-unlock-failures-after-withdraw.patch
-# 09cbfeaf1a5a67bfb3201e0c83c810cecb2efa5a (4.6-rc3)
-0035-mm-fs-get-rid-of-PAGE_CACHE_-and-page_cache_-get-rel.patch
-# 8f6fd83c6c5ec66a4a70c728535ddcdfef4f3697 (4.7-rc1)
-0036-rhashtable-accept-GFP-flags-in-rhashtable_walk_init.patch
-# 73cc86252bd8a547349d2856497eceaf4f2d1766 (4.7-rc1)
-0037-GFS2-Get-rid-of-dead-code-in-inode_go_demote_ok.patch
-# 611526756a3d0fa7f4d1c519397ba8898f40443f (4.7-rc1)
-0038-gfs2-Use-gfs2-wrapper-to-sync-inode-before-calling-g.patch
-# fc64005c93090c052637f63578d810b037abb1a1 (4.7-rc1)
-0039-don-t-bother-with-d_inode-i_sb-it-s-always-equal-to-.patch
-# a527b38e1475211b67eb59b3fadb40689f035529 (4.7-rc1)
-0042-GFS2-fs-gfs2-glock.c-Deinline-do_error-save-1856-byt.patch
-# e97321fa095f1ea7110d4d2ba446bd6141ed9a03 (4.7-rc1)
-0043-GFS2-Don-t-dereference-inode-in-gfs2_inode_lookup-un.patch
-# 9c7fe83530a351845719acf1dda0587e8c743588 (4.7-rc1)
-0044-GFS2-Add-calls-to-gfs2_holder_uninit-in-two-error-ha.patch
-# 80f4781d2c0ba63bf9ab4de90a6829a1368b80a3 (4.7-rc1)
-0047-gfs2-use-inode_lock-unlock-instead-of-accessing-i_mu.patch
-# 8381e6022755863258a352128a55e375a766f50d (4.7-rc1)
-0048-GFS2-Remove-allocation-parms-from-gfs2_rbm_find.patch
-# 68cd4ce2caf22a81833eb1abfa075eb1cc39bfe2 (4.7-rc1)
-0050-GFS2-Refactor-gfs2_remove_from_journal.patch
-# 1a39ba99b5d533647c5dac45cd6a3e0baa7cb66a (4.7-rc1)
-0052-gfs2-Switch-to-generic-xattr-handlers.patch
-# 287980e49ffc0f6d911601e7e352a812ed27768e (4.7-rc1)
-0054-remove-lots-of-IS_ERR_VALUE-abuses.patch
-# 36e4ad0316c017d5b271378ed9a1c9a4b77fab5f (4.8-rc1)
-0059-GFS2-don-t-set-rgrp-gl_object-until-it-s-inserted-in.patch
-# 1e875f5a95a28b5286165db9fa832b0773657ddb (4.8-rc1)
-0060-gfs2-Initialize-iopen-glock-holder-for-new-inodes.patch
-# 3ce37b2cb4917674fa5b776e857dcea94c0e0835 (4.8-rc1)
-0061-gfs2-Fix-gfs2_lookup_by_inum-lock-inversion.patch
-# ec5ec66ba48bd3163110599359797858ac38e79b (4.8-rc1)
-0062-gfs2-Get-rid-of-gfs2_ilookup.patch
-# cda9dd4207aeb29d0aa2298085cc2d1ebcb87e04 (4.8-rc1)
-0063-gfs2-Large-filesystem-fix-for-32-bit-systems.patch
-# 6df9f9a253c7dc9f8ed18bf89d762de350a31813 (4.8-rc1)
-0064-gfs2-Lock-holder-cleanup.patch
-# fd4c5748b8d3f7420e8932ed0bde3d53cc8acc9d (4.8-rc1)
-0065-gfs2-writeout-truncated-pages.patch
-# 44f52122a22004de9c3bae288bbc6dff3624fe9c (4.8-rc1)
-0067-GFS2-Check-rs_free-with-rd_rsspin-protection.patch
-# e1cb6be9e142e6cc6246f3ab2776b4d7a2b3d9f0 (4.8-rc1)
-0069-GFS2-Fix-gfs2_replay_incr_blk-for-multiple-journal-s.patch
-# 47a9a527946842dd8d83d4c8c8be22b2615b65f5 (4.9-rc1)
-0070-GFS2-use-BIT-macro.patch
-# 337684a1746f93ae107e05d90977b070bb7e39d8 (4.8-rc1)
-0071-fs-return-EPERM-on-immutable-inode.patch
-# 1c185c02f454c47d573a17e3e7d8befb06f0d64d (4.9-rc1)
-0072-gfs2-Remove-dirty-buffer-warning-from-gfs2_releasepa.patch
-# 23e5671a79be00b2f1c895aa93ff40fb75a4647e (4.9-rc1)
-0073-gfs2-Fix-extended-attribute-readahead-optimization.patch
-# e0d735c1cc2749598f2d29f60f9a16658fd96ae9 (4.9-rc1)
-0074-gfs2-fix-to-detect-failure-of-register_shrinker.patch
-# d7c436cd605eb203ecf64c40f9b18aa610ac0248 (4.9-rc1)
-0077-gfs2-Update-file-times-after-grabbing-glock.patch
-# 332f51d7db13ffb7fcbe2407ed5b3667bc3750a7 (4.9-rc1)
-0078-gfs2-Initialize-atime-of-I_NEW-inodes.patch
-# 2f8b544477e627a42e66902e948d87f86554aeca (4.10-rc1)
-0085-block-fs-untangle-fs.h-and-blk_types.h.patch
-# 43388b21e72d36204822bcc3119e42abe6ebceef (4.10-rc1)
-0088-fix-gfs2_stuffed_write_end-on-short-copies.patch
-# 14d37564fa3dc4e5d4c6828afcd26ac14e6796c5 (4.11-rc1)
-0089-GFS2-Fix-reference-to-ERR_PTR-in-gfs2_glock_iter_nex.patch
-# 7c0f6ba682b9c7632072ffbedf8d328c8f3c42ba (4.10-rc1)
-0090-Replace-asm-uaccess.h-with-linux-uaccess.h-globally.patch
-# 2fcf5cc3be06126f9aa2430ca6d739c8b3c5aaf5 (4.11-rc1)
-0092-GFS2-Limit-number-of-transaction-blocks-requested-fo.patch
-# f07b352021483a3a38f081dc284928400a9c1d2c (4.11-rc1)
-0093-GFS2-Made-logd-daemon-take-into-account-log-demand.patch
-# b63f5e84826b3e1ae81e051a6a7c5a94b657aecb (4.11-rc1)
-0094-GFS2-Wake-up-io-waiters-whenever-a-flush-is-done.patch
-# 9862ca056e654633e521b303f74fb123f7f17e98 (4.11-rc1)
-0095-GFS2-Switch-tr_touched-to-flag-in-transaction.patch
-# 192738b711d3e41a7326347db5d6923d2136b6d0 (4.11-rc1)
-0096-GFS2-Inline-function-meta_lo_add.patch
-# aacee72061a352d52ef9d3854f8db3b86b93ea16 (4.11-rc1)
-0097-GFS2-Reduce-contention-on-gfs2_log_lock.patch
-# c548a1c175608e268f6495f3f82461303584d1c9 (4.11-rc1)
-0099-gfs2-Make-gfs2_write_full_page-static.patch
-# 98687f426bb3e93b9dbbfb614ba331192beae482 (4.11-rc1)
-0100-gfs2-Use-rhashtable-walk-interface-in-glock_hash_wal.patch
-# f38e5fb95a1f8feda88531eedc98f69b24748712 (4.11-rc1)
-0101-gfs2-Add-missing-rcu-locking-for-glock-lookup.patch
-# 5b825c3af1d8a0af4deb4a5eb349d0d0050c62e5 (4.11-rc1)
-0103-sched-headers-Prepare-to-remove-linux-cred.h-inclusi.patch
-# 28ea06c46fbcab63fd9a55531387b7928a18a590 (4.11-rc3)
-0106-gfs2-Avoid-alignment-hole-in-struct-lm_lockname.patch
-# 0d1c7ae9d849bdd3146e322f1e46fd3300e66d5f (4.12-rc1)
-0107-GFS2-Prevent-BUG-from-occurring-when-normal-Withdraw.patch
-# cc37a62785a584f4875788689f3fd1fa6e4eb291 (4.12-rc1)
-0108-gfs2-Replace-rhashtable_walk_init-with-rhashtable_wa.patch
-# 92ecd73a887c4a2b94daf5fc35179d75d1c4ef95 (4.12-rc1)
-0109-gfs2-Deduplicate-gfs2_-glocks-glstats-_open.patch
-# 972b044eeca582ef173d063773e292bd9e8633d6 (4.12-rc1)
-0110-gfs2-Don-t-pack-struct-lm_lockname.patch
-# cc963a11b67b796c25c5b827b25d2bcc92ce1779 (4.12-rc1)
-0111-GFS2-Temporarily-zero-i_no_addr-when-creating-a-dino.patch
-# 0a52aba7c2168636fc71635cf3ccb92a79a96c38 (4.12-rc1)
-0112-gfs2-Switch-to-rhashtable_lookup_get_insert_fast.patch
-# d4da31986c5da14277b3ecc479f1b0682756b54c (4.12-rc1)
-0113-Revert-GFS2-Wait-for-iopen-glock-dequeues.patch
-# d4d7fc12b642a16732adeacefdaebe684bcb2218 (4.12-rc1)
-0114-gfs2-Re-enable-fallocate-for-the-rindex.patch
-# d552a2b9b33eafdb5eb16c643e745deb564dda7f (4.12-rc1)
-0115-GFS2-Non-recursive-delete.patch
-# ed17545d01e4a40086f1622c88ce64cc0241cfc2 (4.12-rc1)
-0118-GFS2-Allow-glocks-to-be-unlocked-after-withdraw.patch
-# f729b66fca43d850d564b264c2033980c00a14b0 (4.13-rc1)
-0122-gfs2-remove-the-unused-sd_log_error-field.patch
-# d87d62b75dfd8d33dc1baf0c4d3792788b554661 (4.13-rc1)
-0124-GFS2-Withdraw-when-directory-entry-inconsistencies-a.patch
-# df68f20f56084cffd15add2d7652bcdfb38cd875 (4.13-rc1)
-0125-GFS2-Remove-gl_list-from-glock-structure.patch
-# 722f6f62a563108dc0f311bd86120b8fbfa0c6df (4.13-rc1)
-0126-GFS2-Eliminate-vestigial-sd_log_flush_wrapped.patch
-# 4fd1a5795214bc6405f14691c1344ae8c3f17215 (4.13-rc1)
-0127-gfs2-Get-rid-of-flush_delayed_work-in-gfs2_evict_ino.patch
-# 6f6597baae206c544c49ad7f1129d5adc1e9019d (4.13-rc1)
-0128-gfs2-Protect-gl-gl_object-by-spin-lock.patch
-# 6b0c7440bcb4b7e5a64836132caf56bf19a33f6e (4.13-rc1)
-0129-gfs2-Clean-up-glock-work-enqueuing.patch
-# e0b62e21b71bbe6d1015fe3e891cd9f50d04e660 (4.13-rc1)
-0130-gfs2-gfs2_create_inode-Keep-glock-across-iput.patch
-# 29695254ec51506d97b2a90ac27baabb438c70dd (4.13-rc1)
-0131-GFS2-constify-attribute_group-structures.patch
-# cdf01226b26e98c79c13b335fbe0cbbbe850cf44 (4.13-rc1)
-0132-VFS-Provide-empty-name-qstr.patch
-# 961ae1d83d055a4b9ebbfb4cc8ca62ec1a7a3b74 (4.13-rc1)
-0134-gfs2-Fix-glock-rhashtable-rcu-bug.patch
-# 61eaadcd52924b8015ee57b9abd3844c5f9e03a8 (4.14-rc1)
-0136-GFS2-Prevent-double-brelse-in-gfs2_meta_indirect_buf.patch
-# 283c9a97be1d7ab2cce2630b5f6cc793f3b387a1 (4.14-rc1)
-0137-gfs2-Lock-holder-cleanup-fixup.patch
-# 914cea93dd89f00b41c1d8ff93f17be47356a36a (4.14-rc1)
-0138-gfs2-Don-t-clear-SGID-when-inheriting-ACLs.patch
-# 98e5a91a6136af01198cfe9a3499f090718fd6ff (4.14-rc1)
-0139-gfs2-Fixup-to-Get-rid-of-flush_delayed_work-in-gfs2_.patch
-# e7cb550d79fba5876616ed33ccafafc4e2bd7e2e (4.14-rc1)
-0140-GFS2-fix-code-parameter-error-in-inode_go_lock.patch
-# e477b24b507998bc6568316a2e034025960d2404 (4.14-rc1)
-0141-gfs2-add-flag-REQ_PRIO-for-metadata-I-O.patch
-# df3d87bde121213560fde0edb71bc46f0f75692c (4.14-rc1)
-0142-GFS2-Introduce-helper-for-clearing-gl_object.patch
-# 4d7c18c7df89ef549f2de79b0faf873b49dea57a (4.14-rc1)
-0143-GFS2-Set-gl_object-in-inode-lookup-only-after-block-.patch
-# d07a6ac7b6f878c1078b75181cdae060daac5820 (4.14-rc1)
-0144-gfs2-convert-to-errseq_t-based-writeback-error-repor.patch
-# 9c1b28081f43c0f14ccbcad02a6e0f227c072da2 (4.14-rc1)
-0145-GFS2-Clear-gl_object-if-gfs2_create_inode-fails.patch
-# 240c6235dfe4fe46f2fd0f2b3c15b3a22100a75e (4.14-rc1)
-0146-GFS2-Clear-gl_object-when-deleting-an-inode-in-gfs2_.patch
-# 2d821a8b7192ed9d2ea0c30f3cb62b58aa46cf41 (4.14-rc1)
-0147-GFS2-Don-t-bother-trying-to-add-rgrps-to-the-lru-lis.patch
-# 645ebd49f0583f91234aa043ef71ddebe7e8351e (4.14-rc1)
-0148-GFS2-Don-t-waste-time-locking-lru_lock-for-non-lru-g.patch
-# b2fb7dab7f193909e9a0ad489a91666b8c55eff1 (4.14-rc1)
-0149-GFS2-Delete-debugfs-files-only-after-we-evict-the-gl.patch
-# 61b91cfdc6c0c49a8cc8258cbee846551029d694 (4.14-rc1)
-0150-gfs2-Fix-trivial-typos.patch
-# 0515480ad424f2d6853ffe448f444ba3c756c057 (4.14-rc1)
-0151-gfs2-gfs2_glock_get-Wait-on-freeing-glocks.patch
-# eebd2e813f7ef688e22cd0b68aea78fb3d1ef19c (4.14-rc1)
-0152-gfs2-Get-rid-of-gfs2_set_nlink.patch
-# 71c1b2136835c88c231f7a5e3dc618f7568f84f7 (4.14-rc1)
-0153-gfs2-gfs2_evict_inode-Put-glocks-asynchronously.patch
-# 6a1c8f6dcf815d96197a2723781cf700925d17ed (4.14-rc1)
-0154-gfs2-Defer-deleting-inodes-under-memory-pressure.patch
-# a91323e255fa8bc84b0acf63376b395c534a38fa (4.14-rc1)
-0155-gfs2-Clean-up-waiting-on-glocks.patch
-# b066a4eebd4f5ea77f7e5c7d13104d38e1a1d4bf (4.14-rc1)
-0156-gfs2-forcibly-flush-ail-to-relieve-memory-pressure.patch
-# cc1dfa8b7571ea16dec9a29e0f4c4cad90b2a761 (4.14-rc1)
-0157-gfs2-fix-slab-corruption-during-mounting-and-umounti.patch
-# 942b0cddfbf66295effc9fd879ca85ae10638565 (4.14-rc1)
-0159-GFS2-Withdraw-for-IO-errors-writing-to-the-journal-o.patch
-# 561b796987af8b169c47375194527219ef5b0974 (4.14-rc1)
-0160-gfs2-Silence-gcc-format-truncation-warning.patch
-# 27c3b415f6ffe6d29a95c8187e35436fcc9638b6 (4.14-rc1)
-0161-GFS2-Fix-up-some-sparse-warnings.patch
-# 7023a0b16f66a2f1358c95989d23142d8191fd6e (4.14-rc1)
-0162-GFS2-Fix-gl_object-warnings.patch
-# d296b15ed58231bd991c0fb0f3592d595539bcd1 (4.14-rc1)
-0163-gfs2-constify-rhashtable_params.patch
-# c4a9d1892f1ce6fe040b717b68bd21e689cc2410 (4.14-rc1)
-0164-GFS2-Fix-non-recursive-truncate-bug.patch
-# 54aae14beee6a6e9f72358f1873b3e497029c41d (4.14-rc1)
-0165-gfs2-don-t-return-ENODATA-in-__gfs2_xattr_set-unless.patch
-# 309e8cda596f6552a32dd14b969ce9b17f837f2f (4.14-rc1)
-0166-gfs2-preserve-i_mode-if-__gfs2_set_acl-fails.patch
-# 10201655b085df8e000822e496e5d4016a167a36 (4.14-rc3)
-0167-gfs2-Fix-debugfs-glocks-dump.patch
-# b24413180f5600bcb3bb70fbed5cf186b60864bd (4.14-rc8)
-0168-License-cleanup-add-SPDX-GPL-2.0-license-identifier-.patch
-# e2be04c7f9958dde770eeb8b30e829ca969b37bb (4.14-rc8)
-0169-License-cleanup-add-SPDX-license-identifier-to-uapi-.patch
-# 1678bb970113e62469ca510bff20eb95bbdeaec2 (4.14.8)
-0170-GFS2-Take-inode-off-order_write-list-when-setting-jd.patch
-
-gfs2-backport-rhashtable.patch
-
 # # Backport GFS2 from v4.15
-# 20cdc19 (4.15-rc1)
+# 20cdc1931ee8e03ce3a26061ff14a05a3f8cbe78 (4.15-rc1)
 0001-gfs2-Clarify-gfs2_block_map.patch
-# 9b7c2dd (4.15-rc1)
+# 9b7c2ddb453e0c8c7529b562e7581d99e970b8b4 (4.15-rc1)
 0002-gfs2-Update-ctime-in-setflags-ioctl.patch
-# 38eedf2 (4.15-rc1)
+# 38eedf2841b03b779710e8ad0442810a4747a348 (4.15-rc1)
 0003-gfs2-Support-negative-atimes.patch
-# c2c4be2 (4.15-rc1)
+# c2c4be28c248232d5bdfa5911f3b721db771f4f0 (4.15-rc1)
 0004-gfs2-Always-update-inode-ctime-in-set_acl.patch
-# 5f8bd44 (4.15-rc1)
+# 5f8bd4440d94729d1977fba6ca0b4875c2ee1515 (4.15-rc1)
 0005-GFS2-Make-height-info-part-of-metapath.patch
-# adbc3dd (4.15-rc1)
+# adbc3ddf28ad9c2742fb9fc82e2aacfd414a16c1 (4.15-rc1)
 0009-GFS2-flush-the-log-and-all-pages-for-jdata-as-we-do-.patch
-# cc555b09 (4.15-rc1)
+# cc555b09d8c3817aeebda43a14ab67049a5653f7 (4.15-rc1)
 0010-GFS2-Take-inode-off-order_write-list-when-setting-jd.patch
-# 6862c44 (4.15-rc1)
+# 6862c44ec5ad0261968c3bc47d23cffb088b6836 (4.15-rc1)
 0011-gfs2-Fix-xattr-fsync.patch
-# 61d6899 (4.15-rc1)
+# 61d6899ad4268b6d95187053740fcb17a0d31632 (4.15-rc1)
 0012-gfs2-Fix-a-harmless-typo.patch
-# b16f7e5 (4.15-rc1)
+# b16f7e57b7811d5c60ef1858bd92339be28359bf (4.15-rc1)
 0013-gfs2-Fix-and-clean-up-GET-SET-FLAGS-ioctl.patch
-# d0920a9 (4.15-rc1)
+# d0920a9cd7e735c429c510b523a100db82c937a1 (4.15-rc1)
 0015-gfs2-Allow-gfs2_xattr_set-to-be-called-with-the-gloc.patch
 
-# Backport DLM from v4.14.12
-# 16e5c1fc36040e592128a164499bc25eb138a80f (4.5-rc1)
-0001-convert-a-bunch-of-open-coded-instances-of-memdup_us.patch
-# 117aa41e8020fe493bbb677ebe828c3a4b380185 (4.5-rc1)
-0002-regression-fix-braino-in-fs-dlm-user.c.patch
-# 1a31833d085a339cf42573de0717209e8b2172e8 (4.6-rc1)
-0003-DLM-Replace-nodeid_to_addr-with-kernel_getpeername.patch
-# b81171cb6869111dbaf9fb642f4434514c21d696 (4.6-rc1)
-0004-DLM-Save-and-restore-socket-callbacks-properly.patch
-# 09cbfeaf1a5a67bfb3201e0c83c810cecb2efa5a (4.6-rc3)
-0007-mm-fs-get-rid-of-PAGE_CACHE_-and-page_cache_-get-rel.patch
-# 505ee5283c3d23220dfbf7630bfc4efdc391e743 (4.8-rc1)
-0008-dlm-add-log_info-config-option.patch
-# 5c93f56f770e69c4cf2dbaebecd6bcca205949f9 (4.8-rc1)
-0009-dlm-Use-kmemdup-instead-of-kmalloc-and-memcpy.patch
-# 079d37df3397d48aab0f014986c1b0a1ca6256aa (4.8-rc4)
-0010-dlm-fix-malfunction-of-dlm_tool-caused-by-debugfs-ch.patch
-# dbef1c05341b1eb4912154cc32bc1a8b64ac0f59 (4.10-rc1)
-0012-dlm-make-genl_ops-const.patch
-# 3735b4b9f1c102dcaf70241225339bdea4447dc8 (4.10-rc1)
-0014-dlm-don-t-save-callbacks-after-accept.patch
-# d2fee58a3bb15b2b8f1eaff14aa3432cf0f35d8c (4.10-rc1)
-0015-dlm-remove-lock_sock-to-avoid-scheduling-while-atomi.patch
-# aa9f1012858bc7f44368f1e4453c989d873b0860 (4.10-rc1)
-0016-dlm-don-t-specify-WQ_UNBOUND-for-the-ast-callback-wo.patch
-# 26c1ec2fe410ba861f15ebbfc9f44f907a41b6ff (4.10-rc1)
-0017-dlm-fix-error-return-code-in-sctp_accept_from_sock.patch
-# a07ea4d9941af5a0c6f0be2a71b51ac9c083c5e5 (4.10-rc1)
-0018-genetlink-no-longer-support-using-static-family-IDs.patch
-# 489111e5c25b93be80340c3113d71903d7c82136 (4.10-rc1)
-0019-genetlink-statically-initialize-families.patch
-# 7c0f6ba682b9c7632072ffbedf8d328c8f3c42ba (4.10-rc1)
-0021-Replace-asm-uaccess.h-with-linux-uaccess.h-globally.patch
-# 62a67e123e058a67db58bc6a14354dd037bafd0a (v4.10-rc1)
-0001-x86-cpu-Merge-bugs.c-and-bugs_64.c.patch
-# 8286d6b14c7c0e2c52d565a8727f6028a487fcf0 (4.14-rc1)
-0027-dlm-Fix-kernel-memory-disclosure.patch
-# 8e1743748b7e967f4dc532e3969963e5175e6f30 (4.14-rc1)
-0028-dlm-Make-dismatch-error-message-more-clear.patch
-# 653996ca8d6f81be1b29f2a1cb622ff4afc0be04 (4.14-rc1)
-0029-dlm-Replace-six-seq_puts-calls-by-seq_putc.patch
-# 41922ce8318f6233c9023ab9270454e63ab1ed41 (4.14-rc1)
-0030-dlm-Add-spaces-for-better-code-readability.patch
-# 2c257e96df505a8472c8376524b3a68e8fde66dd (4.14-rc1)
-0031-dlm-Improve-a-size-determination-in-table_seq_start.patch
-# fbb1008151cabb83aeadf91ae363196def070eba (4.14-rc1)
-0032-dlm-Use-kcalloc-in-dlm_scan_waiters.patch
-# 102e67d4e35858644e525ab7d798f1c89d7f4231 (4.14-rc1)
-0033-dlm-Improve-a-size-determination-in-dlm_recover_wait.patch
-# 0d37eca752e0bd90b26bf6e7be6c68ed5d1178f2 (4.14-rc1)
-0034-dlm-Delete-an-error-message-for-a-failed-memory-allo.patch
-# 790854becc1921d0cf46180ee55beb4a1787e680 (4.14-rc1)
-0035-dlm-Use-kmalloc_array-in-make_member_array.patch
-# 2f48e06102b2541c0957a223c923dc8036112142 (4.14-rc1)
-0036-dlm-Use-kcalloc-in-two-functions.patch
-# d12ad1a96434793a58d2b9bfef8eb54787034206 (4.14-rc1)
-0037-dlm-Improve-a-size-determination-in-two-functions.patch
-# 2ab93ae13822741432338c9d0917a6009e737a5a (4.14-rc1)
-0038-dlm-Delete-an-unnecessary-variable-initialisation-in.patch
-# 3b0e761ba83cb063eb95734faece35378beebac4 (4.14-rc1)
-0039-dlm-print-log-message-when-cluster-name-is-not-set.patch
-# 417f7c59ed75bd87aed59052a72bb74674255ea7 (4.14-rc1)
-0040-dlm-constify-kset_uevent_ops-structure.patch
-# 55acdd926f6b21a5cdba23da98a48aedf19ac9c3 (4.14-rc1)
-0041-dlm-avoid-double-free-on-error-path-in-dlm_device_-r.patch
-# f02a60924c221985fb8b634734d6610706fa779a (4.14-rc1)
-0042-uapi-linux-dlm_netlink.h-include-linux-dlmconstants.patch
-# 1c24285372412b26af4f0f980c115e857fb87c02 (4.14-rc1)
-0043-dlm-use-sock_create_lite-inside-tcp_accept_from_sock.patch
-# b24413180f5600bcb3bb70fbed5cf186b60864bd (4.14-rc8)
-0044-License-cleanup-add-SPDX-GPL-2.0-license-identifier-.patch
-# e2be04c7f9958dde770eeb8b30e829ca969b37bb (4.14-rc8)
-0045-License-cleanup-add-SPDX-license-identifier-to-uapi-.patch
-
 # Backport DLM from v4.15
-# 61d9102 (4.15-rc1)
+# 61d9102b62129e13a2258c1e0566962f9a1732f0 (4.15-rc1)
 0001-DLM-Eliminate-CF_CONNECT_PENDING-flag.patch
-# 01da24d (4.15-rc1)
+# 01da24d3fbed92dc6faf60b753e6bd50cdafb646 (4.15-rc1)
 0002-DLM-Eliminate-CF_WRITE_PENDING-flag.patch
-# cc661fc (4.15-rc1)
+# cc661fc934a004526a714a7b804ee3f119d27093 (4.15-rc1)
 0003-DLM-Fix-saving-of-NULL-callbacks.patch
-# 988419a (4.15-rc1)
+# 988419a9deab68035364d8163bc27adb694ab28e (4.15-rc1)
 0004-DLM-fix-remove-save_cb-argument-from-add_sock.patch
-# f0fb83c (4.15-rc1)
+# f0fb83cb9201a9f272f8ac771eed6b1e5745375c (4.15-rc1)
 0005-DLM-fix-double-list_del.patch
-# b2a6662 (4.15-rc1)
+# b2a6662932c52304eee11323701f8a01aa110e37 (4.15-rc1)
 0006-DLM-fix-race-condition-between-dlm_send-and-dlm_recv.patch
-# c735582 (4.15-rc1)
+# c7355827b27c550824bbcc1f0586cf993bf83d94 (4.15-rc1)
 0007-DLM-fix-to-use-sock_mutex-correctly-in-xxx_accept_fr.patch
-# 5966121 (4.15-rc1)
+# 5966121241b10a32396d770a0b39a41441511a8c (4.15-rc1)
 0008-DLM-retry-rcom-when-dlm_wait_function-is-timed-out.patch
-# c553e17 (4.15-rc1)
+# c553e173b022347dcb34721688f55167c654466d (4.15-rc1)
 0009-DLM-close-othercon-at-send-receive-error.patch
-# e412f92 (4.15-rc1)
+# e412f9201de255a503ae3d67f46aae580c79006c (4.15-rc1)
 0010-DLM-fix-race-condition-between-dlm_recoverd_stop-and.patch
-# 8a4abb0 (4.15-rc1)
+# 8a4abb0819769a556f9023845d3821a06f81452d (4.15-rc1)
 0011-DLM-Reanimate-CF_WRITE_PENDING-flag.patch
-# 173a31f (4.15-rc1)
+# 173a31fe2b23b3ccc45d0b70edb225b1d836c31d (4.15-rc1)
 0012-DLM-use-CF_CLOSE-flag-to-stop-dlm_send-correctly.patch
-# 294e7e4 (4.15-rc1)
+# 294e7e458763dc1d229cbbe7147a6034bfc6e39a (4.15-rc1)
 0013-DLM-fix-conversion-deadlock-when-DLM_LKF_NODLCKWT-fl.patch
-# 3421fb1 (4.15-rc1)
+# 3421fb15be01ff4714fed5a5d6db64849b59a1fd (4.15-rc1)
 0014-DLM-fix-memory-leak-in-tcp_accept_from_sock.patch
-# ccbbea0 (4.15-rc1)
+# ccbbea04326e061651e0b38eda0792c758ce4f91 (4.15-rc1)
 0015-DLM-fix-overflow-dlm_cb_seq.patch
-# 93eaade (4.15-rc1)
+# 93eaadebe9e1c28528f01204cefccc7ba050c913 (4.15-rc1)
 0016-DLM-fix-to-use-sk_callback_lock-correctly.patch
-# 0aa1846 (4.15-rc1)
+# 0aa18464c812e0154e8bafc9f60ca8002b3a8e7c (4.15-rc1)
 0017-DLM-fix-to-reschedule-rwork.patch
-# 26b4109 (4.15-rc1)
+# 26b41099e7e97d6d44769fd159e822a98c98afa2 (4.15-rc1)
 0018-DLM-fix-NULL-pointer-dereference-in-send_to_sock.patch
-# 9e1b021 (4.15-rc1)
+# 9e1b0211c5dd4acbd21a8ec1b86fc38a497a4656 (4.15-rc1)
 0019-dlm-recheck-kthread_should_stop-before-schedule.patch
-# 9250e52 (4.15-rc1)
+# 9250e523592a8ced3ecd14abe29fbb1e036bd7eb (4.15-rc1)
 0020-dlm-remove-dlm_send_rcom_lookup_dump.patch
-# 6cbd2171e89b13377261d15e64384df60ecb530e (v4.15-rc5)
-0002-x86-cpufeatures-Make-CPU-bugs-sticky.patch
 
 #
 # Build system integration
@@ -705,17 +87,12 @@ blktap2.patch
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
 0002-x86-xen-correct-dma_get_required_mask-for-Xen-PV-gue.patch
 
-#
-# Xen
-#
-0001-xen-setup-Don-t-relocate-p2m-initrd-over-existing-on.patch
-
 # Balloon memory hotplug
 xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
-xen-balloon-Only-mark-a-page-as-managed-when-it-is-r.patch
 
 # Blkback
-blkback-debug-ring.diff
+# TODO: Why don't we need this patch anymore
+## blkback-debug-ring.diff
 
 # pciback
 0001-pci-export-pci_probe_reset_function.patch
@@ -723,46 +100,21 @@ blkback-debug-ring.diff
 pciback-disable-root-port-aer.patch
 pciback-mask-root-port-comp-timeout.patch
 
-# Grant table
-xen-gntdev-grant-copy.patch
-
 # Netback
-0001-xen-netback-fix-guest-Rx-stall-detection-after-guest.patch
 xen-netback-record-rx-queue-for-skb.patch
 0001-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
 
-#
-# Other
-#
-
 # PCI
 no-flr-quirk.patch
-
-# Block
-block-loop-only-flush-on-close-if-attached.patch
 
 # NFS
 CA-135938-nfs-disconnect-on-rpc-retry.patch
 sunrpc-force-disconnect-on-connection-timeout.patch
 
 # CIFS
-fix_default_behaviour_for_empty_domains_and_add_domainauto_option
 cifs__queue_reconnect_thread_with_a_delay.patch
-cifs__reconnect_thread_reschedule_itself.patch
-cifs__remove_bad_network_name_flag.patch
-cifs__store_results_of_cifs_reopen_file_to_avoid_infinite_wait.patch
-cifs__handle_guest_access_errors_to_windows_shares
-0001-CIFS-handle-STATUS_USER_SESSION_DELETED.patch
-
-netlink-alloc-allow-direct-reclaim.patch
-
-blkback-xsa216.patch
 
 tg3-alloc-repeat.patch
-
-0001-netfilter-ipset-Fix-race-between-dump-and-swap.patch
-
-gntdev-mmap-cleanup.patch
 
 0001-scsi-devinfo-Add-Microsoft-iSCSI-target-to-1024-sect.patch
 
@@ -774,42 +126,20 @@ dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
 net-core__order-3_frag_allocator_causes_swiotlb_bouncing_under_xen.patch
 idle_cpu-return-0-during-softirq.patch
 call-kexec-before-offlining-noncrashing-cpus.patch
-fnic-disable-tracing-by-default.patch
-bnx2-disable-gro.patch
 x86-apic-disable-physflat-under-xen.patch
-xen-no-pmu.patch
 map-1MiB-1-1.patch
 default-xen-swiotlb-size-128MiB.patch
 restricted-privcmd.patch
-CP-9457-blkback-kthread-pid.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
-make-dev_load-noop.patch
-mm-Ignore-zones-with-no-managed-pages.patch
-xen-blkback-Don-t-use-persistent-grants.patch
-openvswitch-clear-sender-cpu-before-forwarding-packe.patch
-0001-Revert-efi-Introduce-EFI_NX_PE_DATA-bit-and-set-it-f.patch
 silence-xen-watchdog.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
-xen-evtchn-Bind-dyn-evtchn-qemu-dm-interrupt-to-next-online-VCPU.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
-ipset-restore-kabi.patch
 cqm-fix-null-ptr.patch
 0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
-0001-x86-entry-64-Remove-ebx-handling-from-error_entry-ex.patch # XSA-274
 xsa270.patch # xen-netback: fix input validation in xenvif_set_hash_mapping()
 0001-Revert-net-increase-fragment-memory-usage-limits.patch
-
-# L1TF mitigations
-0003-x86-speculation-l1tf-Change-order-of-offset-type-in-.patch
-0004-x86-speculation-l1tf-Protect-swap-entries-against-L1.patch
-0005-x86-speculation-l1tf-Protect-PROT_NONE-PTEs-against-.patch
-0006-x86-speculation-l1tf-Make-sure-the-first-page-is-alw.patch
-0007-x86-speculation-l1tf-Add-sysfs-reporting-for-l1tf.patch
-0008-x86-speculation-l1tf-Disallow-non-privileged-high-MM.patch
-0009-x86-speculation-l1tf-Limit-swap-file-size-to-MAX_PA-.patch
-0010-x86-speculation-l1tf-Extend-64bit-swap-file-size-lim.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
@@ -818,21 +148,6 @@ CP-13181-net-openvswitch-add-dropping-of-fip-and-lldp.patch
 
 # In-kernel device emulator support
 xen-ioemu-inject-msi.patch
-
-# Intel GVT-g support patches
-drm-intel-87074657 #+drm
-0001-signals-kill-block_all_signals-and-unblock_all_signa.patch #+drm
-fix-gfp-flags #+drm
-
-0001-drm-i915-skl-Add-SKL-GT4-PCI-IDs.patch #+drm
-update-skylake-stepping-info #+drm
-
-#
-# Further GVT-g DRM patches
-#
-build-mipi-dsi-as-a-module.patch
-intel-gvt-g-kernel-support.patch
-intel-gvt-g-enable-out-of-tree-compile.patch
 
 # PV-IOMMU support
 pv-iommu-support.patch
@@ -855,9 +170,8 @@ gfs2-flush-workqueue-before-threadstop
 #
 # Debugging
 #
-debug-pwq-null-point-deref.patch
 
 #
 # ABI version
 #
-abi-version
+abi-version.patch

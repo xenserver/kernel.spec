@@ -26,6 +26,3 @@ index 07fed83..562fa8c 100644
  	spin_unlock(&dlm_cb_seq_spin);
  
  	if (lkb->lkb_flags & DLM_IFL_USER) {
--- 
-1.8.3.1
-
