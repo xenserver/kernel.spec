@@ -159,6 +159,8 @@
 0001-scsi-libfc-fix-a-deadlock-in-fc_rport_work.patch
 # 298d275d4d9bea3524ff4bc76678c140611d8a8d (v4.14-rc7)
 0001-xen-gntdev-avoid-out-of-bounds-access-in-case-of-par.patch
+# df30bfccc463082cfc2a5b164e5590403f16af94 (4.18)
+0001-inet-frag-enforce-memory-limits-earlier.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
@@ -342,6 +344,7 @@ enable-fragmention-gre-packets.patch
 ipset-restore-kabi.patch
 xsa270.patch # xen-netback: fix input validation in xenvif_set_hash_mapping()
 0001-x86-entry-64-Remove-ebx-handling-from-error_entry-ex.patch # XSA-274
+0001-Revert-net-increase-fragment-memory-usage-limits.patch
 
 # L1TF mitigations
 0003-x86-speculation-l1tf-Change-order-of-offset-type-in-.patch
