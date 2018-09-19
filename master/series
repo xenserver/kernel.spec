@@ -140,6 +140,7 @@ cqm-fix-null-ptr.patch
 0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
 xsa270.patch # xen-netback: fix input validation in xenvif_set_hash_mapping()
 0001-Revert-net-increase-fragment-memory-usage-limits.patch
+0001-Revert-xen-balloon-Mark-unallocated-host-memory-as-U.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
