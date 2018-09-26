@@ -849,6 +849,7 @@ amd-mxgpu.patch
 #
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
+CA-298691__use_schedule_timeout_in_find_insert_glock
 
 #
 # Debugging
