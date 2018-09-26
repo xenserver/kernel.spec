@@ -20,18 +20,18 @@ Signed-off-by: Andreas Gruenbacher <agruenba@redhat.com>
 Acked-by: Abhijith Das <adas@redhat.com>
 Signed-off-by: Bob Peterson <rpeterso@redhat.com>
 diff --git a/fs/gfs2/xattr.c b/fs/gfs2/xattr.c
-index 92c1d50..38d168f 100644
+index 3e96dce21c1c..05de20954659 100644
 --- a/fs/gfs2/xattr.c
 +++ b/fs/gfs2/xattr.c
-@@ -611,7 +611,6 @@ static int gfs2_xattr_get(const struct xattr_handler *handler,
- 	struct inode *inode = d_inode(dentry);
+@@ -610,7 +610,6 @@ static int gfs2_xattr_get(const struct xattr_handler *handler,
+ {
  	struct gfs2_inode *ip = GFS2_I(inode);
  	struct gfs2_holder gh;
 -	bool need_unlock = false;
  	int ret;
  
  	/* During lookup, SELinux calls this function with the glock locked. */
-@@ -620,10 +619,11 @@ static int gfs2_xattr_get(const struct xattr_handler *handler,
+@@ -619,10 +618,11 @@ static int gfs2_xattr_get(const struct xattr_handler *handler,
  		ret = gfs2_glock_nq_init(ip->i_gl, LM_ST_SHARED, LM_FLAG_ANY, &gh);
  		if (ret)
  			return ret;
@@ -45,7 +45,7 @@ index 92c1d50..38d168f 100644
  		gfs2_glock_dq_uninit(&gh);
  	return ret;
  }
-@@ -1245,11 +1245,20 @@ static int gfs2_xattr_set(const struct xattr_handler *handler,
+@@ -1244,11 +1244,20 @@ static int gfs2_xattr_set(const struct xattr_handler *handler,
  	if (ret)
  		return ret;
  
