@@ -1,6 +1,8 @@
 #
 # Backports from upstream
 #
+# 9814eb75495bcd2fd2fc234bd474f0c395407c4c (4.4.28)
+0001-sd-Fix-rw_max-for-devices-that-report-an-optimal-xfe.patch
 # adfeb3e00e8e1b9fb4ad19eb7367e7c272d16003 (4.5-rc1)
 0001-cifs-Make-echo-interval-tunable.patch
 # f34d69c3e54908c97708d0d65075f7c6074fc87e (4.5-rc5)
