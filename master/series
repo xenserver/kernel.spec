@@ -141,6 +141,7 @@ xsa270.patch # xen-netback: fix input validation in xenvif_set_hash_mapping()
 0001-Revert-net-increase-fragment-memory-usage-limits.patch
 0001-Revert-xen-balloon-Mark-unallocated-host-memory-as-U.patch
 CA-285778-emulex-nic-ip-hdr-len.patch
+cifs-Change-the-default-value-SecFlags-to-0x83.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
