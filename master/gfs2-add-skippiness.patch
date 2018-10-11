@@ -22,7 +22,7 @@ probability on each attempt.
 
 Signed-off-by: Tim Smith <tim.smith@citrix.com>
 diff --git a/fs/gfs2/rgrp.c b/fs/gfs2/rgrp.c
-index 95b2a57ded33..2954977012b1 100644
+index 95b2a57ded33..308c25dd4384 100644
 --- a/fs/gfs2/rgrp.c
 +++ b/fs/gfs2/rgrp.c
 @@ -19,6 +19,7 @@
@@ -57,7 +57,7 @@ index 95b2a57ded33..2954977012b1 100644
  
  	if (sdp->sd_args.ar_rgrplvb)
  		flags |= GL_SKIP;
-@@ -1992,10 +2003,34 @@ int gfs2_inplace_reserve(struct gfs2_inode *ip, struct gfs2_alloc_parms *ap)
+@@ -1992,10 +2003,36 @@ int gfs2_inplace_reserve(struct gfs2_inode *ip, struct gfs2_alloc_parms *ap)
  				if (loops == 0 &&
  				    !fast_to_acquire(rs->rs_rbm.rgd))
  					goto next_rgrp;
@@ -70,9 +70,9 @@ index 95b2a57ded33..2954977012b1 100644
 +					 * If resource group allocation is requested to be skippy,
 +					 * roll a hypothetical dice of <randskip> sides and skip
 +					 * straight to the next resource group anyway if it comes
-+					 * up 1.
++					 * up 1, but only if randskip has not wrapped to 0.
 +					 */
-+					if (gfs2_skippy_rgrp_alloc) {
++					if (gfs2_skippy_rgrp_alloc && randskip) {
 +						u8 jitter;
 +
 +						/*
@@ -84,6 +84,8 @@ index 95b2a57ded33..2954977012b1 100644
 +							/*
 +							 * If we are choosing to skip, bump randskip to make it
 +							 * successively less likely that we will skip again.
++							 * In extremely rare cases this will wrap to 0. We'll
++							 * stop skipping then.
 +							 */
 +							randskip ++;
 +							goto next_rgrp;
