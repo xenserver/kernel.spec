@@ -15,16 +15,11 @@ are no queues initialized. In that case RCU protection of queues guards
 the hash cache as well.
 
 Signed-off-by: Igor Druzhinin <igor.druzhinin@citrix.com>
----
- drivers/net/xen-netback/hash.c      | 2 ++
- drivers/net/xen-netback/interface.c | 7 +++++++
- 2 files changed, 9 insertions(+)
-
 diff --git a/drivers/net/xen-netback/hash.c b/drivers/net/xen-netback/hash.c
-index 3c4c58b..0d1a0ac 100644
+index 0ccb021f1e78..10d580c3dea3 100644
 --- a/drivers/net/xen-netback/hash.c
 +++ b/drivers/net/xen-netback/hash.c
-@@ -433,6 +433,8 @@ void xenvif_init_hash(struct xenvif *vif)
+@@ -454,6 +454,8 @@ void xenvif_init_hash(struct xenvif *vif)
  	if (xenvif_hash_cache_size == 0)
  		return;
  
@@ -34,10 +29,10 @@ index 3c4c58b..0d1a0ac 100644
  	INIT_LIST_HEAD(&vif->hash.cache.list);
  }
 diff --git a/drivers/net/xen-netback/interface.c b/drivers/net/xen-netback/interface.c
-index e0a4917..dccea95a 100644
+index f6ae23fc3f6b..82add0ac4a5f 100644
 --- a/drivers/net/xen-netback/interface.c
 +++ b/drivers/net/xen-netback/interface.c
-@@ -157,6 +157,13 @@ static u16 xenvif_select_queue(struct net_device *dev, struct sk_buff *skb,
+@@ -153,6 +153,13 @@ static u16 xenvif_select_queue(struct net_device *dev, struct sk_buff *skb,
  {
  	struct xenvif *vif = netdev_priv(dev);
  	unsigned int size = vif->hash.size;
@@ -50,7 +45,4 @@ index e0a4917..dccea95a 100644
 +		return 0;
  
  	if (vif->hash.alg == XEN_NETIF_CTRL_HASH_ALGORITHM_NONE)
- 		return fallback(dev, skb) % dev->real_num_tx_queues;
--- 
-2.7.4
-
+ 		return fallback(dev, skb, NULL) % dev->real_num_tx_queues;

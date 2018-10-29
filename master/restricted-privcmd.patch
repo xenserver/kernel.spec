@@ -1,20 +1,20 @@
 diff --git a/drivers/xen/privcmd.c b/drivers/xen/privcmd.c
-index 0f4ed24..ad76361 100644
+index 7e6e6821..cb4602f 100644
 --- a/drivers/xen/privcmd.c
 +++ b/drivers/xen/privcmd.c
-@@ -33,7 +33,11 @@
+@@ -33,8 +33,11 @@
  #include <xen/xen.h>
  #include <xen/privcmd.h>
  #include <xen/interface/xen.h>
-+#include <xen/interface/sched.h>
-+#include <xen/interface/memory.h>
++#include <xen/interface/sched.h> 
+ #include <xen/interface/memory.h>
 +#include <xen/interface/domctl.h>
  #include <xen/interface/hvm/dm_op.h>
 +#include <xen/interface/hvm/hvm_op.h>
  #include <xen/features.h>
  #include <xen/page.h>
  #include <xen/xen-ops.h>
-@@ -58,6 +62,7 @@ MODULE_PARM_DESC(dm_op_buf_max_size,
+@@ -59,6 +62,7 @@
  
  struct privcmd_data {
  	domid_t domid;
@@ -22,7 +22,7 @@ index 0f4ed24..ad76361 100644
  };
  
  static int privcmd_vma_range_is_mapped(
-@@ -67,17 +72,145 @@ static int privcmd_vma_range_is_mapped(
+@@ -68,17 +72,145 @@ static int privcmd_vma_range_is_mapped(
  
  static long privcmd_ioctl_hypercall(struct file *file, void __user *udata)
  {
@@ -172,7 +172,7 @@ index 0f4ed24..ad76361 100644
  	xen_preemptible_hcall_begin();
  	ret = privcmd_call(hypercall.op,
  			   hypercall.arg[0], hypercall.arg[1],
-@@ -85,6 +218,10 @@ static long privcmd_ioctl_hypercall(struct file *file, void __user *udata)
+@@ -86,6 +218,10 @@ static long privcmd_ioctl_hypercall(struct file *file, void __user *udata)
  			   hypercall.arg[4]);
  	xen_preemptible_hcall_end();
  
@@ -183,8 +183,8 @@ index 0f4ed24..ad76361 100644
  	return ret;
  }
  
-@@ -756,6 +893,22 @@ static long privcmd_ioctl(struct file *file,
- 		ret = privcmd_ioctl_restrict(file, udata);
+@@ -886,6 +1022,22 @@ static long privcmd_ioctl(struct file *file,
+ 		ret = privcmd_ioctl_mmap_resource(file, udata);
  		break;
  
 +	case IOCTL_PRIVCMD_RESTRICT_DOMID: {
@@ -207,11 +207,11 @@ index 0f4ed24..ad76361 100644
  		break;
  	}
 diff --git a/include/uapi/xen/privcmd.h b/include/uapi/xen/privcmd.h
-index 63ee95c..6877d87 100644
+index d202955..732aae3 100644
 --- a/include/uapi/xen/privcmd.h
 +++ b/include/uapi/xen/privcmd.h
-@@ -88,6 +88,10 @@ struct privcmd_dm_op {
- 	const struct privcmd_dm_op_buf __user *ubufs;
+@@ -98,6 +98,10 @@ struct privcmd_mmap_resource {
+ 	__u64 addr;
  };
  
 +typedef struct privcmd_restrict_domid {
@@ -221,17 +221,18 @@ index 63ee95c..6877d87 100644
  /*
   * @cmd: IOCTL_PRIVCMD_HYPERCALL
   * @arg: &privcmd_hypercall_t
-@@ -113,5 +117,7 @@ struct privcmd_dm_op {
+@@ -123,6 +127,8 @@ struct privcmd_mmap_resource {
  	_IOC(_IOC_NONE, 'P', 5, sizeof(struct privcmd_dm_op))
  #define IOCTL_PRIVCMD_RESTRICT					\
  	_IOC(_IOC_NONE, 'P', 6, sizeof(domid_t))
-+#define IOCTL_PRIVCMD_RESTRICT_DOMID				\
-+	_IOC(_IOC_NONE, 'P', 100, sizeof(privcmd_restrict_domid_t))
++#define IOCTL_PRIVCMD_RESTRICT_DOMID                            \
++	_IOC(_IOC_NONE, 'P', 100, sizeof(privcmd_restrict_domid_t)) 
+ #define IOCTL_PRIVCMD_MMAP_RESOURCE				\
+ 	_IOC(_IOC_NONE, 'P', 7, sizeof(struct privcmd_mmap_resource))
  
- #endif /* __LINUX_PUBLIC_PRIVCMD_H__ */
 diff --git a/include/xen/interface/domctl.h b/include/xen/interface/domctl.h
 new file mode 100644
-index 0000000..3473898
+index 0000000..111dfbf
 --- /dev/null
 +++ b/include/xen/interface/domctl.h
 @@ -0,0 +1,1090 @@
@@ -1403,10 +1404,10 @@ index 956a046..a9c4c1b 100644
  #define HVMOP_pagetable_dying       9
  struct xen_hvm_pagetable_dying {
 diff --git a/include/xen/interface/memory.h b/include/xen/interface/memory.h
-index 2ecfe4f..b8ac3b3 100644
+index 4c5751c..15d4e1a 100644
 --- a/include/xen/interface/memory.h
 +++ b/include/xen/interface/memory.h
-@@ -248,6 +248,14 @@ DEFINE_GUEST_HANDLE_STRUCT(xen_memory_map);
+@@ -250,6 +250,14 @@ struct xen_memory_map {
   */
  extern spinlock_t xen_reservation_lock;
  

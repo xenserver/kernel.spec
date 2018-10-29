@@ -1,74 +1,6 @@
 #
 # Backports from upstream
 #
-# df30bfccc463082cfc2a5b164e5590403f16af94 (4.18)                                    
-0001-inet-frag-enforce-memory-limits-earlier.patch
-
-# # Backport GFS2 from v4.15
-# 20cdc1931ee8e03ce3a26061ff14a05a3f8cbe78 (4.15-rc1)
-0001-gfs2-Clarify-gfs2_block_map.patch
-# 9b7c2ddb453e0c8c7529b562e7581d99e970b8b4 (4.15-rc1)
-0002-gfs2-Update-ctime-in-setflags-ioctl.patch
-# 38eedf2841b03b779710e8ad0442810a4747a348 (4.15-rc1)
-0003-gfs2-Support-negative-atimes.patch
-# c2c4be28c248232d5bdfa5911f3b721db771f4f0 (4.15-rc1)
-0004-gfs2-Always-update-inode-ctime-in-set_acl.patch
-# 5f8bd4440d94729d1977fba6ca0b4875c2ee1515 (4.15-rc1)
-0005-GFS2-Make-height-info-part-of-metapath.patch
-# adbc3ddf28ad9c2742fb9fc82e2aacfd414a16c1 (4.15-rc1)
-0009-GFS2-flush-the-log-and-all-pages-for-jdata-as-we-do-.patch
-# cc555b09d8c3817aeebda43a14ab67049a5653f7 (4.15-rc1)
-0010-GFS2-Take-inode-off-order_write-list-when-setting-jd.patch
-# 6862c44ec5ad0261968c3bc47d23cffb088b6836 (4.15-rc1)
-0011-gfs2-Fix-xattr-fsync.patch
-# 61d6899ad4268b6d95187053740fcb17a0d31632 (4.15-rc1)
-0012-gfs2-Fix-a-harmless-typo.patch
-# b16f7e57b7811d5c60ef1858bd92339be28359bf (4.15-rc1)
-0013-gfs2-Fix-and-clean-up-GET-SET-FLAGS-ioctl.patch
-# d0920a9cd7e735c429c510b523a100db82c937a1 (4.15-rc1)
-0015-gfs2-Allow-gfs2_xattr_set-to-be-called-with-the-gloc.patch
-
-# Backport DLM from v4.15
-# 61d9102b62129e13a2258c1e0566962f9a1732f0 (4.15-rc1)
-0001-DLM-Eliminate-CF_CONNECT_PENDING-flag.patch
-# 01da24d3fbed92dc6faf60b753e6bd50cdafb646 (4.15-rc1)
-0002-DLM-Eliminate-CF_WRITE_PENDING-flag.patch
-# cc661fc934a004526a714a7b804ee3f119d27093 (4.15-rc1)
-0003-DLM-Fix-saving-of-NULL-callbacks.patch
-# 988419a9deab68035364d8163bc27adb694ab28e (4.15-rc1)
-0004-DLM-fix-remove-save_cb-argument-from-add_sock.patch
-# f0fb83cb9201a9f272f8ac771eed6b1e5745375c (4.15-rc1)
-0005-DLM-fix-double-list_del.patch
-# b2a6662932c52304eee11323701f8a01aa110e37 (4.15-rc1)
-0006-DLM-fix-race-condition-between-dlm_send-and-dlm_recv.patch
-# c7355827b27c550824bbcc1f0586cf993bf83d94 (4.15-rc1)
-0007-DLM-fix-to-use-sock_mutex-correctly-in-xxx_accept_fr.patch
-# 5966121241b10a32396d770a0b39a41441511a8c (4.15-rc1)
-0008-DLM-retry-rcom-when-dlm_wait_function-is-timed-out.patch
-# c553e173b022347dcb34721688f55167c654466d (4.15-rc1)
-0009-DLM-close-othercon-at-send-receive-error.patch
-# e412f9201de255a503ae3d67f46aae580c79006c (4.15-rc1)
-0010-DLM-fix-race-condition-between-dlm_recoverd_stop-and.patch
-# 8a4abb0819769a556f9023845d3821a06f81452d (4.15-rc1)
-0011-DLM-Reanimate-CF_WRITE_PENDING-flag.patch
-# 173a31fe2b23b3ccc45d0b70edb225b1d836c31d (4.15-rc1)
-0012-DLM-use-CF_CLOSE-flag-to-stop-dlm_send-correctly.patch
-# 294e7e458763dc1d229cbbe7147a6034bfc6e39a (4.15-rc1)
-0013-DLM-fix-conversion-deadlock-when-DLM_LKF_NODLCKWT-fl.patch
-# 3421fb15be01ff4714fed5a5d6db64849b59a1fd (4.15-rc1)
-0014-DLM-fix-memory-leak-in-tcp_accept_from_sock.patch
-# ccbbea04326e061651e0b38eda0792c758ce4f91 (4.15-rc1)
-0015-DLM-fix-overflow-dlm_cb_seq.patch
-# 93eaadebe9e1c28528f01204cefccc7ba050c913 (4.15-rc1)
-0016-DLM-fix-to-use-sk_callback_lock-correctly.patch
-# 0aa18464c812e0154e8bafc9f60ca8002b3a8e7c (4.15-rc1)
-0017-DLM-fix-to-reschedule-rwork.patch
-# 26b41099e7e97d6d44769fd159e822a98c98afa2 (4.15-rc1)
-0018-DLM-fix-NULL-pointer-dereference-in-send_to_sock.patch
-# 9e1b0211c5dd4acbd21a8ec1b86fc38a497a4656 (4.15-rc1)
-0019-dlm-recheck-kthread_should_stop-before-schedule.patch
-# 9250e523592a8ced3ecd14abe29fbb1e036bd7eb (4.15-rc1)
-0020-dlm-remove-dlm_send_rcom_lookup_dump.patch
 
 #
 # Build system integration
@@ -115,8 +47,6 @@ cifs__queue_reconnect_thread_with_a_delay.patch
 
 tg3-alloc-repeat.patch
 
-0001-scsi-devinfo-Add-Microsoft-iSCSI-target-to-1024-sect.patch
-
 dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
 
 #
@@ -130,31 +60,29 @@ map-1MiB-1-1.patch
 default-xen-swiotlb-size-128MiB.patch
 restricted-privcmd.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
-silence-xen-watchdog.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
 cqm-fix-null-ptr.patch
 0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
-xsa270.patch # xen-netback: fix input validation in xenvif_set_hash_mapping()
 0001-Revert-net-increase-fragment-memory-usage-limits.patch
 0001-Revert-xen-balloon-Mark-unallocated-host-memory-as-U.patch
 CA-285778-emulex-nic-ip-hdr-len.patch
 cifs-Change-the-default-value-SecFlags-to-0x83.patch
 
 # Local bonding and bridging patches
-bonding-balance-slb.patch
-bridge-lock-fdb-after-garp.patch
+# bonding-balance-slb.patch
+# bridge-lock-fdb-after-garp.patch
 CP-13181-net-openvswitch-add-dropping-of-fip-and-lldp.patch
 
 # In-kernel device emulator support
 xen-ioemu-inject-msi.patch
 
 # PV-IOMMU support
-pv-iommu-support.patch
-kexec-reserve-crashkernel-region.patch
-CA-290024-pv-iommu-sysfs-node.patch
+# pv-iommu-support.patch
+# kexec-reserve-crashkernel-region.patch
+# CA-290024-pv-iommu-sysfs-node.patch
 
 #
 # AMD MxGPU Support

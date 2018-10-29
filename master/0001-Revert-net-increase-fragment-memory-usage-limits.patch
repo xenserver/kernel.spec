@@ -11,12 +11,12 @@ decreasing order of preference) taking a stable update, backporting
 c30f1fc041b7 ("ip: Use rb trees for IP frag queue") from v4.19, or
 reusing this patch.
 diff --git a/include/net/ipv6.h b/include/net/ipv6.h
-index 9a5c9f013784..a16ea3a7d3d3 100644
+index ff33f498c137..38a17fbaa8b8 100644
 --- a/include/net/ipv6.h
 +++ b/include/net/ipv6.h
-@@ -326,8 +326,8 @@ static inline int ip6_frag_mem(struct net *net)
+@@ -393,8 +393,8 @@ static inline bool ipv6_accept_ra(struct inet6_dev *idev)
+ 	    idev->cnf.accept_ra;
  }
- #endif
  
 -#define IPV6_FRAG_HIGH_THRESH	(4 * 1024*1024)	/* 4194304 */
 -#define IPV6_FRAG_LOW_THRESH	(3 * 1024*1024)	/* 3145728 */
@@ -26,10 +26,10 @@ index 9a5c9f013784..a16ea3a7d3d3 100644
  
  int __ipv6_addr_type(const struct in6_addr *addr);
 diff --git a/net/ipv4/ip_fragment.c b/net/ipv4/ip_fragment.c
-index b8a0607dab96..37c2257844f8 100644
+index e7227128df2c..8015fbe4ed4e 100644
 --- a/net/ipv4/ip_fragment.c
 +++ b/net/ipv4/ip_fragment.c
-@@ -842,22 +842,14 @@ static int __net_init ipv4_frags_init_net(struct net *net)
+@@ -873,22 +873,14 @@ static int __net_init ipv4_frags_init_net(struct net *net)
  {
  	int res;
  

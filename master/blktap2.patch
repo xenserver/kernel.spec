@@ -1,8 +1,8 @@
 diff --git a/block/elevator.c b/block/elevator.c
-index 153926a..9a0e7da 100644
+index fae58b2..034e46f 100644
 --- a/block/elevator.c
 +++ b/block/elevator.c
-@@ -1088,6 +1088,19 @@ static int __elevator_change(struct request_queue *q, const char *name)
+@@ -1109,6 +1109,19 @@ static int __elevator_change(struct request_queue *q, const char *name)
  	return elevator_switch(q, e);
  }
  
@@ -23,10 +23,10 @@ index 153926a..9a0e7da 100644
  {
  	if (q->mq_ops && q->tag_set && (q->tag_set->flags &
 diff --git a/drivers/block/Kconfig b/drivers/block/Kconfig
-index 7b2df7a..8864344 100644
+index d491351..d2adbbc 100644
 --- a/drivers/block/Kconfig
 +++ b/drivers/block/Kconfig
-@@ -484,4 +484,13 @@ config BLK_DEV_RSXX
+@@ -481,4 +481,13 @@ config BLK_DEV_RSXX
  	  To compile this driver as a module, choose M here: the
  	  module will be called rsxx.
  
@@ -41,10 +41,10 @@ index 7b2df7a..8864344 100644
 +
  endif # BLK_DEV
 diff --git a/drivers/block/Makefile b/drivers/block/Makefile
-index dc06115..56475f9 100644
+index 8566b18..6095e30 100644
 --- a/drivers/block/Makefile
 +++ b/drivers/block/Makefile
-@@ -41,3 +41,5 @@ obj-$(CONFIG_ZRAM) += zram/
+@@ -44,3 +44,5 @@ null_blk-$(CONFIG_BLK_DEV_ZONED) += null_blk_zoned.o
  
  skd-y		:= skd_main.o
  swim_mod-y	:= swim.o swim_asm.o
@@ -581,7 +581,7 @@ index 0000000..1c12d29
 +MODULE_LICENSE("Dual BSD/GPL");
 diff --git a/drivers/block/blktap2/device.c b/drivers/block/blktap2/device.c
 new file mode 100644
-index 0000000..5e62a99
+index 0000000..64850ef
 --- /dev/null
 +++ b/drivers/block/blktap2/device.c
 @@ -0,0 +1,645 @@
@@ -867,7 +867,7 @@ index 0000000..5e62a99
 +	q = tapdev->gd->queue;
 +
 +	spin_lock_irq(&tapdev->lock);
-+	queue_flag_clear(QUEUE_FLAG_STOPPED, q);
++	blk_queue_flag_clear(QUEUE_FLAG_STOPPED, q);
 +
 +	do {
 +		rq = __blktap_next_queued_rq(q);
@@ -1045,7 +1045,7 @@ index 0000000..5e62a99
 +	struct request_queue *q = tapdev->gd->queue;
 +
 +	spin_lock_irq(&tapdev->lock);
-+	queue_flag_clear(QUEUE_FLAG_STOPPED, q);
++	blk_queue_flag_clear(QUEUE_FLAG_STOPPED, q);
 +
 +	do {
 +		struct request *rq = __blktap_next_queued_rq(q);
@@ -2649,13 +2649,13 @@ index 0000000..eeee457
 +
 +#endif /* _LINUX_BLKTAP_H */
 diff --git a/include/linux/elevator.h b/include/linux/elevator.h
-index ddb7632..c4626e8 100644
+index a02deea..6f3ca69 100644
 --- a/include/linux/elevator.h
 +++ b/include/linux/elevator.h
-@@ -221,6 +221,7 @@ extern int elv_set_request(struct request_queue *q, struct request *rq,
+@@ -218,6 +218,7 @@ extern int elv_set_request(struct request_queue *q, struct request *rq,
+ extern ssize_t elv_iosched_show(struct request_queue *, char *);
+ extern ssize_t elv_iosched_store(struct request_queue *, const char *, size_t);
  
- extern int elevator_init(struct request_queue *, char *);
- extern void elevator_exit(struct request_queue *, struct elevator_queue *);
 +extern int elevator_change(struct request_queue *, const char *);
  extern bool elv_bio_merge_ok(struct request *, struct bio *);
  extern struct elevator_queue *elevator_alloc(struct request_queue *,

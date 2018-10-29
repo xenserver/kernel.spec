@@ -398,7 +398,7 @@ index 37c6056..0a7cc83 100644
 -		  NULL);
 +		  pci_xen_pv_iommu_late_init);
 diff --git a/drivers/xen/Makefile b/drivers/xen/Makefile
-index 61f062a..63d1ffc 100644
+index dac5c7c..d3ee976 100644
 --- a/drivers/xen/Makefile
 +++ b/drivers/xen/Makefile
 @@ -27,6 +27,7 @@ obj-$(CONFIG_XEN_SYS_HYPERVISOR)	+= sys-hypervisor.o
@@ -410,7 +410,7 @@ index 61f062a..63d1ffc 100644
  obj-$(CONFIG_XEN_PCIDEV_BACKEND)	+= xen-pciback/
  obj-$(CONFIG_XEN_PRIVCMD)		+= xen-privcmd.o
 diff --git a/drivers/xen/balloon.c b/drivers/xen/balloon.c
-index 065f0b6..82b57ae 100644
+index f77e499..0c26fff 100644
 --- a/drivers/xen/balloon.c
 +++ b/drivers/xen/balloon.c
 @@ -112,6 +112,10 @@
@@ -424,7 +424,7 @@ index 065f0b6..82b57ae 100644
  /*
   * Use one extent per PAGE_SIZE to avoid to break down the page into
   * multiple frame.
-@@ -419,6 +423,15 @@ static enum bp_state reserve_additional_memory(void)
+@@ -374,6 +378,15 @@ static enum bp_state reserve_additional_memory(void)
  
  static void xen_online_page(struct page *page)
  {
@@ -440,7 +440,7 @@ index 065f0b6..82b57ae 100644
  	__online_page_set_limits(page);
  
  	mutex_lock(&balloon_mutex);
-@@ -505,12 +518,29 @@ static enum bp_state increase_reservation(unsigned long nr_pages)
+@@ -460,12 +473,29 @@ static enum bp_state increase_reservation(unsigned long nr_pages)
  
  		if (!xen_feature(XENFEAT_auto_translated_physmap)) {
  			unsigned long pfn = page_to_pfn(page);
@@ -471,7 +471,7 @@ index 065f0b6..82b57ae 100644
  				ret = HYPERVISOR_update_va_mapping(
  						(unsigned long)__va(pfn << PAGE_SHIFT),
  						mfn_pte(frame_list[i], PAGE_KERNEL),
-@@ -592,6 +622,8 @@ static enum bp_state decrease_reservation(unsigned long nr_pages, gfp_t gfp)
+@@ -547,6 +577,8 @@ static enum bp_state decrease_reservation(unsigned long nr_pages, gfp_t gfp)
  				BUG_ON(ret);
  			}
  			__set_phys_to_machine(pfn, INVALID_P2M_ENTRY);
@@ -815,7 +815,7 @@ index 0000000..0cc4ecc
 + * End:
 + */
 diff --git a/include/xen/interface/xen.h b/include/xen/interface/xen.h
-index 4f4830e..ff2dc95 100644
+index 8bfb242..484058e 100644
 --- a/include/xen/interface/xen.h
 +++ b/include/xen/interface/xen.h
 @@ -93,6 +93,7 @@
@@ -851,11 +851,11 @@ index ff66b40..5d39bf4 100644
 +extern dma_addr_t pv_iommu_1_to_1_offset;
 +
  #endif /* __LINUX_SWIOTLB_XEN_H */
-diff --git a/lib/swiotlb.c b/lib/swiotlb.c
-index 20df2fd..1e15180 100644
---- a/lib/swiotlb.c
-+++ b/lib/swiotlb.c
-@@ -61,7 +61,10 @@
+diff --git a/kernel/dma/swiotlb.c b/kernel/dma/swiotlb.c
+index 9045410..b543b70 100644
+--- a/kernel/dma/swiotlb.c
++++ b/kernel/dma/swiotlb.c
+@@ -62,7 +62,10 @@
   * swiotlb_tbl_sync_single_*, to see if the memory was in fact allocated by this
   * API.
   */
