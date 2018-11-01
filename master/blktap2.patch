@@ -1,5 +1,5 @@
 diff --git a/block/elevator.c b/block/elevator.c
-index fae58b2..034e46f 100644
+index fae58b2f906f..034e46fa5b18 100644
 --- a/block/elevator.c
 +++ b/block/elevator.c
 @@ -1109,6 +1109,19 @@ static int __elevator_change(struct request_queue *q, const char *name)
@@ -23,7 +23,7 @@ index fae58b2..034e46f 100644
  {
  	if (q->mq_ops && q->tag_set && (q->tag_set->flags &
 diff --git a/drivers/block/Kconfig b/drivers/block/Kconfig
-index d491351..d2adbbc 100644
+index d4913516823f..d2adbbcdaf13 100644
 --- a/drivers/block/Kconfig
 +++ b/drivers/block/Kconfig
 @@ -481,4 +481,13 @@ config BLK_DEV_RSXX
@@ -41,7 +41,7 @@ index d491351..d2adbbc 100644
 +
  endif # BLK_DEV
 diff --git a/drivers/block/Makefile b/drivers/block/Makefile
-index 8566b18..6095e30 100644
+index 8566b188368b..6095e302af71 100644
 --- a/drivers/block/Makefile
 +++ b/drivers/block/Makefile
 @@ -44,3 +44,5 @@ null_blk-$(CONFIG_BLK_DEV_ZONED) += null_blk_zoned.o
@@ -52,7 +52,7 @@ index 8566b18..6095e30 100644
 +obj-$(CONFIG_BLK_DEV_TAP)	+= blktap2/
 diff --git a/drivers/block/blktap2/Makefile b/drivers/block/blktap2/Makefile
 new file mode 100644
-index 0000000..6ea05a9
+index 000000000000..6ea05a9b6bde
 --- /dev/null
 +++ b/drivers/block/blktap2/Makefile
 @@ -0,0 +1,7 @@
@@ -65,7 +65,7 @@ index 0000000..6ea05a9
 +blktap-objs += sysfs.o
 diff --git a/drivers/block/blktap2/blktap.h b/drivers/block/blktap2/blktap.h
 new file mode 100644
-index 0000000..df8365c
+index 000000000000..df8365c5ced2
 --- /dev/null
 +++ b/drivers/block/blktap2/blktap.h
 @@ -0,0 +1,183 @@
@@ -254,7 +254,7 @@ index 0000000..df8365c
 +#endif
 diff --git a/drivers/block/blktap2/control.c b/drivers/block/blktap2/control.c
 new file mode 100644
-index 0000000..1c12d29
+index 000000000000..1c12d293fce7
 --- /dev/null
 +++ b/drivers/block/blktap2/control.c
 @@ -0,0 +1,321 @@
@@ -581,10 +581,10 @@ index 0000000..1c12d29
 +MODULE_LICENSE("Dual BSD/GPL");
 diff --git a/drivers/block/blktap2/device.c b/drivers/block/blktap2/device.c
 new file mode 100644
-index 0000000..64850ef
+index 000000000000..f6033fc34d14
 --- /dev/null
 +++ b/drivers/block/blktap2/device.c
-@@ -0,0 +1,645 @@
+@@ -0,0 +1,658 @@
 +#include <linux/fs.h>
 +#include <linux/blkdev.h>
 +#include <linux/cdrom.h>
@@ -851,6 +851,19 @@ index 0000000..64850ef
 +}
 +
 +/*
++ * The tapdev lock is the same lock as the queue lock. Queue flags are cleared
++ * while the tapdev lock is held. The block layer does not export an unlocked
++ * variant of blk_queue_flag_clear so add an unlocked variant here
++ * (from * block/blk.h).
++ */
++static inline void queue_flag_clear(unsigned int flag, struct request_queue *q)
++{
++	if (q->queue_lock)
++		lockdep_assert_held(q->queue_lock);
++	__clear_bit(flag, &q->queue_flags);
++}
++
++/*
 + * called from tapdisk context
 + */
 +void
@@ -867,7 +880,7 @@ index 0000000..64850ef
 +	q = tapdev->gd->queue;
 +
 +	spin_lock_irq(&tapdev->lock);
-+	blk_queue_flag_clear(QUEUE_FLAG_STOPPED, q);
++	queue_flag_clear(QUEUE_FLAG_STOPPED, q);
 +
 +	do {
 +		rq = __blktap_next_queued_rq(q);
@@ -1045,7 +1058,7 @@ index 0000000..64850ef
 +	struct request_queue *q = tapdev->gd->queue;
 +
 +	spin_lock_irq(&tapdev->lock);
-+	blk_queue_flag_clear(QUEUE_FLAG_STOPPED, q);
++	queue_flag_clear(QUEUE_FLAG_STOPPED, q);
 +
 +	do {
 +		struct request *rq = __blktap_next_queued_rq(q);
@@ -1232,7 +1245,7 @@ index 0000000..64850ef
 +}
 diff --git a/drivers/block/blktap2/request.c b/drivers/block/blktap2/request.c
 new file mode 100644
-index 0000000..f38d586
+index 000000000000..f38d5866bd68
 --- /dev/null
 +++ b/drivers/block/blktap2/request.c
 @@ -0,0 +1,472 @@
@@ -1710,7 +1723,7 @@ index 0000000..f38d586
 +}
 diff --git a/drivers/block/blktap2/ring.c b/drivers/block/blktap2/ring.c
 new file mode 100644
-index 0000000..a3fe046
+index 000000000000..a3fe046046fa
 --- /dev/null
 +++ b/drivers/block/blktap2/ring.c
 @@ -0,0 +1,586 @@
@@ -2302,7 +2315,7 @@ index 0000000..a3fe046
 +}
 diff --git a/drivers/block/blktap2/sysfs.c b/drivers/block/blktap2/sysfs.c
 new file mode 100644
-index 0000000..bf5b009
+index 000000000000..bf5b0093eeee
 --- /dev/null
 +++ b/drivers/block/blktap2/sysfs.c
 @@ -0,0 +1,241 @@
@@ -2549,7 +2562,7 @@ index 0000000..bf5b009
 +}
 diff --git a/include/linux/blktap.h b/include/linux/blktap.h
 new file mode 100644
-index 0000000..eeee457
+index 000000000000..eeee457be017
 --- /dev/null
 +++ b/include/linux/blktap.h
 @@ -0,0 +1,95 @@
@@ -2649,10 +2662,10 @@ index 0000000..eeee457
 +
 +#endif /* _LINUX_BLKTAP_H */
 diff --git a/include/linux/elevator.h b/include/linux/elevator.h
-index a02deea..6f3ca69 100644
+index a02deea30185..6f3ca694e44a 100644
 --- a/include/linux/elevator.h
 +++ b/include/linux/elevator.h
-@@ -218,6 +218,7 @@ extern int elv_set_request(struct request_queue *q, struct request *rq,
+@@ -218,6 +218,7 @@ extern void elv_unregister(struct elevator_type *);
  extern ssize_t elv_iosched_show(struct request_queue *, char *);
  extern ssize_t elv_iosched_store(struct request_queue *, const char *, size_t);
  
