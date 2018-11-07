@@ -1,5 +1,5 @@
 diff --git a/arch/x86/include/asm/xen/hypercall.h b/arch/x86/include/asm/xen/hypercall.h
-index d5319b8..37c173f 100644
+index 4028744..9ba479e 100644
 --- a/arch/x86/include/asm/xen/hypercall.h
 +++ b/arch/x86/include/asm/xen/hypercall.h
 @@ -49,6 +49,7 @@
@@ -10,7 +10,7 @@ index d5319b8..37c173f 100644
  #include <xen/interface/platform.h>
  #include <xen/interface/xen-mca.h>
  
-@@ -355,6 +356,12 @@
+@@ -322,6 +323,12 @@
  }
  
  static inline int
@@ -24,7 +24,7 @@ index d5319b8..37c173f 100644
  			     unsigned long flags)
  {
 diff --git a/arch/x86/xen/pci-swiotlb-xen.c b/arch/x86/xen/pci-swiotlb-xen.c
-index 37c6056..0a7cc83 100644
+index 37c6056..125cc0f7 100644
 --- a/arch/x86/xen/pci-swiotlb-xen.c
 +++ b/arch/x86/xen/pci-swiotlb-xen.c
 @@ -2,21 +2,232 @@
@@ -104,8 +104,8 @@ index 37c6056..0a7cc83 100644
 +
 +static struct dma_map_ops xen_pv_iommu_dma_ops = {
 +	.mapping_error = swiotlb_dma_mapping_error,
-+	.alloc = x86_swiotlb_alloc_coherent,
-+	.free = x86_swiotlb_free_coherent,
++	.alloc = swiotlb_alloc,
++	.free = swiotlb_free,
 +	.map_sg = xen_pv_iommu_map_sg_attrs,
 +	.map_page = xen_pv_iommu_map_page,
 +	.unmap_sg = swiotlb_unmap_sg_attrs,
@@ -398,10 +398,10 @@ index 37c6056..0a7cc83 100644
 -		  NULL);
 +		  pci_xen_pv_iommu_late_init);
 diff --git a/drivers/xen/Makefile b/drivers/xen/Makefile
-index dac5c7c..d3ee976 100644
+index 5d58370..6db17a6 100644
 --- a/drivers/xen/Makefile
 +++ b/drivers/xen/Makefile
-@@ -27,6 +27,7 @@ obj-$(CONFIG_XEN_SYS_HYPERVISOR)	+= sys-hypervisor.o
+@@ -28,6 +28,7 @@ obj-$(CONFIG_XEN_SYS_HYPERVISOR)	+= sys-hypervisor.o
  obj-$(CONFIG_XEN_PVHVM)			+= platform-pci.o
  obj-$(CONFIG_XEN_TMEM)			+= tmem.o
  obj-$(CONFIG_SWIOTLB_XEN)		+= swiotlb-xen.o
@@ -410,21 +410,20 @@ index dac5c7c..d3ee976 100644
  obj-$(CONFIG_XEN_PCIDEV_BACKEND)	+= xen-pciback/
  obj-$(CONFIG_XEN_PRIVCMD)		+= xen-privcmd.o
 diff --git a/drivers/xen/balloon.c b/drivers/xen/balloon.c
-index f77e499..0c26fff 100644
+index 7ab6cae..81218fb 100644
 --- a/drivers/xen/balloon.c
 +++ b/drivers/xen/balloon.c
-@@ -112,6 +112,10 @@
+@@ -113,6 +113,9 @@
  
  #endif
  
-+extern int xen_iommu_map_page(unsigned long pfn, unsigned long mfn);
 +extern int xen_iommu_unmap_page(unsigned long pfn);
 +extern dma_addr_t pv_iommu_1_to_1_offset;
 +
  /*
   * Use one extent per PAGE_SIZE to avoid to break down the page into
   * multiple frame.
-@@ -374,6 +378,15 @@ static enum bp_state reserve_additional_memory(void)
+@@ -368,6 +371,15 @@ static enum bp_state reserve_additional_memory(void)
  
  static void xen_online_page(struct page *page)
  {
@@ -440,46 +439,6 @@ index f77e499..0c26fff 100644
  	__online_page_set_limits(page);
  
  	mutex_lock(&balloon_mutex);
-@@ -460,12 +473,29 @@ static enum bp_state increase_reservation(unsigned long nr_pages)
- 
- 		if (!xen_feature(XENFEAT_auto_translated_physmap)) {
- 			unsigned long pfn = page_to_pfn(page);
-+			int ret;
- 
- 			set_phys_to_machine(pfn, frame_list[i]);
- 
-+			/*
-+			 * Update the IOMMU mapping for this BFN (==
-+			 * PFN) now that we have the new MFN.
-+			 *
-+			 * If this fails, leak the page as its not
-+			 * safe to use it (any DMA will go somewhere
-+			 * unexpected causing memory corruption).
-+			 */
-+			if (pv_iommu_1_to_1_offset) {
-+				ret = xen_iommu_map_page(pfn, frame_list[i]);
-+				if (ret < 0) {
-+					pr_err("leaking pfn %lx (iommu map failed: %d)\n",
-+					       pfn, ret);
-+					continue;
-+				}
-+			}
-+
- 			/* Link back into the page tables if not highmem. */
- 			if (!PageHighMem(page)) {
--				int ret;
- 				ret = HYPERVISOR_update_va_mapping(
- 						(unsigned long)__va(pfn << PAGE_SHIFT),
- 						mfn_pte(frame_list[i], PAGE_KERNEL),
-@@ -547,6 +577,8 @@ static enum bp_state decrease_reservation(unsigned long nr_pages, gfp_t gfp)
- 				BUG_ON(ret);
- 			}
- 			__set_phys_to_machine(pfn, INVALID_P2M_ENTRY);
-+			if (pv_iommu_1_to_1_offset)
-+				xen_iommu_unmap_page(pfn);
- 		}
- #endif
- 		list_del(&page->lru);
 diff --git a/drivers/xen/ioemu.c b/drivers/xen/ioemu.c
 index 7c89d11..e9a8022 100644
 --- a/drivers/xen/ioemu.c
@@ -534,9 +493,68 @@ index 7c89d11..e9a8022 100644
  EXPORT_SYMBOL(xen_ioemu_inject_msi);
 +EXPORT_SYMBOL(xen_ioemu_map_foreign_gfn_to_bfn);
 +EXPORT_SYMBOL(xen_ioemu_unmap_foreign_gfn_to_bfn);
+diff --git a/drivers/xen/mem-reservation.c b/drivers/xen/mem-reservation.c
+index 3782cf0..1df1ede 100644
+--- a/drivers/xen/mem-reservation.c
++++ b/drivers/xen/mem-reservation.c
+@@ -16,6 +16,10 @@
+ #include <xen/mem-reservation.h>
+ #include <linux/moduleparam.h>
+ 
++extern int xen_iommu_map_page(unsigned long pfn, unsigned long mfn);
++extern int xen_iommu_unmap_page(unsigned long pfn);
++extern dma_addr_t pv_iommu_1_to_1_offset;
++
+ bool __read_mostly xen_scrub_pages = IS_ENABLED(CONFIG_XEN_SCRUB_PAGES_DEFAULT);
+ core_param(xen_scrub_pages, xen_scrub_pages, bool, 0);
+ 
+@@ -35,6 +39,7 @@ void __xenmem_reservation_va_mapping_update(unsigned long count,
+ 	for (i = 0; i < count; i++) {
+ 		struct page *page = pages[i];
+ 		unsigned long pfn = page_to_pfn(page);
++		int ret;
+ 
+ 		BUG_ON(!page);
+ 
+@@ -46,10 +51,24 @@ void __xenmem_reservation_va_mapping_update(unsigned long count,
+ 
+ 		set_phys_to_machine(pfn, frames[i]);
+ 
++		/*
++		 * Update the IOMMU mapping for this BFN (== PFN) now that we
++		 * have the new MFN.
++		 *
++		 * If this fails, leak the page as its not safe to use it (any
++		 * DMA will go somewhere unexpected causing memory corruption).
++		 */
++		if (pv_iommu_1_to_1_offset) {
++			ret = xen_iommu_map_page(pfn, frames[i]);
++			if (ret < 0) {
++				pr_err("leaking pfn %lx (iommu map failed: %d)\n",
++				       pfn, ret);
++				continue;
++			}
++		}
++
+ 		/* Link back into the page tables if not highmem. */
+ 		if (!PageHighMem(page)) {
+-			int ret;
+-
+ 			ret = HYPERVISOR_update_va_mapping(
+ 					(unsigned long)__va(pfn << PAGE_SHIFT),
+ 					mfn_pte(frames[i], PAGE_KERNEL),
+@@ -84,6 +103,8 @@ void __xenmem_reservation_va_mapping_reset(unsigned long count,
+ 			BUG_ON(ret);
+ 		}
+ 		__set_phys_to_machine(pfn, INVALID_P2M_ENTRY);
++		if (pv_iommu_1_to_1_offset)
++			xen_iommu_unmap_page(pfn);
+ 	}
+ }
+ EXPORT_SYMBOL_GPL(__xenmem_reservation_va_mapping_reset);
 diff --git a/drivers/xen/pv-iommu-xen.c b/drivers/xen/pv-iommu-xen.c
 new file mode 100644
-index 0000000..e20a9bb
+index 0000000..23f84ba
 --- /dev/null
 +++ b/drivers/xen/pv-iommu-xen.c
 @@ -0,0 +1,134 @@
@@ -557,7 +575,7 @@ index 0000000..e20a9bb
 + */
 +
 +#include <linux/bootmem.h>
-+#include <linux/dma-mapping.h>
++#include <linux/dma-direct.h>
 +#include <linux/export.h>
 +#include <xen/swiotlb-xen.h>
 +#include <asm/swiotlb.h>
@@ -852,10 +870,10 @@ index ff66b40..5d39bf4 100644
 +
  #endif /* __LINUX_SWIOTLB_XEN_H */
 diff --git a/kernel/dma/swiotlb.c b/kernel/dma/swiotlb.c
-index 9045410..b543b70 100644
+index 4f8a6db..530b0c3 100644
 --- a/kernel/dma/swiotlb.c
 +++ b/kernel/dma/swiotlb.c
-@@ -62,7 +62,10 @@
+@@ -64,7 +64,10 @@
   * swiotlb_tbl_sync_single_*, to see if the memory was in fact allocated by this
   * API.
   */
