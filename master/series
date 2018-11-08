@@ -119,6 +119,7 @@ amd-mxgpu.patch
 0045-drm-i915-gvt-support-inconsecutive-partial-gtt-entry.patch
 # Local GVT-g patches
 set-XENMEM_get_mfn_from_pfn-hypercall-number.patch
+gvt-enforce-primary-class-id.patch
 
 #
 # Performance optimizations
