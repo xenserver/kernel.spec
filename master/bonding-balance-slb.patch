@@ -1,5 +1,5 @@
 diff --git a/drivers/net/bonding/bond_alb.c b/drivers/net/bonding/bond_alb.c
-index e82108c..ba94eac 100644
+index e82108c..4f99948 100644
 --- a/drivers/net/bonding/bond_alb.c
 +++ b/drivers/net/bonding/bond_alb.c
 @@ -31,6 +31,7 @@
@@ -44,7 +44,7 @@ index e82108c..ba94eac 100644
 +
 +void bond_info_show_slb(struct seq_file *seq)
 +{
-+	struct bonding *bond = seq->private;
++	struct bonding *bond = PDE_DATA(file_inode(seq->file));
 +	struct alb_bond_info *bond_info = &(BOND_ALB_INFO(bond));
 +	struct tlb_client_info *hash_table, *slot;
 +	int i;
@@ -244,7 +244,7 @@ index e82108c..ba94eac 100644
  
  	swap_slave = bond_slave_has_mac(bond, bond_dev->dev_addr);
 diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
-index 2b01180..7409914 100644
+index ee28ec9..c9fa21d 100644
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
 @@ -137,7 +137,7 @@
@@ -301,7 +301,7 @@ index 2b01180..7409914 100644
  
  		if (bond->dev->flags & IFF_ALLMULTI)
  			dev_set_allmulti(new_active->dev, 1);
-@@ -1142,7 +1147,8 @@ static bool bond_should_deliver_exact_match(struct sk_buff *skb,
+@@ -1135,7 +1140,8 @@ static bool bond_should_deliver_exact_match(struct sk_buff *skb,
  					    struct bonding *bond)
  {
  	if (bond_is_slave_inactive(slave)) {
@@ -311,7 +311,7 @@ index 2b01180..7409914 100644
  		    skb->pkt_type != PACKET_BROADCAST &&
  		    skb->pkt_type != PACKET_MULTICAST)
  			return false;
-@@ -1674,6 +1680,7 @@ int bond_enslave(struct net_device *bond_dev, struct net_device *slave_dev,
+@@ -1667,6 +1673,7 @@ int bond_enslave(struct net_device *bond_dev, struct net_device *slave_dev,
  		break;
  	case BOND_MODE_TLB:
  	case BOND_MODE_ALB:
@@ -319,7 +319,7 @@ index 2b01180..7409914 100644
  		bond_set_active_slave(new_slave);
  		bond_set_slave_inactive_flags(new_slave, BOND_SLAVE_NOTIFY_NOW);
  		break;
-@@ -3356,7 +3363,7 @@ static int bond_open(struct net_device *bond_dev)
+@@ -3349,7 +3356,7 @@ static int bond_open(struct net_device *bond_dev)
  		/* bond_alb_initialize must be called before the timer
  		 * is started.
  		 */
@@ -328,7 +328,7 @@ index 2b01180..7409914 100644
  			return -ENOMEM;
  		if (bond->params.tlb_dynamic_lb || BOND_MODE(bond) == BOND_MODE_ALB)
  			queue_delayed_work(bond->wq, &bond->alb_work, 0);
-@@ -4150,6 +4157,7 @@ static netdev_tx_t __bond_start_xmit(struct sk_buff *skb, struct net_device *dev
+@@ -4144,6 +4151,7 @@ static netdev_tx_t __bond_start_xmit(struct sk_buff *skb, struct net_device *dev
  	case BOND_MODE_BROADCAST:
  		return bond_xmit_broadcast(skb, dev);
  	case BOND_MODE_ALB:
@@ -336,7 +336,7 @@ index 2b01180..7409914 100644
  		return bond_alb_xmit(skb, dev);
  	case BOND_MODE_TLB:
  		return bond_tlb_xmit(skb, dev);
-@@ -4356,7 +4364,7 @@ static int bond_check_params(struct bond_params *params)
+@@ -4350,7 +4358,7 @@ static int bond_check_params(struct bond_params *params)
  	u16 ad_user_port_key = 0;
  	__be32 arp_target[BOND_MAX_ARP_TARGETS] = { 0 };
  	int arp_ip_count;
@@ -417,7 +417,7 @@ index 313a8d3..d50d933 100644
  int bond_alb_init_slave(struct bonding *bond, struct slave *slave);
  void bond_alb_deinit_slave(struct bonding *bond, struct slave *slave);
 diff --git a/include/net/bonding.h b/include/net/bonding.h
-index a4f116f..62258ae 100644
+index b46d68a..f156901 100644
 --- a/include/net/bonding.h
 +++ b/include/net/bonding.h
 @@ -270,7 +270,8 @@ static inline bool bond_should_override_tx_queue(struct bonding *bond)
@@ -534,7 +534,7 @@ index 502f663..8034ce9 100644
  		   const unsigned char *addr, u16 vid, bool added_by_user)
  {
 diff --git a/net/bridge/br_if.c b/net/bridge/br_if.c
-index 05e42d8..b073f68 100644
+index 0363f1b..21e697e 100644
 --- a/net/bridge/br_if.c
 +++ b/net/bridge/br_if.c
 @@ -13,6 +13,7 @@
@@ -545,7 +545,7 @@ index 05e42d8..b073f68 100644
  #include <linux/etherdevice.h>
  #include <linux/netpoll.h>
  #include <linux/ethtool.h>
-@@ -382,6 +383,153 @@ static struct net_bridge_port *new_nbp(struct net_bridge *br,
+@@ -444,6 +445,148 @@ static struct net_bridge_port *new_nbp(struct net_bridge *br,
  	return p;
  }
  
@@ -651,7 +651,7 @@ index 05e42d8..b073f68 100644
 +	struct net_bridge *br;
 +	struct net_bridge_port *br_port;
 +	struct sk_buff *skb;
-+	int i;
++	struct net_bridge_fdb_entry *f;
 +
 +	rcu_read_lock();
 +
@@ -664,29 +664,24 @@ index 05e42d8..b073f68 100644
 +
 +	br = br_port->br;
 +
-+	for (i = 0; i < BR_HASH_SIZE; i++) {
-+		struct net_bridge_fdb_entry *f;
++	hlist_for_each_entry_rcu(f, &br->fdb_list, fdb_node) {
++		/* ignore pseudo entry for local MAC address */
++		if (!f->dst)
++			continue;
 +
-+		hlist_for_each_entry_rcu(f, &br->hash[i], hlist) {
-+			/* ignore pseudo entry for local MAC address */
-+			if (!f->dst)
-+				continue;
++		if (f->dst != br_port &&
++		    f->dst->dev->addr_len == ETH_ALEN &&
++		    memcmp(&f->dst->dev->dev_addr[0], &f->key.addr.addr[0], ETH_ALEN) != 0) {
++			skb = create_switch_learning_packet(dev, f->key.addr.addr);
 +
-+			if (f->dst != br_port &&
-+			    f->dst->dev->addr_len == ETH_ALEN &&
-+			    memcmp(&f->dst->dev->dev_addr[0], &f->addr.addr[0], ETH_ALEN) != 0) {
-+				skb = create_switch_learning_packet(dev, f->addr.addr);
++			if (skb == NULL)
++				goto out;
 +
-+				if (skb == NULL)
-+					goto out;
++			dev_queue_xmit(skb);
 +
-+				dev_queue_xmit(skb);
-+
-+				f->updated = jiffies;
-+			}
++			f->updated = jiffies;
 +		}
 +	}
-+
 +	skb = create_switch_learning_packet(dev, dev->dev_addr);
 +	if (skb)
 +		dev_queue_xmit(skb);
@@ -699,7 +694,7 @@ index 05e42d8..b073f68 100644
  int br_add_bridge(struct net *net, const char *name)
  {
  	struct net_device *dev;
-@@ -649,6 +797,9 @@ int br_del_if(struct net_bridge *br, struct net_device *dev)
+@@ -711,6 +854,9 @@ int br_del_if(struct net_bridge *br, struct net_device *dev)
  	if (!p || p->br != br)
  		return -EINVAL;
  
@@ -710,10 +705,10 @@ index 05e42d8..b073f68 100644
  	 * there still maybe an alternate path for netconsole to use;
  	 * therefore there is no reason for a NETDEV_RELEASE event.
 diff --git a/net/bridge/br_private.h b/net/bridge/br_private.h
-index 5216a52..1e35954 100644
+index 11ed202..1fdfb06 100644
 --- a/net/bridge/br_private.h
 +++ b/net/bridge/br_private.h
-@@ -310,6 +310,7 @@ struct net_bridge {
+@@ -314,6 +314,7 @@ struct net_bridge {
  	spinlock_t			hash_lock;
  	struct list_head		port_list;
  	struct net_device		*dev;
