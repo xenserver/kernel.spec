@@ -1,5 +1,5 @@
 diff --git a/net/bridge/br_fdb.c b/net/bridge/br_fdb.c
-index 8034ce9..27efd30 100644
+index 8034ce9..ffda192 100644
 --- a/net/bridge/br_fdb.c
 +++ b/net/bridge/br_fdb.c
 @@ -12,6 +12,7 @@
@@ -79,7 +79,7 @@ index 8034ce9..27efd30 100644
  		if (fdb) {
  			if (unlikely(added_by_user))
  				fdb->added_by_user = 1;
-@@ -682,6 +693,82 @@ void br_fdb_update(struct net_bridge *br, struct net_bridge_port *source,
+@@ -682,6 +693,81 @@ void br_fdb_update(struct net_bridge *br, struct net_bridge_port *source,
  	}
  }
  
@@ -87,7 +87,6 @@ index 8034ce9..27efd30 100644
 +                  struct sk_buff *skb, u16 vid, bool added_by_user)
 +{
 +	const unsigned char *addr = eth_hdr(skb)->h_source;
-+	struct hlist_head *head = &br->hash[br_mac_hash(addr, vid)];
 +	struct net_bridge_fdb_entry *fdb;
 +
 +       /* some users want to always flood. */
@@ -99,7 +98,7 @@ index 8034ce9..27efd30 100644
 +             source->state == BR_STATE_FORWARDING))
 +               return 1;
 +
-+       fdb = fdb_find_rcu(head, addr, vid);
++       fdb = fdb_find_rcu(&br->fdb_hash_tbl, addr, vid);
 +       if (likely(fdb)) {
 +               /*
 +                * If this is an address arriving on the physical port
@@ -147,9 +146,9 @@ index 8034ce9..27efd30 100644
 +                       unsigned long garp_lock = NO_GARP_LOCK;
 +                       if (is_gratuitous_arp(skb) && !is_physical_port(br, source))
 +                               garp_lock = jiffies + (fdb_garp_lock_time * HZ);
-+                       fdb = fdb_create(head, source, addr, vid, 0, 0, garp_lock);
++                       fdb = fdb_create(br, source, addr, vid, 0, 0, garp_lock);
 +                       if (fdb)
-+                               fdb_notify(br, fdb, RTM_NEWNEIGH);
++                               fdb_notify(br, fdb, RTM_NEWNEIGH, true);
 +               }
 +               /* else  we lose race and someone else inserts
 +                * it first, don't bother updating
@@ -162,7 +161,7 @@ index 8034ce9..27efd30 100644
  static int fdb_to_nud(const struct net_bridge *br,
  		      const struct net_bridge_fdb_entry *fdb)
  {
-@@ -859,7 +946,7 @@ static int fdb_add_entry(struct net_bridge *br, struct net_bridge_port *source,
+@@ -859,7 +945,7 @@ static int fdb_add_entry(struct net_bridge *br, struct net_bridge_port *source,
  		if (!(flags & NLM_F_CREATE))
  			return -ENOENT;
  
@@ -171,7 +170,7 @@ index 8034ce9..27efd30 100644
  		if (!fdb)
  			return -ENOMEM;
  
-@@ -922,7 +1009,7 @@ static int __br_fdb_add(struct ndmsg *ndm, struct net_bridge *br,
+@@ -922,7 +1008,7 @@ static int __br_fdb_add(struct ndmsg *ndm, struct net_bridge *br,
  		}
  		local_bh_disable();
  		rcu_read_lock();
@@ -180,7 +179,7 @@ index 8034ce9..27efd30 100644
  		rcu_read_unlock();
  		local_bh_enable();
  	} else if (ndm->ndm_flags & NTF_EXT_LEARNED) {
-@@ -1148,7 +1235,7 @@ int br_fdb_external_learn_add(struct net_bridge *br, struct net_bridge_port *p,
+@@ -1148,7 +1234,7 @@ int br_fdb_external_learn_add(struct net_bridge *br, struct net_bridge_port *p,
  
  	fdb = br_fdb_find(br, addr, vid);
  	if (!fdb) {
@@ -239,7 +238,7 @@ index 7207427..4ec085f 100644
  	BR_INPUT_SKB_CB(skb)->brdev = p->br->dev;
  	br_pass_frame_up(skb);
 diff --git a/net/bridge/br_private.h b/net/bridge/br_private.h
-index 1e35954..81f43dd 100644
+index 1fdfb06..106b13a 100644
 --- a/net/bridge/br_private.h
 +++ b/net/bridge/br_private.h
 @@ -185,6 +185,8 @@ struct net_bridge_fdb_entry {
@@ -251,7 +250,7 @@ index 1e35954..81f43dd 100644
  	/* write-heavy members should not affect lookups */
  	unsigned long			updated ____cacheline_aligned_in_smp;
  	unsigned long			used;
-@@ -543,8 +545,8 @@ int br_fdb_fillbuf(struct net_bridge *br, void *buf, unsigned long count,
+@@ -547,8 +549,8 @@ int br_fdb_fillbuf(struct net_bridge *br, void *buf, unsigned long count,
  		   unsigned long off);
  int br_fdb_insert(struct net_bridge *br, struct net_bridge_port *source,
  		  const unsigned char *addr, u16 vid);
