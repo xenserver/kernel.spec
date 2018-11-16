@@ -61,6 +61,7 @@ map-1MiB-1-1.patch
 default-xen-swiotlb-size-128MiB.patch
 restricted-privcmd.patch
 x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
+disable-EFI-Properties-table-for-Xen.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
