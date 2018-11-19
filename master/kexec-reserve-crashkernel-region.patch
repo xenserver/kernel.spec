@@ -7,11 +7,28 @@ used for PV-IOMMU.
 
 Signed-off-by: Ross Lagerwall <ross.lagerwall@citrix.com>
 
+diff --git a/arch/x86/include/asm/xen/hypercall.h b/arch/x86/include/asm/xen/hypercall.h
+index 7a2cd4e..ee88dc5 100644
+--- a/arch/x86/include/asm/xen/hypercall.h
++++ b/arch/x86/include/asm/xen/hypercall.h
+@@ -419,6 +419,12 @@
+        return _hypercall2(unsigned long, hvm_op, op, arg);
+ }
+ 
++static inline int __must_check
++HYPERVISOR_kexec_op(unsigned long op, void *args)
++{
++	return _hypercall2(int, kexec_op, op, args);
++}
++
+ static inline int
+ HYPERVISOR_tmem_op(
+ 	struct tmem_op *op)
 diff --git a/arch/x86/xen/setup.c b/arch/x86/xen/setup.c
-index 743d4f6..a78ca48 100644
+index cc70146..ad6c636 100644
 --- a/arch/x86/xen/setup.c
 +++ b/arch/x86/xen/setup.c
-@@ -24,6 +24,7 @@
+@@ -25,6 +25,7 @@
  #include <xen/xen.h>
  #include <xen/page.h>
  #include <xen/interface/callback.h>
@@ -19,7 +36,7 @@ index 743d4f6..a78ca48 100644
  #include <xen/interface/memory.h>
  #include <xen/interface/physdev.h>
  #include <xen/features.h>
-@@ -779,12 +780,27 @@ char * __init xen_memory_setup(void)
+@@ -775,12 +776,27 @@ char * __init xen_memory_setup(void)
  	 * a patch in the future.
  	 */
  	if (xen_initial_domain()) {
@@ -48,26 +65,23 @@ index 743d4f6..a78ca48 100644
  
  	/* Make sure the Xen-supplied memory map is well-ordered. */
 diff --git a/include/xen/interface/kexec.h b/include/xen/interface/kexec.h
-index 443df8a..e6d7215 100644
---- a/include/xen/interface/kexec.h
+new file mode 100644
+index 0000000..34361e8
+--- /dev/null
 +++ b/include/xen/interface/kexec.h
-@@ -2,9 +2,19 @@
- #define _XEN_KEXEC_H
- 
- #define KEXEC_CMD_kexec                    0
-+#define KEXEC_CMD_kexec_get_range          3
- typedef struct xen_kexec_exec {
- 	int type;
- } xen_kexec_exec_t;
- 
-+#define KEXEC_RANGE_MA_CRASH      0 /* machine address and size of crash area */
+@@ -0,0 +1,15 @@
++#ifndef _XEN_KEXEC_H
++#define _XEN_KEXEC_H 
 +
-+typedef struct xen_kexec_range {
-+	int range;
-+	int nr;
-+	unsigned long size;
-+	unsigned long start;
-+} xen_kexec_range_t;
++#define KEXEC_CMD_kexec_get_range          3                                        
++                                                                                    
++#define KEXEC_RANGE_MA_CRASH      0 /* machine address and size of crash area */    
++                                                                                    
++typedef struct xen_kexec_range {                                                    
++	int range;                                                                   
++	int nr;                                                                      
++	unsigned long size;                                                          
++	unsigned long start;                                                         
++} xen_kexec_range_t;                                                                
 +
- #endif
- 
++#endif 

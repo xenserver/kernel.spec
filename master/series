@@ -14,64 +14,42 @@ commit-info.patch
 blktap2.patch
 
 #
-# x86
-#
-0001-dma-add-dma_get_required_mask_from_max_pfn.patch
-0002-x86-xen-correct-dma_get_required_mask-for-Xen-PV-gue.patch
-
-# Balloon memory hotplug
-xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
-
-# Blkback
-# TODO: Why don't we need this patch anymore
-## blkback-debug-ring.diff
-
-# pciback
-0001-pci-export-pci_probe_reset_function.patch
-0002-xen-pciback-provide-a-reset-sysfs-file-to-try-harder.patch
-pciback-disable-root-port-aer.patch
-pciback-mask-root-port-comp-timeout.patch
-
-# Netback
-xen-netback-record-rx-queue-for-skb.patch
-0001-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
-
-# PCI
-no-flr-quirk.patch
-
-# NFS
-CA-135938-nfs-disconnect-on-rpc-retry.patch
-sunrpc-force-disconnect-on-connection-timeout.patch
-
-# CIFS
-cifs__queue_reconnect_thread_with_a_delay.patch
-
-tg3-alloc-repeat.patch
-
-dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
-
-#
 # Local patches.
 #
-net-core__order-3_frag_allocator_causes_swiotlb_bouncing_under_xen.patch
-idle_cpu-return-0-during-softirq.patch
-call-kexec-before-offlining-noncrashing-cpus.patch
-x86-apic-disable-physflat-under-xen.patch
+tg3-alloc-repeat.patch
+dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
 map-1MiB-1-1.patch
-default-xen-swiotlb-size-128MiB.patch
 restricted-privcmd.patch
-x86-xen-add-cpuid-est-flag-if-present-on-host-hw.patch
 disable-EFI-Properties-table-for-Xen.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
-cqm-fix-null-ptr.patch
 0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
-0001-Revert-net-increase-fragment-memory-usage-limits.patch
-0001-Revert-xen-balloon-Mark-unallocated-host-memory-as-U.patch
 CA-285778-emulex-nic-ip-hdr-len.patch
 cifs-Change-the-default-value-SecFlags-to-0x83.patch
+
+# x86
+0001-dma-add-dma_get_required_mask_from_max_pfn.patch
+0002-x86-xen-correct-dma_get_required_mask-for-Xen-PV-gue.patch
+
+# Balloon memory hotplug
+xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
+0001-Revert-xen-balloon-Mark-unallocated-host-memory-as-U.patch
+
+# PCI / pciback
+0001-pci-export-pci_probe_reset_function.patch
+0002-xen-pciback-provide-a-reset-sysfs-file-to-try-harder.patch
+pciback-disable-root-port-aer.patch
+pciback-mask-root-port-comp-timeout.patch
+no-flr-quirk.patch
+
+# Netback
+0001-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
+
+# NFS
+CA-135938-nfs-disconnect-on-rpc-retry.patch
+sunrpc-force-disconnect-on-connection-timeout.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
@@ -84,7 +62,6 @@ xen-ioemu-inject-msi.patch
 # PV-IOMMU support
 pv-iommu-support.patch
 kexec-reserve-crashkernel-region.patch
-CA-290024-pv-iommu-sysfs-node.patch
 
 #
 # AMD MxGPU Support
@@ -92,8 +69,13 @@ CA-290024-pv-iommu-sysfs-node.patch
 amd-mxgpu.patch
 
 #
-# GFS2 performance improvements
+# Performance optimizations
 #
+net-core__order-3_frag_allocator_causes_swiotlb_bouncing_under_xen.patch
+idle_cpu-return-0-during-softirq.patch
+default-xen-swiotlb-size-128MiB.patch
+
+# GFS2 performance improvements
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
 CA-298691__use_schedule_timeout_in_find_insert_glock
