@@ -120,6 +120,7 @@ amd-mxgpu.patch
 # Local GVT-g patches
 set-XENMEM_get_mfn_from_pfn-hypercall-number.patch
 gvt-enforce-primary-class-id.patch
+xengt-pviommu-basic.patch
 
 #
 # Performance optimizations
