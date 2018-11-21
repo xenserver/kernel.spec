@@ -121,6 +121,7 @@ amd-mxgpu.patch
 set-XENMEM_get_mfn_from_pfn-hypercall-number.patch
 gvt-enforce-primary-class-id.patch
 xengt-pviommu-basic.patch
+xengt-pviommu-unmap.patch
 
 #
 # Performance optimizations

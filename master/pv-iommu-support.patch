@@ -1,5 +1,5 @@
 diff --git a/arch/x86/include/asm/xen/hypercall.h b/arch/x86/include/asm/xen/hypercall.h
-index ef05bea..7a2cd4e 100644
+index 4028744..9ba479e 100644
 --- a/arch/x86/include/asm/xen/hypercall.h
 +++ b/arch/x86/include/asm/xen/hypercall.h
 @@ -49,6 +49,7 @@
@@ -10,7 +10,7 @@ index ef05bea..7a2cd4e 100644
  #include <xen/interface/platform.h>
  #include <xen/interface/xen-mca.h>
  
-@@ -322,6 +323,12 @@
+@@ -322,6 +323,12 @@ HYPERVISOR_multicall(void *call_list, uint32_t nr_calls)
  }
  
  static inline int
@@ -260,7 +260,7 @@ index 37c6056..125cc0f7 100644
  
  /*
   * pci_xen_swiotlb_detect - set xen_swiotlb to 1 if necessary
-@@ -26,10 +237,96 @@
+@@ -26,10 +237,96 @@ int xen_swiotlb __read_mostly;
   */
  int __init pci_xen_swiotlb_detect(void)
  {
@@ -391,7 +391,7 @@ index 37c6056..125cc0f7 100644
  }
  
  int pci_xen_swiotlb_init_late(void)
-@@ -91,4 +407,4 @@ int pci_xen_swiotlb_init_late(void)
+@@ -91,4 +407,4 @@ EXPORT_SYMBOL_GPL(pci_xen_swiotlb_init_late);
  IOMMU_INIT_FINISH(pci_xen_swiotlb_detect,
  		  NULL,
  		  pci_xen_swiotlb_init,
@@ -413,7 +413,7 @@ diff --git a/drivers/xen/balloon.c b/drivers/xen/balloon.c
 index 7ab6cae..81218fb 100644
 --- a/drivers/xen/balloon.c
 +++ b/drivers/xen/balloon.c
-@@ -113,6 +113,9 @@
+@@ -113,6 +113,9 @@ static struct ctl_table xen_root[] = {
  
  #endif
  
@@ -845,10 +845,10 @@ index 8bfb242..484058e 100644
   * VIRTUAL INTERRUPTS
   *
 diff --git a/include/xen/ioemu.h b/include/xen/ioemu.h
-index 95eb4e7..21ca898 100644
+index 95eb4e7..fc44d77 100644
 --- a/include/xen/ioemu.h
 +++ b/include/xen/ioemu.h
-@@ -29,7 +29,9 @@
+@@ -29,7 +29,10 @@
   */
  #ifndef _XEN_IOEMU_H
  #define _XEN_IOEMU_H
@@ -856,13 +856,14 @@ index 95eb4e7..21ca898 100644
  
  int xen_ioemu_inject_msi(domid_t domid, uint64_t addr, uint32_t data);
 +int xen_ioemu_map_foreign_gfn_to_bfn(struct pv_iommu_op *ops, int count);
++int xen_ioemu_unmap_foreign_gfn_to_bfn(struct pv_iommu_op *ops, int count);
  
  #endif /* #ifndef _XEN_IOEMU_H */
 diff --git a/include/xen/swiotlb-xen.h b/include/xen/swiotlb-xen.h
 index ff66b40..5d39bf4 100644
 --- a/include/xen/swiotlb-xen.h
 +++ b/include/xen/swiotlb-xen.h
-@@ -10,4 +10,6 @@
+@@ -10,4 +10,6 @@ extern const struct dma_map_ops xen_swiotlb_dma_ops;
  extern u64
  xen_swiotlb_get_required_mask(struct device *dev);
  
@@ -873,7 +874,7 @@ diff --git a/kernel/dma/swiotlb.c b/kernel/dma/swiotlb.c
 index 4f8a6db..530b0c3 100644
 --- a/kernel/dma/swiotlb.c
 +++ b/kernel/dma/swiotlb.c
-@@ -64,7 +64,10 @@
+@@ -64,7 +64,10 @@ enum swiotlb_force swiotlb_force;
   * swiotlb_tbl_sync_single_*, to see if the memory was in fact allocated by this
   * API.
   */
@@ -905,7 +906,7 @@ index 46ba853..4962ac5 100644
  /*
   * Make /sys/kernel/notes give the raw contents of our kernel .notes section.
   */
-@@ -231,6 +240,7 @@ static ssize_t notes_read(struct file *filp, struct kobject *kobj,
+@@ -231,6 +240,7 @@ static struct attribute * kernel_attrs[] = {
  	&rcu_expedited_attr.attr,
  	&rcu_normal_attr.attr,
  #endif
