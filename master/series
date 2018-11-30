@@ -117,6 +117,8 @@ amd-mxgpu.patch
 0043-drm-i915-gvt-xengt-Fix-xengt-instance-destroy-error.patch
 0044-drm-i915-gvt-invalidate-old-ggtt-page-when-update-gg.patch
 0045-drm-i915-gvt-support-inconsecutive-partial-gtt-entry.patch
+# Local GVT-g patches
+set-XENMEM_get_mfn_from_pfn-hypercall-number.patch
 
 #
 # Performance optimizations
