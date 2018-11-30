@@ -85,6 +85,7 @@ gfs2-flush-workqueue-before-threadstop
 #
 # Debugging
 #
+coretemp-debug.patch
 
 #
 # ABI version
