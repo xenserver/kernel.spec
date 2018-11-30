@@ -55,3 +55,23 @@ index 10645c9bb7be..3e52c1ae7d32 100644
  	if (err < 0)
  		goto outdrv;
  	coretemp_hp_online = err;
+diff --git a/fs/sysfs/dir.c b/fs/sysfs/dir.c
+index feeae8081c22..8be06d0414cf 100644
+--- a/fs/sysfs/dir.c
++++ b/fs/sysfs/dir.c
+@@ -14,6 +14,7 @@
+ #include <linux/fs.h>
+ #include <linux/kobject.h>
+ #include <linux/slab.h>
++#include <linux/nmi.h>
+ #include "sysfs.h"
+ 
+ DEFINE_SPINLOCK(sysfs_symlink_target_lock);
+@@ -26,6 +27,7 @@ void sysfs_warn_dup(struct kernfs_node *parent, const char *name)
+ 	if (buf)
+ 		kernfs_path(parent, buf, PATH_MAX);
+ 
++	trigger_allbutself_cpu_backtrace();
+ 	pr_warn("cannot create duplicate filename '%s/%s'\n", buf, name);
+ 	dump_stack();
+ 
