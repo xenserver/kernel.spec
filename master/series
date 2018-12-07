@@ -1,6 +1,10 @@
 #
 # Backports from upstream
 #
+# f28c020fb488e1a8b87469812017044bef88aa2b (net tree)
+0001-net-restore-call-to-netdev_queue_numa_node_write-whe.patch
+# 867d0ad476db89a1e8af3f297af402399a54eea5 (net tree)
+0002-net-fix-XPS-static_key-accounting.patch
 
 #
 # Build system integration
@@ -30,7 +34,6 @@ CA-285778-emulex-nic-ip-hdr-len.patch
 cifs-Change-the-default-value-SecFlags-to-0x83.patch
 call-kexec-before-offlining-noncrashing-cpus.patch
 0001-Revert-rtc-cmos-Do-not-assume-irq-8-for-rtc-when-the.patch
-net-fix-xps_needed-mismatch.patch
 
 # x86
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
