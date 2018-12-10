@@ -1,5 +1,5 @@
 diff --git a/drivers/gpu/drm/i915/gvt/xengt.c b/drivers/gpu/drm/i915/gvt/xengt.c
-index 408d2fa84d40..11f610420271 100644
+index 408d2fa84d40..ee2a6bb4b778 100644
 --- a/drivers/gpu/drm/i915/gvt/xengt.c
 +++ b/drivers/gpu/drm/i915/gvt/xengt.c
 @@ -34,6 +34,7 @@
@@ -152,15 +152,16 @@ index 408d2fa84d40..11f610420271 100644
  	thread = kthread_run(xengt_emulation_thread, vgpu,
  			"xengt_emulation:%d", vm_id);
  	if (IS_ERR(thread))
-@@ -1756,6 +1871,7 @@ static void xengt_logd_add(struct xengt_hvm_dev *info, unsigned long gfn)
- static unsigned long xengt_gfn_to_pfn(unsigned long handle, unsigned long gfn)
+@@ -1772,6 +1887,8 @@ static unsigned long xengt_gfn_to_pfn(unsigned long handle, unsigned long gfn)
+ static int xengt_dma_map_guest_page(unsigned long handle, unsigned long gfn,
+ 			unsigned long size, dma_addr_t *dma_addr)
  {
- 	struct xengt_hvm_dev *info = (struct xengt_hvm_dev *)handle;
++	struct xengt_hvm_dev *info = (struct xengt_hvm_dev *)handle;
 +	struct gvt_dma *entry;
  	unsigned long pfn;
  
- 	if (!info)
-@@ -1782,12 +1898,31 @@ static int xengt_dma_map_guest_page(unsigned long handle, unsigned long gfn,
+ 	BUG_ON(size != PAGE_SIZE);
+@@ -1782,12 +1899,31 @@ static int xengt_dma_map_guest_page(unsigned long handle, unsigned long gfn,
  
  	*dma_addr = pfn << PAGE_SHIFT;
  
