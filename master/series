@@ -65,6 +65,7 @@ sunrpc-force-disconnect-on-connection-timeout.patch
 bonding-balance-slb.patch
 bridge-lock-fdb-after-garp.patch
 CP-13181-net-openvswitch-add-dropping-of-fip-and-lldp.patch
+CP-30097-prevent-ovs-vswitchd-kernel-warning.patch
 
 # In-kernel device emulator support
 xen-ioemu-inject-msi.patch
