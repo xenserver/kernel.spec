@@ -130,6 +130,7 @@ gvt-enforce-primary-class-id.patch
 gvt-use-xs-vgpu-type.patch
 xengt-pviommu-basic.patch
 xengt-pviommu-unmap.patch
+get_domctl_interface_version.patch
 
 #
 # Performance optimizations
