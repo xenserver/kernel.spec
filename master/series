@@ -13,9 +13,10 @@ kbuild-AFTER_LINK.patch
 commit-info.patch
 
 #
-# Blktap
+# Blktap / blkback
 #
 blktap2.patch
+blkback-kthread-pid.patch
 
 #
 # Local patches.
