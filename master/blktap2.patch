@@ -65,13 +65,14 @@ index 000000000000..6ea05a9b6bde
 +blktap-objs += sysfs.o
 diff --git a/drivers/block/blktap2/blktap.h b/drivers/block/blktap2/blktap.h
 new file mode 100644
-index 000000000000..df8365c5ced2
+index 000000000000..0b511e5b0f5b
 --- /dev/null
 +++ b/drivers/block/blktap2/blktap.h
-@@ -0,0 +1,183 @@
+@@ -0,0 +1,184 @@
 +#ifndef _BLKTAP_H_
 +#define _BLKTAP_H_
 +
++#include <linux/blk_types.h>
 +#include <linux/mm.h>
 +#include <linux/fs.h>
 +#include <linux/cdev.h>
@@ -232,7 +233,7 @@ index 000000000000..df8365c5ced2
 +int blktap_device_destroy(struct blktap *);
 +void blktap_device_destroy_sync(struct blktap *);
 +void blktap_device_run_queue(struct blktap *);
-+void blktap_device_end_request(struct blktap *, struct blktap_request *, int);
++void blktap_device_end_request(struct blktap *, struct blktap_request *, blk_status_t);
 +void blktap_device_start_queue(struct blktap *tap);
 +
 +int blktap_page_pool_init(struct kobject *);
@@ -581,10 +582,10 @@ index 000000000000..1c12d293fce7
 +MODULE_LICENSE("Dual BSD/GPL");
 diff --git a/drivers/block/blktap2/device.c b/drivers/block/blktap2/device.c
 new file mode 100644
-index 000000000000..f6033fc34d14
+index 000000000000..f23a88cba6d8
 --- /dev/null
 +++ b/drivers/block/blktap2/device.c
-@@ -0,0 +1,658 @@
+@@ -0,0 +1,656 @@
 +#include <linux/fs.h>
 +#include <linux/blkdev.h>
 +#include <linux/cdrom.h>
@@ -749,35 +750,33 @@ index 000000000000..f6033fc34d14
 +	blk_start_request(rq);
 +}
 +
-+/* NB. err == 0 indicates success, failures < 0 */
-+
 +static inline void
-+__blktap_end_queued_rq(struct request *rq, int err)
++__blktap_end_queued_rq(struct request *rq, blk_status_t status)
 +{
 +	blk_start_request(rq);
-+	__blk_end_request(rq, err, blk_rq_bytes(rq));
++	__blk_end_request(rq, status, blk_rq_bytes(rq));
 +}
 +
 +static inline void
-+__blktap_end_rq(struct request *rq, int err)
++__blktap_end_rq(struct request *rq, blk_status_t status)
 +{
-+	__blk_end_request(rq, err, blk_rq_bytes(rq));
++	__blk_end_request(rq, status, blk_rq_bytes(rq));
 +}
 +
 +static inline void
-+blktap_end_rq(struct request *rq, int err)
++blktap_end_rq(struct request *rq, blk_status_t status)
 +{
 +	struct request_queue *q = rq->q;
 +
 +	spin_lock_irq(q->queue_lock);
-+	__blktap_end_rq(rq, err);
++	__blktap_end_rq(rq, status);
 +	spin_unlock_irq(q->queue_lock);
 +}
 +
 +void
 +blktap_device_end_request(struct blktap *tap,
 +			  struct blktap_request *request,
-+			  int error)
++			  blk_status_t status)
 +{
 +	struct blktap_device *tapdev = &tap->device;
 +	struct request *rq = request->rq;
@@ -787,10 +786,10 @@ index 000000000000..f6033fc34d14
 +	blktap_ring_free_request(tap, request);
 +
 +	dev_dbg(disk_to_dev(tapdev->gd),
-+		"end_request: op=%d error=%d bytes=%d\n",
-+		rq_data_dir(rq), error, blk_rq_bytes(rq));
++		"end_request: op=%d status=%u bytes=%d\n",
++		rq_data_dir(rq), status, blk_rq_bytes(rq));
 +
-+	blktap_end_rq(rq, error);
++	blktap_end_rq(rq, status);
 +}
 +
 +int
@@ -888,7 +887,7 @@ index 000000000000..f6033fc34d14
 +			break;
 +
 +		if (blk_rq_is_passthrough(rq)) {
-+			__blktap_end_queued_rq(rq, -EOPNOTSUPP);
++			__blktap_end_queued_rq(rq, BLK_STS_NOTSUPP);
 +			continue;
 +		}
 +
@@ -907,7 +906,7 @@ index 000000000000..f6033fc34d14
 +		__blktap_dequeue_rq(rq);
 +
 +		if (unlikely(err))
-+			__blktap_end_rq(rq, err);
++			__blktap_end_rq(rq, errno_to_blk_status(err));
 +	} while (1);
 +
 +	spin_unlock_irq(&tapdev->lock);
@@ -1065,7 +1064,7 @@ index 000000000000..f6033fc34d14
 +		if (!rq)
 +			break;
 +
-+		__blktap_end_queued_rq(rq, -EIO);
++		__blktap_end_queued_rq(rq, BLK_STS_IOERR);
 +	} while (1);
 +
 +	spin_unlock_irq(&tapdev->lock);
@@ -1723,10 +1722,10 @@ index 000000000000..f38d5866bd68
 +}
 diff --git a/drivers/block/blktap2/ring.c b/drivers/block/blktap2/ring.c
 new file mode 100644
-index 000000000000..a3fe046046fa
+index 000000000000..06a54d54a675
 --- /dev/null
 +++ b/drivers/block/blktap2/ring.c
-@@ -0,0 +1,586 @@
+@@ -0,0 +1,587 @@
 +
 +#include <linux/device.h>
 +#include <linux/signal.h>
@@ -1752,25 +1751,26 @@ index 000000000000..a3fe046046fa
 +{
 +	struct blktap_ring *ring = &tap->ring;
 +	struct blktap_request *request;
-+	int usr_idx, err;
++	int usr_idx;
++	blk_status_t status;
 +
 +	request = NULL;
 +
 +	usr_idx = rsp->id;
 +	if (usr_idx < 0 || usr_idx >= BLKTAP_RING_SIZE) {
-+		err = -ERANGE;
++		status = BLK_STS_IOERR;
 +		goto invalid;
 +	}
 +
 +	request = ring->pending[usr_idx];
 +
 +	if (!request) {
-+		err = -ESRCH;
++		status = BLK_STS_IOERR;
 +		goto invalid;
 +	}
 +
 +	if (rsp->operation != request->operation) {
-+		err = -EINVAL;
++		status = BLK_STS_IOERR;
 +		goto invalid;
 +	}
 +
@@ -1778,17 +1778,17 @@ index 000000000000..a3fe046046fa
 +		"request %d [%p] response: %d\n",
 +		request->usr_idx, request, rsp->status);
 +
-+	err = rsp->status == BLKTAP_RSP_OKAY ? 0 : -EIO;
++	status = rsp->status == BLKTAP_RSP_OKAY ? BLK_STS_OK : BLK_STS_IOERR;
 +end_request:
-+	blktap_device_end_request(tap, request, err);
++	blktap_device_end_request(tap, request, status);
 +	return;
 +
 +invalid:
 +	dev_warn(ring->dev,
-+		 "invalid response, idx:%d status:%d op:%d/%d: err %d\n",
++		 "invalid response, idx:%d status:%d op:%d/%d: status %u\n",
 +		 usr_idx, rsp->status,
 +		 rsp->operation, request->operation,
-+		 err);
++		 status);
 +	if (request)
 +		goto end_request;
 +}
@@ -1834,7 +1834,7 @@ index 000000000000..a3fe046046fa
 +		if (!request)
 +			continue;
 +
-+		blktap_device_end_request(tap, request, -EIO);
++		blktap_device_end_request(tap, request, BLK_STS_IOERR);
 +	}
 +}
 +
