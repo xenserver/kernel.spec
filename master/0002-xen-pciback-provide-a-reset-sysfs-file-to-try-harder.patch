@@ -23,7 +23,7 @@ this.
 
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
 diff --git a/drivers/xen/xen-pciback/pci_stub.c b/drivers/xen/xen-pciback/pci_stub.c
-index 59661db144e5..41b037aa9a89 100644
+index 59661db144e5..39ac53107bba 100644
 --- a/drivers/xen/xen-pciback/pci_stub.c
 +++ b/drivers/xen/xen-pciback/pci_stub.c
 @@ -17,6 +17,7 @@
@@ -177,18 +177,20 @@ index 59661db144e5..41b037aa9a89 100644
  		pci_restore_state(dev);
  	}
  	/* Now disable the device (this also ensures some private device
-@@ -426,6 +536,10 @@ static int pcistub_init_device(struct pci_dev *dev)
+@@ -426,6 +536,12 @@ static int pcistub_init_device(struct pci_dev *dev)
  	dev_dbg(&dev->dev, "reset device\n");
  	xen_pcibk_reset_device(dev);
  
 +	err = pcistub_try_create_reset_file(dev);
-+	if (err < 0)
++	if (err < 0) {
++		pci_load_and_free_saved_state(dev, &dev_data->pci_saved_state);
 +		goto config_release;
++	}
 +
  	pci_set_dev_assigned(dev);
  	return 0;
  
-@@ -603,6 +717,8 @@ static void pcistub_remove(struct pci_dev *dev)
+@@ -603,6 +719,8 @@ static void pcistub_remove(struct pci_dev *dev)
  
  	dev_dbg(&dev->dev, "removing\n");
  
