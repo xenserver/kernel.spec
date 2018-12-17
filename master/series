@@ -1,10 +1,6 @@
 #
 # Backports from upstream
 #
-# f28c020fb488e1a8b87469812017044bef88aa2b (net tree)
-0001-net-restore-call-to-netdev_queue_numa_node_write-whe.patch
-# 867d0ad476db89a1e8af3f297af402399a54eea5 (net tree)
-0002-net-fix-XPS-static_key-accounting.patch
 
 #
 # Build system integration
@@ -46,7 +42,6 @@ Revert-scsi-libfc-Add-WARN_ON-when-deleting-rports.patch
 
 # Balloon memory hotplug
 xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
-0001-Revert-xen-balloon-Mark-unallocated-host-memory-as-U.patch
 
 # PCI / pciback
 0002-xen-pciback-provide-a-reset-sysfs-file-to-try-harder.patch

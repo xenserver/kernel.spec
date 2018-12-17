@@ -1,16 +1,16 @@
 diff --git a/Makefile b/Makefile
-index c8fe567f18ab..b883276d236e 100644
+index 36d9de4..1183f59 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -1,8 +1,9 @@
  # SPDX-License-Identifier: GPL-2.0
  VERSION = 4
  PATCHLEVEL = 19
--SUBLEVEL = 8
+-SUBLEVEL = 10
 -EXTRAVERSION =
 +SUBLEVEL = 0
 +EXTRAVERSION = +0
-+STABLE_SUBLEVEL = 8
++STABLE_SUBLEVEL = 10
  NAME = "People's Front"
  
  # *DOCUMENTATION*
