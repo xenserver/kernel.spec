@@ -1,6 +1,10 @@
 #
 # Backports from upstream
 #
+# 907ec5fca3dc38d37737de826f06f25b063aa08e (4.20-rc1)
+0001-mm-zero-remaining-unavailable-struct-pages.patch
+# ec393a0f014eaf688a3dbe8c8a4cbb52d7f535f9 (4.20-rc1)
+0002-mm-return-zero_resv_unavail-optimization.patch
 
 #
 # Build system integration
@@ -32,6 +36,7 @@ cifs-Change-the-default-value-SecFlags-to-0x83.patch
 call-kexec-before-offlining-noncrashing-cpus.patch
 0001-Revert-rtc-cmos-Do-not-assume-irq-8-for-rtc-when-the.patch
 Revert-scsi-libfc-Add-WARN_ON-when-deleting-rports.patch
+mm-zero-last-section-tail.patch
 
 # x86
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
