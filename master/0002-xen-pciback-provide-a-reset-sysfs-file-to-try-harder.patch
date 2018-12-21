@@ -23,7 +23,7 @@ this.
 
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
 diff --git a/drivers/xen/xen-pciback/pci_stub.c b/drivers/xen/xen-pciback/pci_stub.c
-index 59661db144e5..39ac53107bba 100644
+index 59661db144e5..d2a8d4a56076 100644
 --- a/drivers/xen/xen-pciback/pci_stub.c
 +++ b/drivers/xen/xen-pciback/pci_stub.c
 @@ -17,6 +17,7 @@
@@ -128,7 +128,7 @@ index 59661db144e5..39ac53107bba 100644
 +	int ret;
 +
 +	/* Already have a per-function reset? */
-+	if (pci->reset_fn)
++	if (pci_probe_reset_function(pci) == 0)
 +		return 0;
 +
 +	ret = device_create_file(dev, &dev_attr_reset);
