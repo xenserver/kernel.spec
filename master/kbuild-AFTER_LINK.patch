@@ -11,7 +11,7 @@ Upstream-status: ??
 
 Signed-off-by: Roland McGrath <roland@redhat.com>
 diff --git a/arch/arm64/kernel/vdso/Makefile b/arch/arm64/kernel/vdso/Makefile
-index b215c71..e18cd2a 100644
+index b215c712d897..e18cd2a3ea53 100644
 --- a/arch/arm64/kernel/vdso/Makefile
 +++ b/arch/arm64/kernel/vdso/Makefile
 @@ -55,7 +55,8 @@ $(obj-vdso): %.o: %.S FORCE
@@ -25,7 +25,7 @@ index b215c71..e18cd2a 100644
        cmd_vdsoas = $(CC) $(a_flags) -c -o $@ $<
  
 diff --git a/arch/powerpc/kernel/vdso32/Makefile b/arch/powerpc/kernel/vdso32/Makefile
-index 50112d4..cca42ab 100644
+index 50112d4473bb..cca42ab6bc30 100644
 --- a/arch/powerpc/kernel/vdso32/Makefile
 +++ b/arch/powerpc/kernel/vdso32/Makefile
 @@ -52,7 +52,8 @@ $(obj-vdso32): %.o: %.S FORCE
@@ -39,7 +39,7 @@ index 50112d4..cca42ab 100644
        cmd_vdso32as = $(VDSOCC) $(a_flags) $(CC32FLAGS) -c -o $@ $<
  
 diff --git a/arch/powerpc/kernel/vdso64/Makefile b/arch/powerpc/kernel/vdso64/Makefile
-index 69cecb3..5769131 100644
+index 69cecb346269..5769131eaf61 100644
 --- a/arch/powerpc/kernel/vdso64/Makefile
 +++ b/arch/powerpc/kernel/vdso64/Makefile
 @@ -34,7 +34,8 @@ $(obj)/%.so: $(obj)/%.so.dbg FORCE
@@ -53,7 +53,7 @@ index 69cecb3..5769131 100644
  # install commands for the unstripped file
  quiet_cmd_vdso_install = INSTALL $@
 diff --git a/arch/s390/kernel/vdso32/Makefile b/arch/s390/kernel/vdso32/Makefile
-index 04dd3e2..ac9e56e 100644
+index 04dd3e2c3bd9..ac9e56e5ccf9 100644
 --- a/arch/s390/kernel/vdso32/Makefile
 +++ b/arch/s390/kernel/vdso32/Makefile
 @@ -50,7 +50,8 @@ $(obj-vdso32): %.o: %.S FORCE
@@ -67,7 +67,7 @@ index 04dd3e2..ac9e56e 100644
        cmd_vdso32as = $(CC) $(a_flags) -c -o $@ $<
  
 diff --git a/arch/s390/kernel/vdso64/Makefile b/arch/s390/kernel/vdso64/Makefile
-index ddebc26..87def94 100644
+index ddebc26cd949..87def94a520b 100644
 --- a/arch/s390/kernel/vdso64/Makefile
 +++ b/arch/s390/kernel/vdso64/Makefile
 @@ -50,7 +50,8 @@ $(obj-vdso64): %.o: %.S FORCE
@@ -81,7 +81,7 @@ index ddebc26..87def94 100644
        cmd_vdso64as = $(CC) $(a_flags) -c -o $@ $<
  
 diff --git a/arch/x86/entry/vdso/Makefile b/arch/x86/entry/vdso/Makefile
-index 141d415..771cc7e 100644
+index c3d7ccd25381..7c03993ea881 100644
 --- a/arch/x86/entry/vdso/Makefile
 +++ b/arch/x86/entry/vdso/Makefile
 @@ -167,8 +167,9 @@ $(obj)/vdso32.so.dbg: FORCE \
@@ -95,9 +95,9 @@ index 141d415..771cc7e 100644
 +		sh $(srctree)/$(src)/checkundef.sh '$(NM)' '$@'
  
  VDSO_LDFLAGS = -shared $(call ld-option, --hash-style=both) \
- 	$(call ld-option, --build-id) -Bsymbolic
+ 	$(call ld-option, --build-id) $(call ld-option, --eh-frame-hdr) \
 diff --git a/scripts/link-vmlinux.sh b/scripts/link-vmlinux.sh
-index c8cf453..ee9c4d8 100755
+index c8cf45362bd6..ee9c4d8e1ddf 100755
 --- a/scripts/link-vmlinux.sh
 +++ b/scripts/link-vmlinux.sh
 @@ -112,6 +112,10 @@ vmlinux_link()
