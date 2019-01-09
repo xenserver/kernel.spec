@@ -144,6 +144,7 @@ gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
 CA-298691__use_schedule_timeout_in_find_insert_glock
 gfs2-flush-workqueue-before-threadstop
+gfs2-add-inode-blocks-assert
 
 #
 # Debugging
