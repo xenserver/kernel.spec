@@ -5,6 +5,32 @@
 0001-mm-zero-remaining-unavailable-struct-pages.patch
 # ec393a0f014eaf688a3dbe8c8a4cbb52d7f535f9 (4.20-rc1)
 0002-mm-return-zero_resv_unavail-optimization.patch
+# ee75fa2ae0e23f575630923bc598e7dedbb8b21c (4.20-rc1)
+0001-mtip32xx-fully-switch-to-the-generic-DMA-API.patch
+# 698b53b3119c45a59eef10b516d780b3e9a5402d (4.20-rc1)
+0002-mtip32xx-clean-an-indentation-issue-remove-extraneou.patch
+# b5fa0e9ec997031083a76972d2ee0e8db671420a (5.0-rc1)
+0003-mtip32xx-move-the-blk_rq_map_sg-call-to-mtip_hw_subm.patch
+# 10966fa13855c5c64444bb01a97b86158e63267c (5.0-rc1)
+0004-mtip32xx-merge-mtip_submit_request-into-mtip_queue_r.patch
+# 81e66174ab0aad0bfb3d69abb334b0402fb25df4 (5.0-rc1)
+0005-mtip32xx-return-a-blk_status_t-from-mtip_send_trim.patch
+# 449a15d9e49a566a38481e51a21360c7d91a9c77 (5.0-rc1)
+0006-mtip32xx-remove-__force_bit2int.patch
+# 643b5f68d0f9b5a269ebbcc9f0e6c658b41b864e (5.0-rc1)
+0007-mtip32xx-add-missing-endianess-annotations-on-struct.patch
+# 7bbf118f3b15682f79eee52c3eb96a13a71372c0 (5.0-rc1)
+0008-mtip32xx-remove-mtip_init_cmd_header.patch
+# 55c7bc37e05b5f7593b76d1c74e254b996b73d1a (5.0-rc1)
+0009-mtip32xx-remove-mtip_get_int_command.patch
+# d85cb20453bc98da47ab4393a1a05afcafb39a0f (5.0-rc1)
+0010-mtip32xx-don-t-use-req-special.patch
+# 27d420bc475e68c85d567d96caf215999d76fd16 (5.0-rc1)
+0011-mtip32xxx-use-for_each_sg.patch
+# e4025e46f093d4549d3043c2c54d444cec480d2b (5.0-rc1)
+0012-mtip32xx-avoid-using-semaphores.patch
+# 4ba09f69e20d0a768d91277847ddbd31f476590e (5.0-rc1)
+0013-mtip32xx-use-BLK_STS_DEV_RESOURCE-for-device-resourc.patch
 
 #
 # Build system integration
