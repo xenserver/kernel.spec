@@ -71,9 +71,6 @@ Revert-scsi-libfc-Add-WARN_ON-when-deleting-rports.patch
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
 0002-x86-xen-correct-dma_get_required_mask-for-Xen-PV-gue.patch
 
-0001-x86-mm-fix-gaurd-hole-handling.patch
-0002-x86-dump_pagetables-Fix-LDT-remap-address-marker.patch
-
 # Balloon memory hotplug
 xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
 
