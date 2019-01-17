@@ -180,7 +180,6 @@ gfs2-debug-rgrp-sweep
 #
 # Debugging
 #
-coretemp-debug.patch
 
 #
 # ABI version
