@@ -1,8 +1,8 @@
 diff --git a/drivers/gpu/drm/i915/gvt/xengt.c b/drivers/gpu/drm/i915/gvt/xengt.c
-index 0544744..1a7f21a 100644
+index 0544744..6fbbf2d 100644
 --- a/drivers/gpu/drm/i915/gvt/xengt.c
 +++ b/drivers/gpu/drm/i915/gvt/xengt.c
-@@ -1584,23 +1584,23 @@ static void xengt_logd_destroy(struct xengt_hvm_dev *info)
+@@ -1584,23 +1584,22 @@ static void xengt_logd_destroy(struct xengt_hvm_dev *info)
  
  void xengt_instance_destroy(struct intel_vgpu *vgpu)
  {
@@ -14,8 +14,6 @@ index 0544744..1a7f21a 100644
 -		info = (struct xengt_hvm_dev *)vgpu->handle;
 -		intel_gvt_ops->vgpu_deactivate(vgpu);
 -		intel_gvt_ops->vgpu_destroy(vgpu);
-+	intel_gvt_ops->vgpu_deactivate(vgpu);
-+
 +	if (info) {
 +		info->vgpu = NULL;
 +		info->on_destroy = true;
@@ -23,6 +21,7 @@ index 0544744..1a7f21a 100644
 +			kthread_stop(info->emulation_thread);
  	}
  
++	intel_gvt_ops->vgpu_release(vgpu);
 +	intel_gvt_ops->vgpu_destroy(vgpu);
 +
  	if (info == NULL)
