@@ -33,8 +33,6 @@
 0013-mtip32xx-use-BLK_STS_DEV_RESOURCE-for-device-resourc.patch
 # a9b42bfed154fc9b3cb493aaa81554b6d6ae711f (cifs-2.6/for-next)
 0001-cifs-Limit-memory-used-by-lock-request-calls-to-a-pa.patch
-# 9359dcbd437b0479fc40beea3cdb7a6b5758fb9e (cifs-2.6/for-next)
-0002-cifs-Fix-potential-OOB-access-of-lock-element-array.patch
 # 5268c8f39e0efef81af2aaed160272d9eb507beb
 0001-always-clear-the-X2APIC_ENABLE-bit-for-PV-guest.patch
 
