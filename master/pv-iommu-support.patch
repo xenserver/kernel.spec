@@ -10,21 +10,21 @@ index 4028744..9ba479e 100644
  #include <xen/interface/platform.h>
  #include <xen/interface/xen-mca.h>
  
-@@ -322,6 +323,12 @@ HYPERVISOR_multicall(void *call_list, uint32_t nr_calls)
+@@ -321,6 +322,12 @@ HYPERVISOR_multicall(void *call_list, uint32_t nr_calls)
+ 	return _hypercall2(int, multicall, call_list, nr_calls);
  }
  
- static inline int
++static inline int
 +HYPERVISOR_iommu_op(void *uop, unsigned int count)
 +{
 +       return _hypercall2(int, iommu_op, uop, count);
 +}
 +
-+static inline int
+ static inline int
  HYPERVISOR_update_va_mapping(unsigned long va, pte_t new_val,
  			     unsigned long flags)
- {
 diff --git a/arch/x86/xen/pci-swiotlb-xen.c b/arch/x86/xen/pci-swiotlb-xen.c
-index 37c6056..125cc0f7 100644
+index 37c6056..125cc0f 100644
 --- a/arch/x86/xen/pci-swiotlb-xen.c
 +++ b/arch/x86/xen/pci-swiotlb-xen.c
 @@ -2,21 +2,232 @@
@@ -887,26 +887,28 @@ index 4f8a6db..530b0c3 100644
  /*
   * The number of IO TLB blocks (in groups of 64) between io_tlb_start and
 diff --git a/kernel/ksysfs.c b/kernel/ksysfs.c
-index 46ba853..4962ac5 100644
+index 46ba853..c0b63ab 100644
 --- a/kernel/ksysfs.c
 +++ b/kernel/ksysfs.c
-@@ -184,6 +184,15 @@ static ssize_t rcu_normal_store(struct kobject *kobj,
+@@ -184,6 +184,17 @@ static ssize_t rcu_normal_store(struct kobject *kobj,
  KERNEL_ATTR_RW(rcu_normal);
  #endif /* #ifndef CONFIG_TINY_RCU */
  
++extern dma_addr_t pv_iommu_1_to_1_offset;
 +extern bool pv_iommu_1_to_1_setup_complete;
 +
 +static ssize_t pv_iommu_ready_show(struct kobject *kobj,
 +				  struct kobj_attribute *attr, char *buf)
 +{
-+	return sprintf(buf, "%u\n", pv_iommu_1_to_1_setup_complete);
++	return sprintf(buf, "%u\n", !pv_iommu_1_to_1_offset ||
++                       pv_iommu_1_to_1_setup_complete);
 +}
 +KERNEL_ATTR_RO(pv_iommu_ready);
 +
  /*
   * Make /sys/kernel/notes give the raw contents of our kernel .notes section.
   */
-@@ -231,6 +240,7 @@ static struct attribute * kernel_attrs[] = {
+@@ -231,6 +242,7 @@ static struct attribute * kernel_attrs[] = {
  	&rcu_expedited_attr.attr,
  	&rcu_normal_attr.attr,
  #endif
