@@ -161,6 +161,7 @@ xengt-pviommu-basic.patch
 xengt-pviommu-unmap.patch
 get_domctl_interface_version.patch
 xengt-fix-shutdown-failures.patch
+xengt-i915-gem-vgtbuffer.patch
 
 #
 # Performance optimizations
