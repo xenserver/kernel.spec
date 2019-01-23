@@ -74,6 +74,7 @@ call-kexec-before-offlining-noncrashing-cpus.patch
 Revert-scsi-libfc-Add-WARN_ON-when-deleting-rports.patch
 0001-acpi-apei-Fix-possible-out-of-bounds-access-to-BERT-.patch
 0002-efi-cper-Fix-possible-out-of-bounds-access.patch
+CA-307342-libfc-free-skb-for-invalid-flogi-resp.patch
 
 # x86
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
