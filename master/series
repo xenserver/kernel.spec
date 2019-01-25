@@ -409,6 +409,7 @@ xsa270.patch # xen-netback: fix input validation in xenvif_set_hash_mapping()
 0001-x86-entry-64-Remove-ebx-handling-from-error_entry-ex.patch # XSA-274
 0001-Revert-net-increase-fragment-memory-usage-limits.patch
 xlinksettings-compat.patch
+CA-307342-libfc-free-skb-for-invalid-flogi-resp.patch
 
 # L1TF mitigations
 0003-x86-speculation-l1tf-Change-order-of-offset-type-in-.patch
