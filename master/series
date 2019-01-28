@@ -175,6 +175,9 @@ net-core__order-3_frag_allocator_causes_swiotlb_bouncing_under_xen.patch
 idle_cpu-return-0-during-softirq.patch
 default-xen-swiotlb-size-128MiB.patch
 
+# DLM fixes
+dlm_handle_uevent_erestartsys.patch
+
 # GFS2 performance improvements
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
