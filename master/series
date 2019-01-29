@@ -179,13 +179,14 @@ default-xen-swiotlb-size-128MiB.patch
 # DLM fixes
 dlm_handle_uevent_erestartsys.patch
 
-# GFS2 performance improvements
+# GFS2
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
 CA-298691__use_schedule_timeout_in_find_insert_glock
 gfs2-flush-workqueue-before-threadstop
 gfs2-add-inode-blocks-assert
 gfs2-debug-rgrp-sweep
+gfs2-Fix-occasional-glock-use-after-free.patch
 
 #
 # Debugging
