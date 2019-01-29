@@ -35,6 +35,12 @@
 0001-cifs-Limit-memory-used-by-lock-request-calls-to-a-pa.patch
 # 5268c8f39e0efef81af2aaed160272d9eb507beb
 0001-always-clear-the-X2APIC_ENABLE-bit-for-PV-guest.patch
+# 1669907e3d1abfa3f7586e2d55dbbc117b5adba2 (5.0-rc1)
+0001-xen-pciback-Check-dev_data-before-using-it.patch
+# 04a4af334b971814eedf4e4a413343ad3287d9a9 (5.0-rc3)
+0001-openvswitch-Avoid-OOB-read-when-parsing-flow-nlattrs.patch
+# 6c57f0458022298e4da1729c67bd33ce41c14e7a (5.0-rc3)
+0001-net-Fix-usage-of-pskb_trim_rcsum.patch
 
 #
 # Build system integration
@@ -66,8 +72,6 @@ cifs-Change-the-default-value-SecFlags-to-0x83.patch
 call-kexec-before-offlining-noncrashing-cpus.patch
 0001-Revert-rtc-cmos-Do-not-assume-irq-8-for-rtc-when-the.patch
 Revert-scsi-libfc-Add-WARN_ON-when-deleting-rports.patch
-ovs-flow-netlink-len.patch
-0001-net-Fix-usage-of-pskb_trim_rcsum.patch
 0001-acpi-apei-Fix-possible-out-of-bounds-access-to-BERT-.patch
 0002-efi-cper-Fix-possible-out-of-bounds-access.patch
 
@@ -84,7 +88,6 @@ xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
 pciback-disable-root-port-aer.patch
 pciback-mask-root-port-comp-timeout.patch
 no-flr-quirk.patch
-pciback-check-dev_data.patch
 revert-PCI-Probe-for-device-reset-support-during-enumeration.patch
 
 # Netback

@@ -23,7 +23,7 @@ this.
 
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
 diff --git a/drivers/xen/xen-pciback/pci_stub.c b/drivers/xen/xen-pciback/pci_stub.c
-index 59661db144e5..d2a8d4a56076 100644
+index 097410a..9016d40 100644
 --- a/drivers/xen/xen-pciback/pci_stub.c
 +++ b/drivers/xen/xen-pciback/pci_stub.c
 @@ -17,6 +17,7 @@
@@ -34,7 +34,7 @@ index 59661db144e5..d2a8d4a56076 100644
  #include <xen/events.h>
  #include <asm/xen/pci.h>
  #include <asm/xen/hypervisor.h>
-@@ -65,6 +66,114 @@ static LIST_HEAD(pcistub_devices);
+@@ -65,6 +66,114 @@ struct pcistub_device {
  static int initialize_devices;
  static LIST_HEAD(seized_devices);
  
@@ -156,10 +156,10 @@ index 59661db144e5..d2a8d4a56076 100644
 -	__pci_reset_function_locked(dev);
 +	__pcistub_reset_function(psdev->dev);
 +
- 	if (pci_load_and_free_saved_state(dev, &dev_data->pci_saved_state))
+ 	if (dev_data &&
+ 	    pci_load_and_free_saved_state(dev, &dev_data->pci_saved_state))
  		dev_info(&dev->dev, "Could not reload PCI state\n");
- 	else
-@@ -283,7 +393,7 @@ void pcistub_put_pci_dev(struct pci_dev *dev)
+@@ -284,7 +394,7 @@ void pcistub_put_pci_dev(struct pci_dev *dev)
  	 * (so it's ready for the next domain)
  	 */
  	device_lock_assert(&dev->dev);
@@ -168,7 +168,7 @@ index 59661db144e5..d2a8d4a56076 100644
  
  	dev_data = pci_get_drvdata(dev);
  	ret = pci_load_saved_state(dev, dev_data->pci_saved_state);
-@@ -417,7 +527,7 @@ static int pcistub_init_device(struct pci_dev *dev)
+@@ -418,7 +528,7 @@ static int pcistub_init_device(struct pci_dev *dev)
  		dev_err(&dev->dev, "Could not store PCI conf saved state!\n");
  	else {
  		dev_dbg(&dev->dev, "resetting (FLR, D3, etc) the device\n");
@@ -177,7 +177,7 @@ index 59661db144e5..d2a8d4a56076 100644
  		pci_restore_state(dev);
  	}
  	/* Now disable the device (this also ensures some private device
-@@ -426,6 +536,12 @@ static int pcistub_init_device(struct pci_dev *dev)
+@@ -427,6 +537,12 @@ static int pcistub_init_device(struct pci_dev *dev)
  	dev_dbg(&dev->dev, "reset device\n");
  	xen_pcibk_reset_device(dev);
  
@@ -190,7 +190,7 @@ index 59661db144e5..d2a8d4a56076 100644
  	pci_set_dev_assigned(dev);
  	return 0;
  
-@@ -603,6 +719,8 @@ static void pcistub_remove(struct pci_dev *dev)
+@@ -604,6 +720,8 @@ static void pcistub_remove(struct pci_dev *dev)
  
  	dev_dbg(&dev->dev, "removing\n");
  
@@ -200,7 +200,7 @@ index 59661db144e5..d2a8d4a56076 100644
  
  	xen_pcibk_config_quirk_release(dev);
 diff --git a/drivers/xen/xen-pciback/pciback.h b/drivers/xen/xen-pciback/pciback.h
-index 263c059bff90..1a92ec40d29b 100644
+index 263c059..1a92ec4 100644
 --- a/drivers/xen/xen-pciback/pciback.h
 +++ b/drivers/xen/xen-pciback/pciback.h
 @@ -44,6 +44,7 @@ struct xen_pcibk_device {
