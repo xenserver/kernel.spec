@@ -106,6 +106,9 @@ xen-ioemu-inject-msi.patch
 pv-iommu-support.patch
 kexec-reserve-crashkernel-region.patch
 
+# SWIOTLB
+0001-xen-swiotlb-rework-early-repeat-code.patch
+
 #
 # Intel GVT-g Support
 #
