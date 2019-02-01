@@ -14,7 +14,7 @@ region while halving the memory requirements.
 
 Signed-off-by: Sergey Dyasli <sergey.dyasli@citrix.com>
 diff --git a/drivers/xen/swiotlb-xen.c b/drivers/xen/swiotlb-xen.c
-index b0829c9163fb..37e0a432afc4 100644
+index b0829c9163fb..4a202367aca4 100644
 --- a/drivers/xen/swiotlb-xen.c
 +++ b/drivers/xen/swiotlb-xen.c
 @@ -144,7 +144,8 @@ static int is_xen_swiotlb_buffer(dma_addr_t dma_addr)
@@ -51,7 +51,7 @@ index b0829c9163fb..37e0a432afc4 100644
  	int rc = -ENOMEM;
  	enum xen_swiotlb_err m_ret = XEN_SWIOTLB_UNKNOWN;
  	unsigned int repeat = 3;
-@@ -244,10 +248,26 @@ int __ref xen_swiotlb_init(int verbose, bool early)
+@@ -244,10 +248,28 @@ int __ref xen_swiotlb_init(int verbose, bool early)
  	 */
  	rc = xen_swiotlb_fixup(xen_io_tlb_start,
  			       bytes,
@@ -61,6 +61,7 @@ index b0829c9163fb..37e0a432afc4 100644
  	if (rc) {
 -		if (early)
 +		if (early) {
++			unsigned long orig_bytes = bytes;
 +			while (repeat-- > 0) {
 +				xen_io_tlb_nslabs = max(1024UL, /* Min is 2MB */
 +						      (xen_io_tlb_nslabs >> 1));
@@ -68,10 +69,11 @@ index b0829c9163fb..37e0a432afc4 100644
 +				     (xen_io_tlb_nslabs << IO_TLB_SHIFT) >> 20);
 +				bytes = xen_set_nslabs(xen_io_tlb_nslabs);
 +				order = get_order(xen_io_tlb_nslabs << IO_TLB_SHIFT);
++				xen_io_tlb_end = xen_io_tlb_start + bytes;
 +				if (contig_pages >= (1ul << order)) {
 +					/* Enough pages were made contiguous */
 +					free_bootmem(__pa(xen_io_tlb_start + bytes),
-+						     PAGE_ALIGN(bytes));
++						     PAGE_ALIGN(orig_bytes - bytes));
 +					goto fixup_done;
 +				}
 +			}
@@ -80,7 +82,7 @@ index b0829c9163fb..37e0a432afc4 100644
  		else {
  			free_pages((unsigned long)xen_io_tlb_start, order);
  			xen_io_tlb_start = NULL;
-@@ -255,6 +275,7 @@ int __ref xen_swiotlb_init(int verbose, bool early)
+@@ -255,6 +277,7 @@ int __ref xen_swiotlb_init(int verbose, bool early)
  		m_ret = XEN_SWIOTLB_EFIXUP;
  		goto error;
  	}
@@ -88,7 +90,7 @@ index b0829c9163fb..37e0a432afc4 100644
  	start_dma_addr = xen_virt_to_bus(xen_io_tlb_start);
  	if (early) {
  		if (swiotlb_init_with_tbl(xen_io_tlb_start, xen_io_tlb_nslabs,
-@@ -269,7 +290,7 @@ int __ref xen_swiotlb_init(int verbose, bool early)
+@@ -269,7 +292,7 @@ int __ref xen_swiotlb_init(int verbose, bool early)
  
  	return rc;
  error:
