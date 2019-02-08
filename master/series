@@ -58,7 +58,6 @@ blkback-kthread-pid.patch
 tg3-alloc-repeat.patch
 dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
 map-1MiB-1-1.patch
-restricted-privcmd.patch
 disable-EFI-Properties-table-for-Xen.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
