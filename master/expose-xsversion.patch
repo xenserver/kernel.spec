@@ -1,0 +1,96 @@
+diff --git a/fs/proc/version.c b/fs/proc/version.c
+index d2154eb..3bd7284 100644
+--- a/fs/proc/version.c
++++ b/fs/proc/version.c
+@@ -14,11 +14,22 @@ static int version_proc_show(struct seq_file *m, void *v)
+ 	return 0;
+ }
+ 
++static int xsversion_proc_show(struct seq_file *m, void *v)
++{
++   seq_printf(m, xs_proc_banner);
++   return 0;
++}
++
+ static int version_proc_open(struct inode *inode, struct file *file)
+ {
+ 	return single_open(file, version_proc_show, NULL);
+ }
+ 
++static int xsversion_proc_open(struct inode *inode, struct file *file)
++{
++	return single_open(file, xsversion_proc_show, NULL);
++}
++
+ static const struct file_operations version_proc_fops = {
+ 	.open		= version_proc_open,
+ 	.read		= seq_read,
+@@ -26,9 +37,18 @@ static const struct file_operations version_proc_fops = {
+ 	.release	= single_release,
+ };
+ 
++static const struct file_operations xsversion_proc_fops = {
++	.open		= xsversion_proc_open,
++	.read		= seq_read,
++	.llseek		= seq_lseek,
++	.release	= single_release,
++};
++
+ static int __init proc_version_init(void)
+ {
+ 	proc_create("version", 0, NULL, &version_proc_fops);
++	proc_create("xsversion", 0, NULL, &xsversion_proc_fops);
+ 	return 0;
+ }
+ fs_initcall(proc_version_init);
+diff --git a/include/linux/printk.h b/include/linux/printk.h
+index 9729565..b237683 100644
+--- a/include/linux/printk.h
++++ b/include/linux/printk.h
+@@ -9,6 +9,7 @@
+ 
+ extern const char linux_banner[];
+ extern const char linux_proc_banner[];
++extern const char xs_proc_banner[];
+ 
+ static inline int printk_get_level(const char *buffer)
+ {
+diff --git a/init/version.c b/init/version.c
+index fe41a63..49471cb 100644
+--- a/init/version.c
++++ b/init/version.c
+@@ -51,3 +51,8 @@ const char linux_proc_banner[] =
+ 	"%s version %s"
+ 	" (" LINUX_COMPILE_BY "@" LINUX_COMPILE_HOST ")"
+ 	" (" LINUX_COMPILER ") %s\n";
++
++const char xs_proc_banner[] =
++	"rpm_version " XS_VERSION "\n"
++	"base_commit " XS_BASE_COMMIT "\n"
++	"pq_commit   " XS_PQ_COMMIT "\n";
+diff --git a/scripts/mkcompile_h b/scripts/mkcompile_h
+index 6fdc97e..221f141 100755
+--- a/scripts/mkcompile_h
++++ b/scripts/mkcompile_h
+@@ -37,6 +37,10 @@ else
+ 	VERSION=$KBUILD_BUILD_VERSION
+ fi
+ 
++XS_VERSION=$(cat .xsversion 2>/dev/null || echo dev)
++XS_BASE_COMMIT=$([ -f .gitarchive-info ] && awk '/Commit:/{print $2}' < .gitarchive-info || echo unknown)
++XS_PQ_COMMIT=$([ -f .gitarchive-info-pq ] && awk '/Commit:/{print $2}' < .gitarchive-info-pq || echo unknown)
++
+ if [ -z "$KBUILD_BUILD_TIMESTAMP" ]; then
+ 	TIMESTAMP=`date`
+ else
+@@ -77,6 +81,10 @@ UTS_TRUNCATE="cut -b -$UTS_LEN"
+   echo \#define LINUX_COMPILE_HOST \"`echo $LINUX_COMPILE_HOST | $UTS_TRUNCATE`\"
+ 
+   echo \#define LINUX_COMPILER \"`$CC -v 2>&1 | grep ' version '`\"
++
++  echo \#define XS_VERSION \"$XS_VERSION\"
++  echo \#define XS_BASE_COMMIT \"$XS_BASE_COMMIT\"
++  echo \#define XS_PQ_COMMIT \"$XS_PQ_COMMIT\"
+ ) > .tmpcompile
+ 
+ # Only replace the real compile.h if the new one is different,

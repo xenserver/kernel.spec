@@ -297,6 +297,7 @@
 #
 kbuild-AFTER_LINK.patch
 avoid_svn_execution.patch
+expose-xsversion.patch
 
 #
 # Blktap
