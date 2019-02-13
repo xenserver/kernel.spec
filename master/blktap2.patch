@@ -1722,10 +1722,10 @@ index 000000000000..f38d5866bd68
 +}
 diff --git a/drivers/block/blktap2/ring.c b/drivers/block/blktap2/ring.c
 new file mode 100644
-index 000000000000..06a54d54a675
+index 000000000000..01500b6d915c
 --- /dev/null
 +++ b/drivers/block/blktap2/ring.c
-@@ -0,0 +1,587 @@
+@@ -0,0 +1,585 @@
 +
 +#include <linux/device.h>
 +#include <linux/signal.h>
@@ -2139,10 +2139,8 @@ index 000000000000..06a54d54a675
 +		if (err)
 +			return err;
 +
-+		if (params.name[0]) {
-+			strncpy(tap->name, params.name, sizeof(params.name));
-+			tap->name[sizeof(tap->name)-1] = 0;
-+		}
++		if (params.name[0])
++			strlcpy(tap->name, params.name, sizeof(tap->name));
 +
 +		return 0;
 +	}
