@@ -8,22 +8,17 @@ the top of the base repo and refresh this patch:
 
 git log -1 --pretty='format:Commit: %H%nCommit date: %cD%n' <base-commit> > .gitarchive-info
 
----
- .gitarchive-info    | 2 ++
- .gitarchive-info-pq | 2 ++
- 2 files changed, 4 insertions(+)
-
 diff --git a/.gitarchive-info b/.gitarchive-info
 new file mode 100644
-index 0000000..e219ada
+index 000000000000..5fea292799bc
 --- /dev/null
 +++ b/.gitarchive-info
 @@ -0,0 +1,2 @@
-+Commit: dd4534d88b93a911983503851ec9441787a4997d
-+Commit date: Sun, 26 Feb 2017 11:08:29 +0100
++Commit: dffbba4348e9686d6bf42d54eb0f2cd1c4fb3520
++Commit date: Thu, 31 Jan 2019 08:14:42 +0100
 diff --git a/.gitarchive-info-pq b/.gitarchive-info-pq
 new file mode 100644
-index 0000000..fd3e074
+index 000000000000..fd3e074193b1
 --- /dev/null
 +++ b/.gitarchive-info-pq
 @@ -0,0 +1,2 @@
