@@ -582,10 +582,10 @@ index 000000000000..1c12d293fce7
 +MODULE_LICENSE("Dual BSD/GPL");
 diff --git a/drivers/block/blktap2/device.c b/drivers/block/blktap2/device.c
 new file mode 100644
-index 000000000000..f23a88cba6d8
+index 000000000000..a8fe8659e9c6
 --- /dev/null
 +++ b/drivers/block/blktap2/device.c
-@@ -0,0 +1,656 @@
+@@ -0,0 +1,662 @@
 +#include <linux/fs.h>
 +#include <linux/blkdev.h>
 +#include <linux/cdrom.h>
@@ -1113,10 +1113,8 @@ index 000000000000..f23a88cba6d8
 +		return -EINVAL;
 +
 +	gd = alloc_disk(1);
-+	if (!gd) {
-+		err = -ENOMEM;
-+		goto fail;
-+	}
++	if (!gd)
++		return -ENOMEM;
 +
 +	if (minor < 26) {
 +		sprintf(gd->disk_name, "td%c", 'a' + minor % 26);
@@ -1139,11 +1137,9 @@ index 000000000000..f23a88cba6d8
 +	spin_lock_init(&tapdev->lock);
 +	rq = blk_init_queue(blktap_device_do_request, &tapdev->lock);
 +	if (!rq) {
-+		err = -ENOMEM;
-+		goto fail;
++		put_disk(gd);
++		return -ENOMEM;
 +	}
-+ 
-+	elevator_change(rq, "noop");
 +
 +	gd->queue     = rq;
 +	rq->queuedata = tapdev;
@@ -1151,6 +1147,24 @@ index 000000000000..f23a88cba6d8
 +
 +	blktap_device_configure(tap, info);
 +	add_disk(gd);
++
++	err = elevator_change(rq, "noop");
++	if (err) {
++		del_gendisk(gd);
++
++		/*
++		 * There is a short window of time when requests may have been
++		 * added to the queue. Fail them to avoid waiting forever for
++		 * the requests to complete.
++		 */
++		blktap_device_fail_queue(tap);
++
++		blk_cleanup_queue(rq);
++		put_disk(gd);
++		tapdev->gd = NULL;
++
++		return err;
++	}
 +
 +	set_bit(BLKTAP_DEVICE, &tap->dev_inuse);
 +
@@ -1160,14 +1174,6 @@ index 000000000000..f23a88cba6d8
 +		 (unsigned long long)get_capacity(gd));
 +
 +	return 0;
-+
-+fail:
-+	if (gd)
-+		del_gendisk(gd);
-+	if (rq)
-+		blk_cleanup_queue(rq);
-+
-+	return err;
 +}
 +
 +int
