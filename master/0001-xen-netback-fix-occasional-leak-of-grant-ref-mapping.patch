@@ -1,8 +1,8 @@
-From 5813e66c16cb8816d155b480f07c4a4dff8b9167 Mon Sep 17 00:00:00 2001
+From 99e87f56b48f490fb16b6e0f74691c1e664dea95 Mon Sep 17 00:00:00 2001
 From: Igor Druzhinin <igor.druzhinin@citrix.com>
-Date: Thu, 28 Feb 2019 12:41:20 +0000
-Subject: [PATCH v2] xen-netback: fix occasional leak of grant ref mappings under
- memory pressure
+Date: Thu, 28 Feb 2019 12:48:03 +0000
+Subject: [PATCH 1/1] xen-netback: fix occasional leak of grant ref mappings
+ under memory pressure
 
 Zero-copy callback flag is not yet set on frag list skb at the moment
 xenvif_handle_frag_list() returns -ENOMEM. This eventually results in
@@ -19,6 +19,8 @@ deallocation in a single place.
 
 Signed-off-by: Paul Durrant <paul.durrant@citrix.com>
 Signed-off-by: Igor Druzhinin <igor.druzhinin@citrix.com>
+Acked-by: Wei Liu <wei.liu2@citrix.com>
+Signed-off-by: David S. Miller <davem@davemloft.net>
 ---
  drivers/net/xen-netback/netback.c | 10 +++++-----
  1 file changed, 5 insertions(+), 5 deletions(-)

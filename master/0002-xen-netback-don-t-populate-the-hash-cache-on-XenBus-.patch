@@ -1,7 +1,7 @@
-From f4fd6b22d698a01a477fd35acff133693264fff0 Mon Sep 17 00:00:00 2001
+From a2288d4e355992d369c50c45d017a85f6061ff71 Mon Sep 17 00:00:00 2001
 From: Igor Druzhinin <igor.druzhinin@citrix.com>
-Date: Sat, 6 May 2017 23:02:14 +0100
-Subject: [PATCH] xen-netback: don't populate the hash cache on XenBus
+Date: Thu, 28 Feb 2019 14:11:26 +0000
+Subject: [PATCH 2/2] xen-netback: don't populate the hash cache on XenBus
  disconnect
 
 Occasionally, during the disconnection procedure on XenBus which
@@ -15,8 +15,15 @@ are no queues initialized. In that case RCU protection of queues guards
 the hash cache as well.
 
 Signed-off-by: Igor Druzhinin <igor.druzhinin@citrix.com>
+Reviewed-by: Paul Durrant <paul.durrant@citrix.com>
+Signed-off-by: David S. Miller <davem@davemloft.net>
+---
+ drivers/net/xen-netback/hash.c      | 2 ++
+ drivers/net/xen-netback/interface.c | 7 +++++++
+ 2 files changed, 9 insertions(+)
+
 diff --git a/drivers/net/xen-netback/hash.c b/drivers/net/xen-netback/hash.c
-index 0ccb021f1e78..10d580c3dea3 100644
+index 0ccb021..10d580c 100644
 --- a/drivers/net/xen-netback/hash.c
 +++ b/drivers/net/xen-netback/hash.c
 @@ -454,6 +454,8 @@ void xenvif_init_hash(struct xenvif *vif)
@@ -29,7 +36,7 @@ index 0ccb021f1e78..10d580c3dea3 100644
  	INIT_LIST_HEAD(&vif->hash.cache.list);
  }
 diff --git a/drivers/net/xen-netback/interface.c b/drivers/net/xen-netback/interface.c
-index f6ae23fc3f6b..82add0ac4a5f 100644
+index 182d677..6da1251 100644
 --- a/drivers/net/xen-netback/interface.c
 +++ b/drivers/net/xen-netback/interface.c
 @@ -153,6 +153,13 @@ static u16 xenvif_select_queue(struct net_device *dev, struct sk_buff *skb,
@@ -46,3 +53,6 @@ index f6ae23fc3f6b..82add0ac4a5f 100644
  
  	if (vif->hash.alg == XEN_NETIF_CTRL_HASH_ALGORITHM_NONE)
  		return fallback(dev, skb, NULL) % dev->real_num_tx_queues;
+-- 
+2.7.4
+

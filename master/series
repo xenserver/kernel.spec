@@ -45,6 +45,10 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-Revert-scsi-libfc-Add-WARN_ON-when-deleting-rports.patch
 # 9060cb719e61b685ec0102574e10337fa5f445ea (5.0-rc8)
 0001-net-crypto-set-sk-to-NULL-when-af_alg_release.patch
+# 99e87f56b48f490fb16b6e0f74691c1e664dea95 (5.0)
+0001-xen-netback-fix-occasional-leak-of-grant-ref-mapping.patch
+# a2288d4e355992d369c50c45d017a85f6061ff71 (5.0)
+0002-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
 
 #
 # Build system integration
@@ -95,10 +99,6 @@ pciback-disable-root-port-aer.patch
 pciback-mask-root-port-comp-timeout.patch
 no-flr-quirk.patch
 revert-PCI-Probe-for-device-reset-support-during-enumeration.patch
-
-# Netback
-0001-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
-0001-xen-netback-fix-occasional-leak-of-grant-ref-mapping.patch
 
 # NFS
 CA-135938-nfs-disconnect-on-rpc-retry.patch
