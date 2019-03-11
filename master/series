@@ -11,6 +11,8 @@
 0001-mtip32xx-fully-switch-to-the-generic-DMA-API.patch
 # 698b53b3119c45a59eef10b516d780b3e9a5402d (4.20-rc1)
 0002-mtip32xx-clean-an-indentation-issue-remove-extraneou.patch
+# 1eb8d7387908022951792a46fa040ad3942b3b08 (4.20-rc1)
+0001-GFS2-Flush-the-GFS2-delete-workqueue-before-stopping.patch
 # b5fa0e9ec997031083a76972d2ee0e8db671420a (5.0-rc1)
 0003-mtip32xx-move-the-blk_rq_map_sg-call-to-mtip_hw_subm.patch
 # 10966fa13855c5c64444bb01a97b86158e63267c (5.0-rc1)
@@ -193,7 +195,6 @@ dlm_handle_uevent_erestartsys.patch
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
 CA-298691__use_schedule_timeout_in_find_insert_glock
-gfs2-flush-workqueue-before-threadstop
 gfs2-add-inode-blocks-assert
 gfs2-debug-rgrp-sweep
 gfs2-Fix-occasional-glock-use-after-free.patch
