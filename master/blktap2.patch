@@ -582,10 +582,10 @@ index 000000000000..1c12d293fce7
 +MODULE_LICENSE("Dual BSD/GPL");
 diff --git a/drivers/block/blktap2/device.c b/drivers/block/blktap2/device.c
 new file mode 100644
-index 000000000000..a8fe8659e9c6
+index 000000000000..4461f4acc5a2
 --- /dev/null
 +++ b/drivers/block/blktap2/device.c
-@@ -0,0 +1,662 @@
+@@ -0,0 +1,644 @@
 +#include <linux/fs.h>
 +#include <linux/blkdev.h>
 +#include <linux/cdrom.h>
@@ -1096,7 +1096,7 @@ index 000000000000..a8fe8659e9c6
 +int
 +__blktap_device_create(struct blktap *tap, struct blktap_device_info *info)
 +{
-+	int minor, err;
++	int minor;
 +	struct gendisk *gd;
 +	struct request_queue *rq;
 +	struct blktap_device *tapdev;
@@ -1147,24 +1147,6 @@ index 000000000000..a8fe8659e9c6
 +
 +	blktap_device_configure(tap, info);
 +	add_disk(gd);
-+
-+	err = elevator_change(rq, "noop");
-+	if (err) {
-+		del_gendisk(gd);
-+
-+		/*
-+		 * There is a short window of time when requests may have been
-+		 * added to the queue. Fail them to avoid waiting forever for
-+		 * the requests to complete.
-+		 */
-+		blktap_device_fail_queue(tap);
-+
-+		blk_cleanup_queue(rq);
-+		put_disk(gd);
-+		tapdev->gd = NULL;
-+
-+		return err;
-+	}
 +
 +	set_bit(BLKTAP_DEVICE, &tap->dev_inuse);
 +
