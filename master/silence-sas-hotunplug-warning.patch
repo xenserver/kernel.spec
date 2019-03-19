@@ -1,0 +1,26 @@
+libsas has a longstanding issue with managing of kobjects on hotunplug events
+which was attempted to get fixed numerous times and finally got addressed
+only recently (with the series present in 4.19). As backporting this
+series isn't considered viable due to the significant differences of the
+code base and the fact that it would break kABI, plus taking into account
+that the warning is actually bening it was decided to just silence it for 4.4
+based LTSR.
+
+diff --git a/fs/sysfs/group.c b/fs/sysfs/group.c
+index dc1358b..78c8ee8 100644
+--- a/fs/sysfs/group.c
++++ b/fs/sysfs/group.c
+@@ -231,12 +231,8 @@ void sysfs_remove_group(struct kobject *kobj,
+ 
+ 	if (grp->name) {
+ 		kn = kernfs_find_and_get(parent, grp->name);
+-		if (!kn) {
+-			WARN(!kn, KERN_WARNING
+-			     "sysfs group %p not found for kobject '%s'\n",
+-			     grp, kobject_name(kobj));
++		if (!kn)
+ 			return;
+-		}
+ 	} else {
+ 		kn = parent;
+ 		kernfs_get(kn);
