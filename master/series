@@ -202,6 +202,7 @@ gfs2-debug-rgrp-sweep
 gfs2-Fix-occasional-glock-use-after-free.patch
 gfs2-Fix-lru_count-going-negative.patch
 gfs2-iomap-deadlock.patch
+gfs2-recovery-locking.patch
 
 #
 # Debugging
