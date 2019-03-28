@@ -55,6 +55,12 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0002-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
 # 605b0487f0bc1ae9963bf52ece0f5c8055186f81
 0001-gfs2-Fix-missed-wakeups-in-find_insert_glock.patch
+# 7c03e756b449218b1bddf8e00a12ec7a6be62664 (5.1-rc1)
+0001-gfs2-Fix-an-incorrect-gfs2_assert.patch
+# 1c0d9b1c31d19d3aa90296a184e4624545d7d1ee (5.1-rc1)
+0001-ACPI-APEI-Fix-possible-out-of-bounds-access-to-BERT-.patch
+# 45b14a4ffcc1e0b5caa246638f942cbe7eaea7ad (5.1-rc1)
+0001-efi-cper-Fix-possible-out-of-bounds-access.patch
 
 #
 # Build system integration
@@ -85,8 +91,6 @@ CA-285778-emulex-nic-ip-hdr-len.patch
 cifs-Change-the-default-value-SecFlags-to-0x83.patch
 call-kexec-before-offlining-noncrashing-cpus.patch
 0001-Revert-rtc-cmos-Do-not-assume-irq-8-for-rtc-when-the.patch
-0001-acpi-apei-Fix-possible-out-of-bounds-access-to-BERT-.patch
-0002-efi-cper-Fix-possible-out-of-bounds-access.patch
 mm-zero-last-section-tail.patch
 hide-hung-task-for-idle-class.patch
 
@@ -197,7 +201,6 @@ dlm_handle_uevent_erestartsys.patch
 # GFS2
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
-gfs2-add-inode-blocks-assert
 gfs2-debug-rgrp-sweep
 gfs2-Fix-occasional-glock-use-after-free.patch
 gfs2-Fix-lru_count-going-negative.patch
