@@ -61,6 +61,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-ACPI-APEI-Fix-possible-out-of-bounds-access-to-BERT-.patch
 # 45b14a4ffcc1e0b5caa246638f942cbe7eaea7ad (5.1-rc1)
 0001-efi-cper-Fix-possible-out-of-bounds-access.patch
+# 42d8644bd77dd2d747e004e367cb0c895a606f39 (5.1-rc4)
+0001-xen-Prevent-buffer-overflow-in-privcmd-ioctl.patch
 
 #
 # Build system integration
