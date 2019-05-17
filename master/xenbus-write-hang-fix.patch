@@ -1,0 +1,24 @@
+diff --git a/drivers/xen/xenbus/xenbus_xs.c b/drivers/xen/xenbus/xenbus_xs.c
+index ce65591..5e690c0 100644
+--- a/drivers/xen/xenbus/xenbus_xs.c
++++ b/drivers/xen/xenbus/xenbus_xs.c
+@@ -236,6 +236,9 @@ void *xenbus_dev_request_and_reply(struct xsd_sockmsg *msg)
+ 	struct xsd_sockmsg req_msg = *msg;
+ 	int err;
+ 
++	if (!xenbus_ok())
++		return ERR_PTR(-EIO);
++
+ 	if (req_msg.type == XS_TRANSACTION_START)
+ 		transaction_start();
+ 
+@@ -271,6 +274,9 @@ static void *xs_talkv(struct xenbus_transaction t,
+ 	unsigned int i;
+ 	int err;
+ 
++	if (!xenbus_ok())
++		return ERR_PTR(-EIO);
++
+ 	msg.tx_id = t.id;
+ 	msg.req_id = 0;
+ 	msg.type = type;
