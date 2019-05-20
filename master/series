@@ -41,6 +41,10 @@
 0001-always-clear-the-X2APIC_ENABLE-bit-for-PV-guest.patch
 # 1669907e3d1abfa3f7586e2d55dbbc117b5adba2 (5.0-rc1)
 0001-xen-pciback-Check-dev_data-before-using-it.patch
+# 5b84609532d6e48a769a735d214e2cd705ed395e (5.0-rc1)
+0001-gfs2-changes-to-gfs2_log_XXX_bio.patch
+# cbbe76c8bb27c0bea4bfa6cac56b5d4073b90687 (5.0-rc1)
+0001-gfs2-Remove-vestigial-bd_ops.patch
 # e74c98ca2d6ae4376cc15fa2a22483430909d96b (5.0-rc5)
 gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 # 5d8fc4a9f0eec20b6c07895022a6bea3fb6dfb38 (5.0-rc5)
@@ -63,6 +67,30 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-efi-cper-Fix-possible-out-of-bounds-access.patch
 # 42d8644bd77dd2d747e004e367cb0c895a606f39 (5.1-rc4)
 0001-xen-Prevent-buffer-overflow-in-privcmd-ioctl.patch
+# 7881ef3f33bb80f459ea6020d1e021fc524a6348 (5.2-rc1)
+0001-gfs2-Fix-lru_count-going-negative.patch
+# 7c70b896951c84d63e6d71b82668f9c8b8bbd440 (5.2-rc1)
+0002-gfs2-clean_journal-improperly-set-sd_log_flush_head.patch
+# 9287c6452d2b1f24ea8e84bd3cf6f3c6f267f712 (5.2-rc1)
+0003-gfs2-Fix-occasional-glock-use-after-free.patch
+# 73118ca8baf78dddd1f9c8ac67c1d80b47d9830e (5.2-rc1)
+0004-gfs2-Replace-gl_revokes-with-a-GLF-flag.patch
+# ce895cf15ab60b93464ebbb515f2fc9e7a8cef9a (5.2-rc1)
+0005-gfs2-Remove-misleading-comments-in-gfs2_evict_inode.patch
+# a5b1d3fc503164bb04e2b720054ab07d8a0004fc (5.2-rc1)
+0006-gfs2-Rename-sd_log_le_-revoke-ordered.patch
+# fbb27873f21d5fb9bf556edcaa67e9891636e5d4 (5.2-rc1)
+0007-gfs2-Rename-gfs2_trans_-add_unrevoke-remove_revoke.patch
+# dbc582b6fb6ad6461085adfaae0106ae78721107 (5.2-rc1)
+0001-iomap-Clean-up-__generic_write_end-calling.patch
+# 26ddb1f4fd884258eeb8a8d7f2d40b163f00fedd (5.2-rc1)
+0002-fs-Turn-__generic_write_end-into-a-void-function.patch
+# 7a77dad7e3be1280456508841ccdd2a091b1906a (5.2-rc1)
+0003-iomap-Fix-use-after-free-error-in-page_done-callback.patch
+# df0db3ecdb8fc942e9d812558b8e15ecd3e050b1 (5.2-rc1)
+0004-iomap-Add-a-page_prepare-callback.patch
+# d0a22a4b03b8475b7aa3fa41243c26c291407844 (5.2-rc1)
+0008-gfs2-Fix-iomap-write-page-reclaim-deadlock.patch
 
 #
 # Build system integration
@@ -204,10 +232,6 @@ dlm_handle_uevent_erestartsys.patch
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
 gfs2-debug-rgrp-sweep
-gfs2-Fix-occasional-glock-use-after-free.patch
-gfs2-Fix-lru_count-going-negative.patch
-gfs2-iomap-deadlock.patch
-gfs2-recovery-locking.patch
 
 #
 # Debugging
