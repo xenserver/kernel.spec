@@ -232,6 +232,7 @@ dlm_handle_uevent_erestartsys.patch
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
 gfs2-debug-rgrp-sweep
+gfs2-restore-kabi.patch
 
 #
 # Debugging
