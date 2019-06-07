@@ -1,0 +1,19 @@
+gfs2: Fix a rounding error that causes gfs2_grow to fail
+
+diff --git a/fs/gfs2/bmap.c b/fs/gfs2/bmap.c
+index f42718d..d2a3f038 100644
+--- a/fs/gfs2/bmap.c
++++ b/fs/gfs2/bmap.c
+@@ -994,9 +994,11 @@ static void gfs2_write_unlock(struct inode *inode)
+ static int gfs2_iomap_page_prepare(struct inode *inode, loff_t pos,
+ 				   unsigned len, struct iomap *iomap)
+ {
++	unsigned int blocks;
+ 	struct gfs2_sbd *sdp = GFS2_SB(inode);
+ 
+-	return gfs2_trans_begin(sdp, RES_DINODE + (len >> inode->i_blkbits), 0);
++	blocks = (len + i_blocksize(inode) - 1) >> inode->i_blkbits;
++	return gfs2_trans_begin(sdp, RES_DINODE + blocks, 0);
+ }
+ 
+ static void gfs2_iomap_page_done(struct inode *inode, loff_t pos,

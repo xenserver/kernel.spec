@@ -73,8 +73,6 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0002-gfs2-clean_journal-improperly-set-sd_log_flush_head.patch
 # 9287c6452d2b1f24ea8e84bd3cf6f3c6f267f712 (5.2-rc1)
 0003-gfs2-Fix-occasional-glock-use-after-free.patch
-# 73118ca8baf78dddd1f9c8ac67c1d80b47d9830e (5.2-rc1)
-0004-gfs2-Replace-gl_revokes-with-a-GLF-flag.patch
 # ce895cf15ab60b93464ebbb515f2fc9e7a8cef9a (5.2-rc1)
 0005-gfs2-Remove-misleading-comments-in-gfs2_evict_inode.patch
 # a5b1d3fc503164bb04e2b720054ab07d8a0004fc (5.2-rc1)
@@ -233,6 +231,7 @@ dlm_handle_uevent_erestartsys.patch
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
 gfs2-debug-rgrp-sweep
+gfs2-fix-rounding-error.patch
 gfs2-restore-kabi.patch
 
 #

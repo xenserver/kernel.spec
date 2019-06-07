@@ -14,7 +14,7 @@ within the last second.
 Signed-off-by: Mark Syms <mark.syms@citrix.com>
 
 diff --git a/fs/gfs2/glock.c b/fs/gfs2/glock.c
-index 895db1c024d6..60dc9e9489ab 100644
+index ccdd8c821abd..ad0278b4ad41 100644
 --- a/fs/gfs2/glock.c
 +++ b/fs/gfs2/glock.c
 @@ -978,7 +978,9 @@ static void handle_callback(struct gfs2_glock *gl, unsigned int state,
@@ -39,10 +39,10 @@ index 895db1c024d6..60dc9e9489ab 100644
  			delay = holdtime - now;
  		if (test_bit(GLF_REPLY_PENDING, &gl->gl_flags))
 diff --git a/fs/gfs2/incore.h b/fs/gfs2/incore.h
-index ec83a285b310..521624dc0122 100644
+index 40f3954411d6..b21b09b2a79c 100644
 --- a/fs/gfs2/incore.h
 +++ b/fs/gfs2/incore.h
-@@ -366,6 +366,8 @@ struct gfs2_glock {
+@@ -365,6 +365,8 @@ struct gfs2_glock {
  		     gl_reply:8;	/* Last reply from the dlm */
  
  	unsigned long gl_demote_time; /* time of first demote request */
@@ -52,13 +52,13 @@ index ec83a285b310..521624dc0122 100644
  	struct list_head gl_holders;
  
 diff --git a/fs/gfs2/main.c b/fs/gfs2/main.c
-index b8311d8c173f..e484e3d59f7e 100644
+index 2d55e2c3333c..2183c73f6d2f 100644
 --- a/fs/gfs2/main.c
 +++ b/fs/gfs2/main.c
-@@ -57,6 +57,7 @@ static void gfs2_init_glock_once(void *foo)
- 	INIT_LIST_HEAD(&gl->gl_lru);
+@@ -58,6 +58,7 @@ static void gfs2_init_glock_once(void *foo)
  	INIT_LIST_HEAD(&gl->gl_ail_list);
  	atomic_set(&gl->gl_ail_count, 0);
+ 	atomic_set(&gl->gl_revokes, 0);
 +	gl->gl_last_demote = jiffies - (2 * HZ);
  }
  
