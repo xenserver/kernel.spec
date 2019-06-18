@@ -93,6 +93,14 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-gfs2-Fix-rounding-error-in-gfs2_iomap_page_prepare.patch
 # 6e6de3dee51a439f76eb73c22ae2ffd2c9384712 (modules-next)
 0001-kernel-module.c-Only-return-EEXIST-for-modules-that-.patch
+# c09be31461ed140976c60a87364415454a2c3d42 (4.19.52)
+0001-tcp-limit-payload-size-of-sacked-skbs.patch
+# ec83921899a571ad70d582934ee9e3e07f478848 (4.19.52)
+0002-tcp-tcp_fragment-should-apply-sane-memory-limits.patch
+# 7f9f8a37e563c67b24ccd57da1d541a95538e8d9 (4.19.52)
+0003-tcp-add-tcp_min_snd_mss-sysctl.patch
+# 59222807fcc99951dc769cd50e132e319d73d699 (4.19.52)
+0004-tcp-enforce-tcp_min_snd_mss-in-tcp_mtu_probing.patch
 
 #
 # Build system integration
