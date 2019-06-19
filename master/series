@@ -89,6 +89,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0004-iomap-Add-a-page_prepare-callback.patch
 # d0a22a4b03b8475b7aa3fa41243c26c291407844 (5.2-rc1)
 0008-gfs2-Fix-iomap-write-page-reclaim-deadlock.patch
+# 2741b6723bf6f7d92d07c44bd6a09c6e37f3f949 (5.2-rc5)
+0001-gfs2-Fix-rounding-error-in-gfs2_iomap_page_prepare.patch
 # 6e6de3dee51a439f76eb73c22ae2ffd2c9384712 (modules-next)
 0001-kernel-module.c-Only-return-EEXIST-for-modules-that-.patch
 
@@ -234,7 +236,6 @@ dlm_handle_uevent_erestartsys.patch
 gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
 gfs2-debug-rgrp-sweep
-gfs2-fix-rounding-error.patch
 gfs2-restore-kabi.patch
 
 #
