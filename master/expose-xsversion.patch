@@ -1,5 +1,5 @@
 diff --git a/fs/proc/version.c b/fs/proc/version.c
-index d2154eb..3bd7284 100644
+index d2154eb6d78f..d37c6b96e84d 100644
 --- a/fs/proc/version.c
 +++ b/fs/proc/version.c
 @@ -14,11 +14,22 @@ static int version_proc_show(struct seq_file *m, void *v)
@@ -25,7 +25,7 @@ index d2154eb..3bd7284 100644
  static const struct file_operations version_proc_fops = {
  	.open		= version_proc_open,
  	.read		= seq_read,
-@@ -26,9 +37,18 @@ static const struct file_operations version_proc_fops = {
+@@ -26,9 +37,17 @@ static const struct file_operations version_proc_fops = {
  	.release	= single_release,
  };
  
@@ -44,7 +44,7 @@ index d2154eb..3bd7284 100644
  }
  fs_initcall(proc_version_init);
 diff --git a/include/linux/printk.h b/include/linux/printk.h
-index 9729565..b237683 100644
+index 9729565c25ff..b237683d2fdb 100644
 --- a/include/linux/printk.h
 +++ b/include/linux/printk.h
 @@ -9,6 +9,7 @@
@@ -56,7 +56,7 @@ index 9729565..b237683 100644
  static inline int printk_get_level(const char *buffer)
  {
 diff --git a/init/version.c b/init/version.c
-index fe41a63..49471cb 100644
+index fe41a63efed6..49471cba3d4d 100644
 --- a/init/version.c
 +++ b/init/version.c
 @@ -51,3 +51,8 @@ const char linux_proc_banner[] =
@@ -69,7 +69,7 @@ index fe41a63..49471cb 100644
 +	"base_commit " XS_BASE_COMMIT "\n"
 +	"pq_commit   " XS_PQ_COMMIT "\n";
 diff --git a/scripts/mkcompile_h b/scripts/mkcompile_h
-index 6fdc97e..221f141 100755
+index 6fdc97ef6023..221f141fb434 100755
 --- a/scripts/mkcompile_h
 +++ b/scripts/mkcompile_h
 @@ -37,6 +37,10 @@ else
