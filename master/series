@@ -266,6 +266,12 @@ nullblk_3_13.patch
 0001-netfilter-ipset-fix-race-condition-in-ipset-save-swa.patch
 # 3a4b77cd47bb837b8557595ec7425f281f2ca1fe (4.10-rc1)
 0001-ext4-validate-s_first_meta_bg-at-mount-time.patch
+# ef27e3c531782ec8213108e11e5515f9724303c7 (3.16.69)
+0001-tcp-limit-payload-size-of-sacked-skbs.patch
+# dc97a907bc76b71c08e7e99a5b1b30ef4d5e4a85 (3.16.69)
+0002-tcp-tcp_fragment-should-apply-sane-memory-limits.patch
+# 7ce5a5796ca119c5c6935ea9f4e785f0cb7f39b7 (3.16.69)
+0004-tcp-enforce-tcp_min_snd_mss-in-tcp_mtu_probing.patch
 
 # Backport component subsystem. 
 # 2a41e6070dd7ef539d0f3b1652b4839d04378e11 (3.14-rc1)
