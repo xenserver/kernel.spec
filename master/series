@@ -272,6 +272,8 @@ nullblk_3_13.patch
 0002-tcp-tcp_fragment-should-apply-sane-memory-limits.patch
 # 7ce5a5796ca119c5c6935ea9f4e785f0cb7f39b7 (3.16.69)
 0004-tcp-enforce-tcp_min_snd_mss-in-tcp_mtu_probing.patch
+# 46c7b5d6f2a51c355b29118814fbfbdb79c35656 (4.4.184)
+0001-tcp-refine-memory-limit-test-in-tcp_fragment.patch
 
 # Backport component subsystem. 
 # 2a41e6070dd7ef539d0f3b1652b4839d04378e11 (3.14-rc1)
