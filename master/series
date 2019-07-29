@@ -13,6 +13,8 @@
 0002-mtip32xx-clean-an-indentation-issue-remove-extraneou.patch
 # 1eb8d7387908022951792a46fa040ad3942b3b08 (4.20-rc1)
 0001-GFS2-Flush-the-GFS2-delete-workqueue-before-stopping.patch
+# 0b4aafc332e49e143d3ee1c2460367ba0f07da1a (4.20-rc1)
+0001-scsi-libfc-retry-PRLI-if-we-cannot-analyse-the-paylo.patch
 # b5fa0e9ec997031083a76972d2ee0e8db671420a (5.0-rc1)
 0003-mtip32xx-move-the-blk_rq_map_sg-call-to-mtip_hw_subm.patch
 # 10966fa13855c5c64444bb01a97b86158e63267c (5.0-rc1)
@@ -67,6 +69,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-efi-cper-Fix-possible-out-of-bounds-access.patch
 # 42d8644bd77dd2d747e004e367cb0c895a606f39 (5.1-rc4)
 0001-xen-Prevent-buffer-overflow-in-privcmd-ioctl.patch
+# 0228034d8e5915b98c33db35a98f5e909e848ae9 (5.1-rc6)
+0001-Revert-scsi-fcoe-clear-FC_RP_STARTED-flags-when-rece.patch
 # 7881ef3f33bb80f459ea6020d1e021fc524a6348 (5.2-rc1)
 0001-gfs2-Fix-lru_count-going-negative.patch
 # 7c70b896951c84d63e6d71b82668f9c8b8bbd440 (5.2-rc1)
@@ -256,3 +260,4 @@ gfs2-restore-kabi.patch
 # ABI version
 #
 abi-version.patch
+
