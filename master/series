@@ -111,6 +111,12 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0004-tcp-enforce-tcp_min_snd_mss-in-tcp_mtu_probing.patch
 # dad3a9314ac95dedc007bc7dacacb396ea10e376 (4.19.55)
 0001-tcp-refine-memory-limit-test-in-tcp_fragment.patch
+# 007e5aaf287c0191e54fb034340fe860b1fb96be (4.19.61)
+0002-xen-events-fix-binding-user-event-channels-to-cpus.patch
+# e73db096691e5f2720049502a3794a2a0c6d1b1f (4.19.61)
+0003-xen-let-alloc_xenballooned_pages-fail-if-not-enough-.patch
+# 6323c238bb4374d1477348cfbd5854f2bebe9a21 (4.19.62)
+0001-tcp-be-more-careful-in-tcp_fragment.patch
 
 #
 # Build system integration
