@@ -140,6 +140,7 @@ call-kexec-before-offlining-noncrashing-cpus.patch
 mm-zero-last-section-tail.patch
 hide-hung-task-for-idle-class.patch
 xfs-async-wait.patch
+0001-xen-netback-Reset-nr_frags-before-freeing-skb.patch
 
 # x86
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
@@ -260,4 +261,3 @@ gfs2-restore-kabi.patch
 # ABI version
 #
 abi-version.patch
-
