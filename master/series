@@ -173,6 +173,8 @@
 0004-tcp-enforce-tcp_min_snd_mss-in-tcp_mtu_probing.patch
 # 46c7b5d6f2a51c355b29118814fbfbdb79c35656 (4.4.184)
 0001-tcp-refine-memory-limit-test-in-tcp_fragment.patch
+# 13acc94eff122b260a387d68668bf9d670738e6a (4.17-rc1)
+0001-net-permit-skb_segment-on-head_frag-frag_list-skb.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
