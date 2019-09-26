@@ -157,6 +157,7 @@ mm-zero-last-section-tail.patch
 hide-hung-task-for-idle-class.patch
 xfs-async-wait.patch
 0001-xen-netback-Reset-nr_frags-before-freeing-skb.patch
+0001-x86-efi-Don-t-require-non-blocking-EFI-callbacks.patch
 
 # x86
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
