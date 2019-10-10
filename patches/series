@@ -1,0 +1,273 @@
+#
+# Backports from upstream
+#
+# 8c763a3cf5027f1314d27852dd42656e0491e550 (4.19.20)
+0001-Fix-net-ipv4-do-not-handle-duplicate-fragments-as-ov.patch
+# 907ec5fca3dc38d37737de826f06f25b063aa08e (4.20-rc1)
+0001-mm-zero-remaining-unavailable-struct-pages.patch
+# ec393a0f014eaf688a3dbe8c8a4cbb52d7f535f9 (4.20-rc1)
+0002-mm-return-zero_resv_unavail-optimization.patch
+# ee75fa2ae0e23f575630923bc598e7dedbb8b21c (4.20-rc1)
+0001-mtip32xx-fully-switch-to-the-generic-DMA-API.patch
+# 698b53b3119c45a59eef10b516d780b3e9a5402d (4.20-rc1)
+0002-mtip32xx-clean-an-indentation-issue-remove-extraneou.patch
+# 1eb8d7387908022951792a46fa040ad3942b3b08 (4.20-rc1)
+0001-GFS2-Flush-the-GFS2-delete-workqueue-before-stopping.patch
+# 0b4aafc332e49e143d3ee1c2460367ba0f07da1a (4.20-rc1)
+0001-scsi-libfc-retry-PRLI-if-we-cannot-analyse-the-paylo.patch
+# b5fa0e9ec997031083a76972d2ee0e8db671420a (5.0-rc1)
+0003-mtip32xx-move-the-blk_rq_map_sg-call-to-mtip_hw_subm.patch
+# 10966fa13855c5c64444bb01a97b86158e63267c (5.0-rc1)
+0004-mtip32xx-merge-mtip_submit_request-into-mtip_queue_r.patch
+# 81e66174ab0aad0bfb3d69abb334b0402fb25df4 (5.0-rc1)
+0005-mtip32xx-return-a-blk_status_t-from-mtip_send_trim.patch
+# 449a15d9e49a566a38481e51a21360c7d91a9c77 (5.0-rc1)
+0006-mtip32xx-remove-__force_bit2int.patch
+# 643b5f68d0f9b5a269ebbcc9f0e6c658b41b864e (5.0-rc1)
+0007-mtip32xx-add-missing-endianess-annotations-on-struct.patch
+# 7bbf118f3b15682f79eee52c3eb96a13a71372c0 (5.0-rc1)
+0008-mtip32xx-remove-mtip_init_cmd_header.patch
+# 55c7bc37e05b5f7593b76d1c74e254b996b73d1a (5.0-rc1)
+0009-mtip32xx-remove-mtip_get_int_command.patch
+# d85cb20453bc98da47ab4393a1a05afcafb39a0f (5.0-rc1)
+0010-mtip32xx-don-t-use-req-special.patch
+# 27d420bc475e68c85d567d96caf215999d76fd16 (5.0-rc1)
+0011-mtip32xxx-use-for_each_sg.patch
+# e4025e46f093d4549d3043c2c54d444cec480d2b (5.0-rc1)
+0012-mtip32xx-avoid-using-semaphores.patch
+# 4ba09f69e20d0a768d91277847ddbd31f476590e (5.0-rc1)
+0013-mtip32xx-use-BLK_STS_DEV_RESOURCE-for-device-resourc.patch
+# a9b42bfed154fc9b3cb493aaa81554b6d6ae711f (cifs-2.6/for-next)
+0001-cifs-Limit-memory-used-by-lock-request-calls-to-a-pa.patch
+# 5268c8f39e0efef81af2aaed160272d9eb507beb
+0001-always-clear-the-X2APIC_ENABLE-bit-for-PV-guest.patch
+# 1669907e3d1abfa3f7586e2d55dbbc117b5adba2 (5.0-rc1)
+0001-xen-pciback-Check-dev_data-before-using-it.patch
+# 5b84609532d6e48a769a735d214e2cd705ed395e (5.0-rc1)
+0001-gfs2-changes-to-gfs2_log_XXX_bio.patch
+# cbbe76c8bb27c0bea4bfa6cac56b5d4073b90687 (5.0-rc1)
+0001-gfs2-Remove-vestigial-bd_ops.patch
+# e74c98ca2d6ae4376cc15fa2a22483430909d96b (5.0-rc5)
+gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
+# 5d8fc4a9f0eec20b6c07895022a6bea3fb6dfb38 (5.0-rc5)
+0001-scsi-libfc-free-skb-when-receiving-invalid-flogi-res.patch
+# d8f6382a7d026989029e2e50c515df954488459b (5.0-rc6)
+0001-Revert-scsi-libfc-Add-WARN_ON-when-deleting-rports.patch
+# 9060cb719e61b685ec0102574e10337fa5f445ea (5.0-rc8)
+0001-net-crypto-set-sk-to-NULL-when-af_alg_release.patch
+# 99e87f56b48f490fb16b6e0f74691c1e664dea95 (5.0)
+0001-xen-netback-fix-occasional-leak-of-grant-ref-mapping.patch
+# a2288d4e355992d369c50c45d017a85f6061ff71 (5.0)
+0002-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
+# 605b0487f0bc1ae9963bf52ece0f5c8055186f81
+0001-gfs2-Fix-missed-wakeups-in-find_insert_glock.patch
+# 7c03e756b449218b1bddf8e00a12ec7a6be62664 (5.1-rc1)
+0001-gfs2-Fix-an-incorrect-gfs2_assert.patch
+# 1c0d9b1c31d19d3aa90296a184e4624545d7d1ee (5.1-rc1)
+0001-ACPI-APEI-Fix-possible-out-of-bounds-access-to-BERT-.patch
+# 45b14a4ffcc1e0b5caa246638f942cbe7eaea7ad (5.1-rc1)
+0001-efi-cper-Fix-possible-out-of-bounds-access.patch
+# 42d8644bd77dd2d747e004e367cb0c895a606f39 (5.1-rc4)
+0001-xen-Prevent-buffer-overflow-in-privcmd-ioctl.patch
+# 0228034d8e5915b98c33db35a98f5e909e848ae9 (5.1-rc6)
+0001-Revert-scsi-fcoe-clear-FC_RP_STARTED-flags-when-rece.patch
+# 7881ef3f33bb80f459ea6020d1e021fc524a6348 (5.2-rc1)
+0001-gfs2-Fix-lru_count-going-negative.patch
+# 7c70b896951c84d63e6d71b82668f9c8b8bbd440 (5.2-rc1)
+0002-gfs2-clean_journal-improperly-set-sd_log_flush_head.patch
+# 9287c6452d2b1f24ea8e84bd3cf6f3c6f267f712 (5.2-rc1)
+0003-gfs2-Fix-occasional-glock-use-after-free.patch
+# ce895cf15ab60b93464ebbb515f2fc9e7a8cef9a (5.2-rc1)
+0005-gfs2-Remove-misleading-comments-in-gfs2_evict_inode.patch
+# a5b1d3fc503164bb04e2b720054ab07d8a0004fc (5.2-rc1)
+0006-gfs2-Rename-sd_log_le_-revoke-ordered.patch
+# fbb27873f21d5fb9bf556edcaa67e9891636e5d4 (5.2-rc1)
+0007-gfs2-Rename-gfs2_trans_-add_unrevoke-remove_revoke.patch
+# dbc582b6fb6ad6461085adfaae0106ae78721107 (5.2-rc1)
+0001-iomap-Clean-up-__generic_write_end-calling.patch
+# 26ddb1f4fd884258eeb8a8d7f2d40b163f00fedd (5.2-rc1)
+0002-fs-Turn-__generic_write_end-into-a-void-function.patch
+# 7a77dad7e3be1280456508841ccdd2a091b1906a (5.2-rc1)
+0003-iomap-Fix-use-after-free-error-in-page_done-callback.patch
+# df0db3ecdb8fc942e9d812558b8e15ecd3e050b1 (5.2-rc1)
+0004-iomap-Add-a-page_prepare-callback.patch
+# d0a22a4b03b8475b7aa3fa41243c26c291407844 (5.2-rc1)
+0008-gfs2-Fix-iomap-write-page-reclaim-deadlock.patch
+# 2741b6723bf6f7d92d07c44bd6a09c6e37f3f949 (5.2-rc5)
+0001-gfs2-Fix-rounding-error-in-gfs2_iomap_page_prepare.patch
+# 8d3e72a180b42c01ec00045e1bb8eb91175adafe (5.3-rc1)
+0001-iomap-don-t-mark-the-inode-dirty-in-iomap_write_end.patch
+# 706cb5492c8c459199fa0ab3b5fd2ba54ee53b0c (5.3-rc3)
+0001-gfs2-Inode-dirtying-fix.patch
+# 6e6de3dee51a439f76eb73c22ae2ffd2c9384712 (modules-next)
+0001-kernel-module.c-Only-return-EEXIST-for-modules-that-.patch
+# c09be31461ed140976c60a87364415454a2c3d42 (4.19.52)
+0001-tcp-limit-payload-size-of-sacked-skbs.patch
+# ec83921899a571ad70d582934ee9e3e07f478848 (4.19.52)
+0002-tcp-tcp_fragment-should-apply-sane-memory-limits.patch
+# 7f9f8a37e563c67b24ccd57da1d541a95538e8d9 (4.19.52)
+0003-tcp-add-tcp_min_snd_mss-sysctl.patch
+# 59222807fcc99951dc769cd50e132e319d73d699 (4.19.52)
+0004-tcp-enforce-tcp_min_snd_mss-in-tcp_mtu_probing.patch
+# dad3a9314ac95dedc007bc7dacacb396ea10e376 (4.19.55)
+0001-tcp-refine-memory-limit-test-in-tcp_fragment.patch
+# 007e5aaf287c0191e54fb034340fe860b1fb96be (4.19.61)
+0002-xen-events-fix-binding-user-event-channels-to-cpus.patch
+# e73db096691e5f2720049502a3794a2a0c6d1b1f (4.19.61)
+0003-xen-let-alloc_xenballooned_pages-fail-if-not-enough-.patch
+# 6323c238bb4374d1477348cfbd5854f2bebe9a21 (4.19.62)
+0001-tcp-be-more-careful-in-tcp_fragment.patch
+
+#
+# Build system integration
+#
+kbuild-AFTER_LINK.patch
+commit-info.patch
+expose-xsversion.patch
+
+#
+# Blktap / blkback
+#
+blktap2.patch
+blkback-kthread-pid.patch
+
+#
+# Local patches.
+#
+tg3-alloc-repeat.patch
+dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
+map-1MiB-1-1.patch
+disable-EFI-Properties-table-for-Xen.patch
+hide-nr_cpus-warning.patch
+disable-pm-timer.patch
+net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
+enable-fragmention-gre-packets.patch
+0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
+CA-285778-emulex-nic-ip-hdr-len.patch
+cifs-Change-the-default-value-SecFlags-to-0x83.patch
+call-kexec-before-offlining-noncrashing-cpus.patch
+0001-Revert-rtc-cmos-Do-not-assume-irq-8-for-rtc-when-the.patch
+mm-zero-last-section-tail.patch
+hide-hung-task-for-idle-class.patch
+xfs-async-wait.patch
+0001-xen-netback-Reset-nr_frags-before-freeing-skb.patch
+
+# x86
+0001-dma-add-dma_get_required_mask_from_max_pfn.patch
+0002-x86-xen-correct-dma_get_required_mask-for-Xen-PV-gue.patch
+
+# Balloon memory hotplug
+xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
+
+# PCI / pciback
+0001-pci-export-pci_probe_reset_function.patch
+0002-xen-pciback-provide-a-reset-sysfs-file-to-try-harder.patch
+pciback-disable-root-port-aer.patch
+pciback-mask-root-port-comp-timeout.patch
+no-flr-quirk.patch
+revert-PCI-Probe-for-device-reset-support-during-enumeration.patch
+
+# NFS
+CA-135938-nfs-disconnect-on-rpc-retry.patch
+sunrpc-force-disconnect-on-connection-timeout.patch
+
+# Local bonding and bridging patches
+bonding-balance-slb.patch
+bridge-lock-fdb-after-garp.patch
+CP-13181-net-openvswitch-add-dropping-of-fip-and-lldp.patch
+CP-30097-prevent-ovs-vswitchd-kernel-warning.patch
+
+# In-kernel device emulator support
+xen-ioemu-inject-msi.patch
+
+# PV-IOMMU support
+pv-iommu-support.patch
+kexec-reserve-crashkernel-region.patch
+
+# SWIOTLB
+0001-xen-swiotlb-rework-early-repeat-code.patch
+
+#
+# Intel GVT-g Support
+#
+0001-arch-x86-xen-add-infrastruction-in-xen-to-support-gv.patch
+0002-drm-i915-gvt-write-guest-ppgtt-entry-for-xengt-suppo.patch
+0003-drm-i915-xengt-xengt-moudule-initial-files.patch
+0004-drm-i915-xengt-check-on_destroy-on-pfn_to_mfn.patch
+0005-arch-x86-xen-Import-x4.9-interface-for-ioreq.patch
+0006-i915-gvt-xengt.c-Use-new-dm_op-instead-of-hvm_op.patch
+0007-i915-gvt-xengt.c-New-interface-to-write-protect-PPGT.patch
+0008-i915-gvt-xengt.c-Select-vgpu-type-according-to-low_g.patch
+0009-drm-i915-gvt-Don-t-output-error-message-when-DomU-ma.patch
+0010-drm-i915-gvt-xengt-Correctly-get-low-mem-max-gfn.patch
+0011-drm-i915-gvt-Fix-dom0-call-trace-at-shutdown-or-rebo.patch
+0012-hvm-dm_op.h-Sync-dm_op-interface-to-xen-4.9-release.patch
+0013-drm-i915-gvt-Apply-g2h-adjust-for-GTT-mmio-access.patch
+0014-drm-i915-gvt-Apply-g2h-adjustment-during-fence-mmio-.patch
+0015-drm-i915-gvt-Patch-the-gma-in-gpu-commands-during-co.patch
+0016-drm-i915-gvt-Retrieve-the-guest-gm-base-address-from.patch
+0017-drm-i915-gvt-Align-the-guest-gm-aperture-start-offse.patch
+0018-drm-i915-gvt-Add-support-to-new-VFIO-subregion-VFIO_.patch
+0019-drm-i915-gvt-Implement-vGPU-status-save-and-restore-.patch
+0020-vfio-Implement-new-Ioctl-VFIO_IOMMU_GET_DIRTY_BITMAP.patch
+0021-drm-i915-gvt-Add-dev-node-for-vGPU-state-save-restor.patch
+0022-drm-i915-gvt-Add-interface-to-control-the-vGPU-runni.patch
+0023-drm-i915-gvt-Modify-the-vGPU-save-restore-logic-for-.patch
+0024-drm-i915-gvt-Add-log-dirty-support-for-XENGT-migrati.patch
+0025-drm-i915-gvt-xengt-Add-iosrv_enabled-to-track-iosrv-.patch
+0026-drm-i915-gvt-Add-xengt-ppgtt-write-handler.patch
+0027-drm-i915-gvt-xengt-Impliment-mpt-dma_map-unmap_guest.patch
+0028-drm-i915-gvt-introduce-a-new-VFIO-region-for-vfio-de.patch
+0029-drm-i915-gvt-change-the-return-value-of-opregion-acc.patch
+0030-drm-i915-gvt-Rebase-the-code-to-gvt-staging-for-live.patch
+0031-drm-i915-gvt-Apply-g2h-adjustment-to-buffer-start-gm.patch
+0032-drm-i915-gvt-Fix-xengt-opregion-handling-in-migratio.patch
+0033-drm-i915-gvt-XenGT-migration-optimize.patch
+0034-drm-i915-gvt-Add-vgpu-execlist-info-into-migration-d.patch
+0035-drm-i915-gvt-Emulate-ring-mode-register-restore-for-.patch
+0036-drm-i915-gvt-Use-copy_to_user-to-return-opregion.patch
+0037-drm-i915-gvt-Expose-opregion-in-vgpu-open.patch
+0038-drm-i915-gvt-xengt-Don-t-shutdown-vm-at-ioreq-failur.patch
+0039-drm-i915-gvt-Emulate-hw-status-page-address-register.patch
+0040-drm-i915-gvt-migration-copy-vregs-on-vreg-load.patch
+0041-drm-i915-gvt-Fix-a-command-corruption-caused-by-live.patch
+0042-drm-i915-gvt-update-force-to-nonpriv-register-whitel.patch
+0043-drm-i915-gvt-xengt-Fix-xengt-instance-destroy-error.patch
+0044-drm-i915-gvt-invalidate-old-ggtt-page-when-update-gg.patch
+0045-drm-i915-gvt-support-inconsecutive-partial-gtt-entry.patch
+# Local GVT-g patches
+set-XENMEM_get_mfn_from_pfn-hypercall-number.patch
+gvt-enforce-primary-class-id.patch
+gvt-use-xs-vgpu-type.patch
+xengt-pviommu-basic.patch
+xengt-pviommu-unmap.patch
+get_domctl_interface_version.patch
+xengt-fix-shutdown-failures.patch
+xengt-i915-gem-vgtbuffer.patch
+gvt-introduce-gtt-lock.patch
+xengt-gtt-2m-alignment.patch
+
+#
+# Performance optimizations
+#
+net-core__order-3_frag_allocator_causes_swiotlb_bouncing_under_xen.patch
+idle_cpu-return-0-during-softirq.patch
+default-xen-swiotlb-size-128MiB.patch
+
+# DLM fixes
+dlm_handle_uevent_erestartsys.patch
+
+# GFS2
+gfs2-add-skippiness.patch
+GFS2__Avoid_recently_demoted_rgrps
+gfs2-debug-rgrp-sweep
+gfs2-restore-kabi.patch
+
+#
+# Debugging
+#
+
+#
+# ABI version
+#
+abi-version.patch

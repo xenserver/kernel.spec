@@ -1,0 +1,501 @@
+%global package_srccommit refs/tags/v4.19.19
+%{!?xsrel: %global xsrel 6.0.6}
+%define uname 4.19.0+1
+%define short_uname 4.19
+%define srcpath /usr/src/kernels/%{uname}-%{_arch}
+
+# Control whether we perform a compat. check against published ABI.
+# Default enabled: (to override: --without kabichk)
+%define do_kabichk  %{?_without_kabichk: 0} %{?!_without_kabichk: 1}
+# Default disabled: (to override: --with kabichk)
+#%%define do_kabichk  %%{?_with_kabichk: 1} %%{?!_with_kabichk: 0}
+
+#
+# Adjust debuginfo generation to suit building a kernel:
+#
+# Don't run dwz.
+%undefine _find_debuginfo_dwz_opts
+# Don't try to generate minidebuginfo.
+%undefine _include_minidebuginfo
+# Resolve trivial relocations in debug sections.
+# This reduces the size of debuginfo.
+%define _find_debuginfo_opts -r
+
+Name: kernel
+License: Portions GPL, Portions Non-Redistributable (See description)
+Version: 4.19.19
+Release: %{?xsrel}%{?dist}
+ExclusiveArch: x86_64
+ExclusiveOS: Linux
+Summary: The Linux kernel
+BuildRequires: kmod
+BuildRequires: bc
+BuildRequires: hostname
+BuildRequires: elfutils-libelf-devel
+BuildRequires: bison
+BuildRequires: flex
+%if %{do_kabichk}
+BuildRequires: python
+%endif
+BuildRequires: elfutils-devel, binutils-devel, xz-devel
+BuildRequires: python2-devel
+BuildRequires: asciidoc xmlto
+AutoReqProv: no
+Provides: kernel-uname-r = %{uname}
+Provides: kernel = %{version}-%{release}
+Provides: kernel-%{_arch} = %{version}-%{release}
+Requires(post): coreutils kmod
+Requires(posttrans): coreutils dracut kmod
+
+Source0: https://code.citrite.net/rest/archive/latest/projects/XSU/repos/linux-stable/archive?at=refs%2Ftags%2Fv%{version}&format=tar.gz&prefix=%{name}-%{version}#/%{name}-%{version}.tar.gz
+Source1: kernel-x86_64.config
+Source2: macros.kernel
+%if %{do_kabichk}
+Source3: check-kabi
+Source4: Module.kabi
+%endif
+Source5: https://repo.citrite.net/list/ctx-local-contrib/citrix/branding/Citrix_Logo_Black.png
+
+%description
+The kernel package contains the Linux kernel (vmlinuz), the core of any
+Linux operating system, with selected patches provided by Citrix.  The
+kernel handles the basic functions of the operating system: memory
+allocation, process allocation, device input and output, etc.
+
+Citrix, the Citrix logo, Xen, XenServer, and certain other marks appearing
+herein are proprietary trademarks of Citrix Systems, Inc., and are
+registered in the U.S. and other countries. You may not redistribute this
+package, nor display or otherwise use any Citrix trademarks or any marks
+that incorporate Citrix trademarks without the express prior written
+authorization of Citrix. Nothing herein shall restrict your rights, if
+any, in the software contained within this package under an applicable
+open source license.
+
+Portions of this package are © 2018 Citrix Systems, Inc. For other
+copyright and licensing information see the relevant source RPM.
+
+
+%package headers
+License: GPLv2
+Summary: Header files for the Linux kernel for use by glibc
+Group: Development/System
+Obsoletes: glibc-kernheaders < 3.0-46
+Provides: glibc-kernheaders = 3.0-46
+Provides: kernel-headers = %{uname}
+Conflicts: kernel-headers < %{uname}
+
+%description headers
+Kernel-headers includes the C header files that specify the interface
+between the Linux kernel and userspace libraries and programs.  The
+header files define structures and constants that are needed for
+building most standard programs and are also needed for rebuilding the
+glibc package.
+
+%package devel
+License: GPLv2
+Summary: Development package for building kernel modules to match the %{uname} kernel
+Group: System Environment/Kernel
+AutoReqProv: no
+Provides: kernel-devel-%{_arch} = %{version}-%{release}
+Provides: kernel-devel-uname-r = %{uname}
+Requires: elfutils-libelf-devel
+
+%description devel
+This package provides kernel headers and makefiles sufficient to build modules
+against the %{uname} kernel.
+
+%package -n perf
+Summary: Performance monitoring for the Linux kernel
+License: GPLv2
+%description -n perf
+This package contains the perf tool, which enables performance monitoring
+of the Linux kernel.
+
+%global pythonperfsum Python bindings for apps which will manipulate perf events
+%global pythonperfdesc A Python module that permits applications \
+written in the Python programming language to use the interface \
+to manipulate perf events.
+
+%package -n python2-perf
+Summary: %{pythonperfsum}
+Provides: python2-perf
+%description -n python2-perf
+%{pythonperfdesc}
+
+%prep
+
+%autosetup -p1
+
+make mrproper
+cp -f %{SOURCE1} .config
+cp -f %{SOURCE5} .
+echo %{version}-%{release} > .xsversion
+
+%build
+
+# This override tweaks the kernel makefiles so that we run debugedit on an
+# object before embedding it.  When we later run find-debuginfo.sh, it will
+# run debugedit again.  The edits it does change the build ID bits embedded
+# in the stripped object, but repeating debugedit is a no-op.  We do it
+# beforehand to get the proper final build ID bits into the embedded image.
+# This affects the vDSO images in vmlinux, and the vmlinux image in bzImage.
+export AFTER_LINK='sh -xc "/usr/lib/rpm/debugedit -b %{buildroot} -d /usr/src/debug -i $@ > $@.id"'
+
+make silentoldconfig
+make %{?_smp_mflags} bzImage
+make %{?_smp_mflags} modules
+
+#
+# Check the kernel ABI (KABI) has not changed.
+#
+# The format of kernel ABI version is V.P.0+A.
+#
+#   V - kernel version (e.g., 3)
+#   P - kernel patch level (e.g., 10)
+#   A - KABI version.
+#
+# Note that the version does not include the sub-level version used in
+# the stable kernels.  This allows the kernel updates to include the
+# latest stable release without changing the KABI.
+#
+# ABI checking should be disabled by default for development kernels
+# (those with a "0" ABI version).
+#
+# If this check fails you can:
+#
+# 1. Remove or edit patches until the ABI is the same again.
+#
+# 2. Remove the functions from the KABI file (if those functions are
+#    guaranteed to not be used by any driver or third party module).
+#    Be careful with this option.
+#
+# 3. Increase the ABI version (in the abi-version patch) and copy
+#    the Module.symvers file from the build directory to the root of
+#    the patchqueue repository and name it Module.kabi.
+#
+%if %{do_kabichk}
+    echo "**** kABI checking is enabled in kernel SPEC file. ****"
+    %{SOURCE3} -k %{SOURCE4} -s Module.symvers || exit 1
+%endif
+
+# make perf
+%global perf_make \
+  make EXTRA_CFLAGS="${RPM_OPT_FLAGS}" LDFLAGS="%{__global_ldflags}" %{?cross_opts} V=1 NO_PERF_READ_VDSO32=1 NO_PERF_READ_VDSOX32=1 WERROR=0 NO_LIBUNWIND=1 HAVE_CPLUS_DEMANGLE=1 NO_GTK2=1 NO_STRLCPY=1 NO_BIONIC=1 NO_JVMTI=1 prefix=%{_prefix}
+%global perf_python2 -C tools/perf PYTHON=%{__python2}
+# perf
+# make sure check-headers.sh is executable
+chmod +x tools/perf/check-headers.sh
+%{perf_make} %{perf_python2} all
+
+pushd tools/perf/Documentation/
+make %{?_smp_mflags} man
+popd
+
+%install
+# Install kernel
+install -d -m 755 %{buildroot}/boot
+install -m 644 .config %{buildroot}/boot/config-%{uname}
+install -m 644 System.map %{buildroot}/boot/System.map-%{uname}
+install -m 644 arch/x86/boot/bzImage %{buildroot}/boot/vmlinuz-%{uname}
+truncate -s 20M %{buildroot}/boot/initrd-%{uname}.img
+ln -sf vmlinuz-%{uname} %{buildroot}/boot/vmlinuz-%{short_uname}-xen
+ln -sf initrd-%{uname}.img %{buildroot}/boot/initrd-%{short_uname}-xen.img
+
+# Install modules
+# Override $(mod-fw) because we don't want it to install any firmware
+# we'll get it from the linux-firmware package and we don't want conflicts
+make INSTALL_MOD_PATH=%{buildroot} modules_install mod-fw=
+# mark modules executable so that strip-to-file can strip them
+find %{buildroot}/lib/modules/%{uname} -name "*.ko" -type f | xargs chmod u+x
+
+install -d -m 755 %{buildroot}/lib/modules/%{uname}/extra
+install -d -m 755 %{buildroot}/lib/modules/%{uname}/updates
+
+make INSTALL_MOD_PATH=%{buildroot} vdso_install
+
+# Save debuginfo
+install -d -m 755 %{buildroot}/usr/lib/debug/lib/modules/%{uname}
+install -m 755 vmlinux %{buildroot}/usr/lib/debug/lib/modules/%{uname}
+
+# Install -headers files
+make INSTALL_HDR_PATH=%{buildroot}/usr headers_install
+
+# perf tool binary and supporting scripts/binaries
+%{perf_make} %{perf_python2} DESTDIR=%{buildroot} lib=%{_lib} install-bin install-traceevent-plugins
+# remove the 'trace' symlink.
+rm -f %{buildroot}%{_bindir}/trace
+# remove the perf-tips
+rm -rf %{buildroot}%{_docdir}/perf-tip
+
+# For both of the below, yes, this should be using a macro but right now
+# it's hard coded and we don't actually want it anyway right now.
+# Whoever wants examples can fix it up!
+
+# remove examples
+rm -rf %{buildroot}/usr/lib/perf/examples
+# remove the stray header file that somehow got packaged in examples
+rm -rf %{buildroot}/usr/lib/perf/include/bpf/
+
+# python-perf extension
+%{perf_make} %{perf_python2} DESTDIR=%{buildroot} install-python_ext
+
+# perf man pages (note: implicit rpm magic compresses them later)
+install -d %{buildroot}/%{_mandir}/man1
+install -pm0644 tools/perf/Documentation/*.1 %{buildroot}/%{_mandir}/man1/
+
+# Install -devel files
+install -d -m 755 %{buildroot}/usr/src/kernels/%{uname}-%{_arch}
+install -d -m 755 %{buildroot}%{_rpmconfigdir}/macros.d
+install -m 644 %{SOURCE2} %{buildroot}%{_rpmconfigdir}/macros.d
+echo '%%kernel_version %{uname}' >> %{buildroot}%{_rpmconfigdir}/macros.d/macros.kernel
+
+# Setup -devel links correctly
+ln -nsf %{srcpath} %{buildroot}/lib/modules/%{uname}/source
+ln -nsf %{srcpath} %{buildroot}/lib/modules/%{uname}/build
+
+# Copy Makefiles and Kconfigs except in some directories
+paths=$(find . -path './Documentation' -prune -o -path './scripts' -prune -o -path './include' -prune -o -type f -a \( -name "Makefile*" -o -name "Kconfig*" \) -print)
+cp --parents $paths %{buildroot}%{srcpath}
+cp Module.symvers %{buildroot}%{srcpath}
+cp System.map %{buildroot}%{srcpath}
+cp .config %{buildroot}%{srcpath}
+cp -a scripts %{buildroot}%{srcpath}
+find %{buildroot}%{srcpath}/scripts -type f -name '*.o' -delete
+cp -a tools/objtool/objtool %{buildroot}%{srcpath}/tools/objtool
+
+cp -a --parents arch/x86/include %{buildroot}%{srcpath}
+cp -a include %{buildroot}%{srcpath}/include
+
+# files for 'make prepare' to succeed with kernel-devel
+cp -a --parents arch/x86/entry/syscalls/syscall_32.tbl %{buildroot}%{srcpath}
+cp -a --parents arch/x86/entry/syscalls/syscalltbl.sh %{buildroot}%{srcpath}
+cp -a --parents arch/x86/entry/syscalls/syscallhdr.sh %{buildroot}%{srcpath}
+cp -a --parents arch/x86/entry/syscalls/syscall_64.tbl %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs_32.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs_64.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs_common.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/tools/relocs.h %{buildroot}%{srcpath}
+cp -a --parents tools/include/tools/le_byteshift.h %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/purgatory.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/stack.S %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/string.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/setup-x86_64.S %{buildroot}%{srcpath}
+cp -a --parents arch/x86/purgatory/entry64.S %{buildroot}%{srcpath}
+cp -a --parents arch/x86/boot/string.h %{buildroot}%{srcpath}
+cp -a --parents arch/x86/boot/string.c %{buildroot}%{srcpath}
+cp -a --parents arch/x86/boot/ctype.h %{buildroot}%{srcpath}
+
+# Copy .config to include/config/auto.conf so "make prepare" is unnecessary.
+cp -a %{buildroot}%{srcpath}/.config %{buildroot}%{srcpath}/include/config/auto.conf
+
+# Make sure the Makefile and version.h have a matching timestamp so that
+# external modules can be built
+touch -r %{buildroot}%{srcpath}/Makefile %{buildroot}%{srcpath}/include/generated/uapi/linux/version.h
+
+find %{buildroot} -name '.*.cmd' -type f -delete
+
+%post
+> %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname}
+
+depmod -ae -F /boot/System.map-%{uname} %{uname}
+
+mkdir -p %{_rundir}/reboot-required.d/%{name}
+> %{_rundir}/reboot-required.d/%{name}/%{version}-%{release}
+
+%posttrans
+depmod -ae -F /boot/System.map-%{uname} %{uname}
+
+if [ -e %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname} ]; then
+    rm %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname}
+    dracut -f /boot/initrd-%{uname}.img %{uname}
+fi
+
+%files
+/boot/vmlinuz-%{uname}
+/boot/vmlinuz-%{short_uname}-xen
+/boot/initrd-%{short_uname}-xen.img
+%ghost /boot/initrd-%{uname}.img
+/boot/System.map-%{uname}
+/boot/config-%{uname}
+%dir /lib/modules/%{uname}
+/lib/modules/%{uname}/extra
+/lib/modules/%{uname}/kernel
+/lib/modules/%{uname}/modules.order
+/lib/modules/%{uname}/modules.builtin
+/lib/modules/%{uname}/updates
+/lib/modules/%{uname}/vdso
+%exclude /lib/modules/%{uname}/vdso/.build-id
+%ghost /lib/modules/%{uname}/modules.alias
+%ghost /lib/modules/%{uname}/modules.alias.bin
+%ghost /lib/modules/%{uname}/modules.builtin.bin
+%ghost /lib/modules/%{uname}/modules.dep
+%ghost /lib/modules/%{uname}/modules.dep.bin
+%ghost /lib/modules/%{uname}/modules.devname
+%ghost /lib/modules/%{uname}/modules.softdep
+%ghost /lib/modules/%{uname}/modules.symbols
+%ghost /lib/modules/%{uname}/modules.symbols.bin
+%doc Citrix_Logo_Black.png
+
+%files headers
+/usr/include/*
+
+%files devel
+/lib/modules/%{uname}/build
+/lib/modules/%{uname}/source
+%verify(not mtime) /usr/src/kernels/%{uname}-%{_arch}
+%{_rpmconfigdir}/macros.d/macros.kernel
+
+%files -n perf
+%{_bindir}/perf
+%dir %{_libdir}/traceevent
+%{_libdir}/traceevent/plugins/
+%{_libexecdir}/perf-core
+%{_datadir}/perf-core/
+%{_mandir}/man[1-8]/perf*
+%{_sysconfdir}/bash_completion.d/perf
+%doc tools/perf/Documentation/examples.txt
+%license COPYING
+
+%files -n python2-perf
+%license COPYING
+%{python2_sitearch}/*
+
+%changelog
+* Fri Aug 23 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.6
+- CA-325320: Disable the pcc_cpufreq module
+
+* Mon Aug 12 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.5
+- CA-320186: Make bnx2fc setup FCoE reliably
+- CA-324731: xen/netback: Reset nr_frags before freeing skb
+- Backport some GFS2 fixes
+- Backport patches from upstream
+
+* Wed Jun 26 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.4
+- CA-322114: Fix TCP SACK/MSS vulnerabilites - CVE-2019-1147[7-9]
+- CA-322114: Backport follow-up patch for CVE-2019-11478
+
+* Wed Jun 19 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.3
+- CA-320089: Fix issues from GFS2 backports
+- CA-319469: Avoid amd64_edac_mod loading failures on AMD EPYC machines
+- CA-315930: xfs: Avoid deadlock when backed by tapdisk
+- Replace a patch with an upstream backport
+
+* Mon Jun 10 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.2
+- CA-320214: Mitigate OVMF triple-fault due to GVT-g BAR mapping timeout
+
+* Tue May 28 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.1
+- Replace some local GFS2 patches with backports
+- gfs2: Restore kABI changes
+
+* Fri Apr 12 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.0
+- Replace patches with backports
+- CA-314807: Fix buffer overflow in privcmd ioctl
+
+* Fri Mar 22 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-5.0.8
+- CA-309637: gfs2: Take log_flush lock during recovery
+
+* Wed Mar 20 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-5.0.7
+- CA-310966: gfs2: Avoid deadlocking in gfs2_log_flush
+
+* Mon Mar 18 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-5.0.6
+- CA-312608: blktap2: Don't change the elevator
+
+* Mon Mar 11 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-5.0.5
+- CA-312266: fix missed wakeups in GFS2
+- Replace patches with backports
+
+* Thu Mar 07 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-5.0.4
+- CP-30827: Set ABI version to 1 and turn on kABI checking
+- CA-310995: Disable hung task warnings for the idle IO scheduling class
+- CA-311463: Fix occasional leak of grant ref mappings under memory pressure
+
+* Wed Feb 27 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-5.0.3
+- CA-311278: Fix skbuff_head_cache corruption in IPv4 fragmentation
+- CA-311302: Backport a fix for CVE-2019-8912
+- CA-310396: blktap2: Fix setting the elevator to noop
+
+* Tue Feb 19 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-5.0.2
+- CA-310859: Only use pfn_to_bfn if PV-IOMMU is not in operation
+- CP-30503: Switch accepted into 4.19+ local patches to backports in the patchqueue
+
+* Thu Feb 14 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-5.0.1
+- Misc bugfixes
+
+* Tue Oct 30 2018 Jennifer Herbert <jennifer.herbert@citrix.com> - 4.19
+- Update kernel to 4.19
+
+* Fri Sep 28 2018 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.4.52-4.1.0
+- CA-296112: Mitigate against CVE-2018-5391
+- Add GFS2 resource group skippiness patch
+- GFS2: avoid recently demoted resource groups
+
+* Fri Aug 10 2018 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-4.0.12
+- CA-295418: Fix initially incorrect GVT-g patch forwardport
+
+* Fri Aug 03 2018 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-4.0.11
+- Add XSA-274 patch
+- Backport L1TF mitigations from v4.18
+- CA-295106: Add xsa270.patch
+
+* Fri Jul 27 2018 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.4.52-4.0.10
+- CA-288640: Silence xen_watchdog spam
+- CA-290024: add sysfs node to allow toolstack to wait
+- CA-294295: Fix Intel CQM when running under Xen
+- CA-287658: Fix iscsi_complete_task() race
+
+* Wed May 30 2018 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-4.0.9
+- Backport CIFS: Reconnect expired SMB sessions (partial)
+- CIFS: Handle STATUS_USER_SESSION_DELETED
+
+* Tue May 15 2018 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-4.0.8
+- Backport DLM changes from 4.16
+- Backport GFS2 from 4.15
+
+* Mon Apr 16 2018 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-4.0.7
+- CA-287508: Fix for skb_warn_bad_offload()
+
+* Mon Apr 09 2018 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-4.0.6
+- CA-286864: Fixup blktap blkdevice's elevator to noop
+
+* Wed Mar 28 2018 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.4.52-4.0.4
+- CA-277853: Reduce skb_warn_bad_offload noise.
+- CA-286713: scsi: devinfo: Add Microsoft iSCSI target to 1024 sector blacklist
+- CA-286719: Fixup locking in __iscsi_conn_send_pdu
+- CP-26829: Use DMOP rather than HVMOP
+
+* Thu Feb 01 2018 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-4.0.3
+- Bump DOMCTL interface version for Xen 4.11
+- CP-26571: Backport GFS2 from v4.14.12
+- CP-26571: Backport DLM from v4.14.12
+
+* Wed Jan 10 2018 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-4.0.2
+- CA-275523: Use the correct firmware for bfa
+
+* Thu Dec 07 2017 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.4.52-4.0.1
+- CA-273824: Print name of delayed work, to debug a crash
+- CA-273693: Fix retrieving information using scsi_id
+- CA-275730: Fix partial gntdev_mmap() cleanup
+
+* Tue Nov 07 2017 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-3.1.9
+- CA-269705: [cifs] fix echo infinite loop when session needs reconnect
+- CA-270775: Backport, gntdev out of bounds access avoidance, patch
+
+* Mon Oct 23 2017 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-3.1.8
+- CA-270432: Backport a fix for a deadlock in libfc
+
+* Mon Oct 16 2017 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-3.1.7
+- CA-265082 Disabling DM-MQ as it is not production ready in 4.4 kernel
+- CA-268107: Fix various races in ipset
+
+* Tue Sep 05 2017 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-3.1.6
+- Remove kernel.spec
+- CA-255214: Do not scrub ignore_df for tunnels
+- CA-255214: Enable fragemention of GRE packets
+- CA-261981: Backport fix for iSCSI crash
+
+* Tue Aug 22 2017 Simon Rowe <simon.rowe@citrix.com> - 4.4.52-3.1.5
+- CA-261171: XSA-229 - Fix Xen block IO merge-ability calculation
+
+* Wed May 17 2017 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.4.52-3.1
+- Rewrote spec file.
