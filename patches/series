@@ -99,8 +99,14 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-iomap-don-t-mark-the-inode-dirty-in-iomap_write_end.patch
 # 706cb5492c8c459199fa0ab3b5fd2ba54ee53b0c (5.3-rc3)
 0001-gfs2-Inode-dirtying-fix.patch
+# a4098bc6eed5e31e0391bcc068e61804c98138df (for-linus-5.4)
+0001-xen-pci-reserve-MCFG-areas-earlier.patch
 # 6e6de3dee51a439f76eb73c22ae2ffd2c9384712 (modules-next)
 0001-kernel-module.c-Only-return-EEXIST-for-modules-that-.patch
+# b72ea6ec83bec14bfd7fee941e0b31ea06ff5901 (4.19.21)
+0001-net-mlx5e-Force-CHECKSUM_UNNECESSARY-for-short-ether.patch
+# 4190a7bcd2afc0cf8746a49735bf88f155ee7da9 (4.19.26)
+0001-net-mlx4_en-Force-CHECKSUM_NONE-for-short-ethernet-f.patch
 # c09be31461ed140976c60a87364415454a2c3d42 (4.19.52)
 0001-tcp-limit-payload-size-of-sacked-skbs.patch
 # ec83921899a571ad70d582934ee9e3e07f478848 (4.19.52)
@@ -151,6 +157,7 @@ mm-zero-last-section-tail.patch
 hide-hung-task-for-idle-class.patch
 xfs-async-wait.patch
 0001-xen-netback-Reset-nr_frags-before-freeing-skb.patch
+0001-x86-efi-Don-t-require-non-blocking-EFI-callbacks.patch
 
 # x86
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch

@@ -1,5 +1,5 @@
 %global package_srccommit refs/tags/v4.19.19
-%{!?xsrel: %global xsrel 6.0.6}
+%{!?xsrel: %global xsrel 6.0.8}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -123,13 +123,7 @@ Provides: python2-perf
 %{pythonperfdesc}
 
 %prep
-
 %autosetup -p1
-
-make mrproper
-cp -f %{SOURCE1} .config
-cp -f %{SOURCE5} .
-echo %{version}-%{release} > .xsversion
 
 %build
 
@@ -141,6 +135,9 @@ echo %{version}-%{release} > .xsversion
 # This affects the vDSO images in vmlinux, and the vmlinux image in bzImage.
 export AFTER_LINK='sh -xc "/usr/lib/rpm/debugedit -b %{buildroot} -d /usr/src/debug -i $@ > $@.id"'
 
+cp -f %{SOURCE1} .config
+cp -f %{SOURCE5} .
+echo %{version}-%{release} > .xsversion
 make silentoldconfig
 make %{?_smp_mflags} bzImage
 make %{?_smp_mflags} modules
@@ -362,6 +359,16 @@ fi
 %{python2_sitearch}/*
 
 %changelog
+* Thu Oct 24 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.8
+- CP-28248: Build PV frontends inside the kernel image
+
+* Thu Sep 26 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.7
+- CA-326847: Fixes for checksum calculation in mlx drivers
+- Enable PVH support in Dom0 kernel
+- CA-325955: Fix SR-IOV VF init if MCFG is not reserved in E820
+- Extend DRM_I915_GEM_VGTBUFFER support to more architectures
+- CA-327274: x86/efi: Don't require non-blocking EFI callbacks
+
 * Fri Aug 23 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.6
 - CA-325320: Disable the pcc_cpufreq module
 
