@@ -6171,7 +6171,6 @@
 0x9291cd3b	memdup_user	vmlinux	EXPORT_SYMBOL
 0xdd207d97	events_sysfs_show	vmlinux	EXPORT_SYMBOL_GPL
 0xc6581970	seg6_hmac_validate_skb	net/ipv6/ipv6	EXPORT_SYMBOL
-0x2f6083c1	xengt_mpt	drivers/gpu/drm/i915/gvt/xengt	EXPORT_SYMBOL_GPL
 0xe594a731	ping_get_port	vmlinux	EXPORT_SYMBOL_GPL
 0x4b6b4587	raw_abort	vmlinux	EXPORT_SYMBOL_GPL
 0xcdb6adcc	ras_userspace_consumers	vmlinux	EXPORT_SYMBOL_GPL
