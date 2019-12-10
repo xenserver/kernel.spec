@@ -1,5 +1,5 @@
 %global package_srccommit refs/tags/v4.19.19
-%{!?xsrel: %global xsrel 6.0.8}
+%{!?xsrel: %global xsrel 6.0.9}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -359,6 +359,9 @@ fi
 %{python2_sitearch}/*
 
 %changelog
+* Thu Nov 28 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.9
+- CA-330853: Fix memory corruption on BPDU processing
+
 * Thu Oct 24 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.8
 - CP-28248: Build PV frontends inside the kernel image
 
