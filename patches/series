@@ -123,6 +123,22 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0003-xen-let-alloc_xenballooned_pages-fail-if-not-enough-.patch
 # 6323c238bb4374d1477348cfbd5854f2bebe9a21 (4.19.62)
 0001-tcp-be-more-careful-in-tcp_fragment.patch
+# ba5d73851e71847ba7f7f4c27a1a6e1f5ab91c79 (4.20-rc2)
+0001-block-cleanup-__blkdev_issue_discard.patch
+# 4800bf7bc8c725e955fcbc6191cc872f43f506d3 (4.20-rc3)
+0001-block-fix-32-bit-overflow-in-__blkdev_issue_discard.patch
+# 79edd00dc6a96644d76b4a1cb97d94d49e026768 (5.0-rc8)
+0001-scsi-libiscsi-Fix-race-between-iscsi_xmit_task-and-i.patch
+# 72aabfb862e40ee83c136c4f87877c207e6859b7 (5.1-rc3)
+0001-drm-i915-gvt-Add-mutual-lock-for-ppgtt-mm-LRU-list.patch
+# 3a0233ddec554b886298de2428edb5c50a20e694 (5.3-rc6)
+0001-xen-netback-Reset-nr_frags-before-freeing-skb.patch
+# ea8564c865299815095bebeb4b25bef474218e4c (5.4-rc1)
+0001-openvswitch-change-type-of-UPCALL_PID-attribute-to-N.patch
+# df359f0d09dc029829b66322707a2f558cb720f7 (5.4-rc2)
+0001-xen-efi-Set-nonblocking-callbacks.patch
+# ba0a64bcf8fc491f73e4646069d97abb4374beb3 (5.0-rc3)
+0001-drm-i915-gvt-Allow-F_CMD_ACCESS-on-mmio-0x21f0.patch
 
 #
 # Build system integration
@@ -141,23 +157,17 @@ blkback-kthread-pid.patch
 # Local patches.
 #
 tg3-alloc-repeat.patch
-dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
 map-1MiB-1-1.patch
 disable-EFI-Properties-table-for-Xen.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
-0001-libiscsi-Fix-race-between-iscsi_xmit_task-and-iscsi_.patch
 CA-285778-emulex-nic-ip-hdr-len.patch
 cifs-Change-the-default-value-SecFlags-to-0x83.patch
 call-kexec-before-offlining-noncrashing-cpus.patch
-0001-Revert-rtc-cmos-Do-not-assume-irq-8-for-rtc-when-the.patch
-mm-zero-last-section-tail.patch
 hide-hung-task-for-idle-class.patch
 xfs-async-wait.patch
-0001-xen-netback-Reset-nr_frags-before-freeing-skb.patch
-0001-x86-efi-Don-t-require-non-blocking-EFI-callbacks.patch
 
 # x86
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
@@ -165,6 +175,7 @@ xfs-async-wait.patch
 
 # Balloon memory hotplug
 xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
+mm-zero-last-section-tail.patch
 
 # PCI / pciback
 0001-pci-export-pci_probe_reset_function.patch
@@ -182,7 +193,6 @@ sunrpc-force-disconnect-on-connection-timeout.patch
 bonding-balance-slb.patch
 bridge-lock-fdb-after-garp.patch
 CP-13181-net-openvswitch-add-dropping-of-fip-and-lldp.patch
-CP-30097-prevent-ovs-vswitchd-kernel-warning.patch
 
 # In-kernel device emulator support
 xen-ioemu-inject-msi.patch
@@ -251,7 +261,6 @@ xengt-pviommu-unmap.patch
 get_domctl_interface_version.patch
 xengt-fix-shutdown-failures.patch
 xengt-i915-gem-vgtbuffer.patch
-gvt-introduce-gtt-lock.patch
 xengt-gtt-2m-alignment.patch
 
 #
@@ -262,6 +271,7 @@ idle_cpu-return-0-during-softirq.patch
 default-xen-swiotlb-size-128MiB.patch
 
 # DLM fixes
+dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
 dlm_handle_uevent_erestartsys.patch
 
 # GFS2

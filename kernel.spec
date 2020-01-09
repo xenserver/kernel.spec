@@ -1,5 +1,5 @@
 %global package_srccommit refs/tags/v4.19.19
-%{!?xsrel: %global xsrel 6.0.9}
+%{!?xsrel: %global xsrel 7.0.0}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -359,6 +359,12 @@ fi
 %{python2_sitearch}/*
 
 %changelog
+* Wed Jan 08 2020 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-7.0.0
+- Replace paches with backports and some clean up
+- CA-332663: Fix TDR while using latest Intel guest driver with GVT-g
+- Remove XenGT symbols from kABI
+- CA-332782: backport fixes for blkdiscard bugs
+
 * Thu Nov 28 2019 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-6.0.9
 - CA-330853: Fix memory corruption on BPDU processing
 
