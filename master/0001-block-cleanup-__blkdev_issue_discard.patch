@@ -15,15 +15,11 @@ Cc: Mariusz Dabrowski <mariusz.dabrowski@intel.com>
 Tested-by: Rui Salvaterra <rsalvaterra@gmail.com>
 Signed-off-by: Ming Lei <ming.lei@redhat.com>
 Signed-off-by: Jens Axboe <axboe@kernel.dk>
----
- block/blk-lib.c | 23 ++++++-----------------
- 1 file changed, 6 insertions(+), 17 deletions(-)
-
 diff --git a/block/blk-lib.c b/block/blk-lib.c
-index d56fd15..d58d5d8 100644
+index 1f196cf0aa5d..41088d5466c1 100644
 --- a/block/blk-lib.c
 +++ b/block/blk-lib.c
-@@ -51,15 +51,12 @@ int __blkdev_issue_discard(struct block_device *bdev, sector_t sector,
+@@ -52,15 +52,12 @@ int __blkdev_issue_discard(struct block_device *bdev, sector_t sector,
  	if ((sector | nr_sects) & bs_mask)
  		return -EINVAL;
  
@@ -42,9 +38,9 @@ index d56fd15..d58d5d8 100644
 +		unsigned int req_sects = min_t(unsigned int, nr_sects,
 +				bio_allowed_max_sectors(q));
  
- 		bio = blk_next_bio(bio, 0, gfp_mask);
+ 		bio = next_bio(bio, 0, gfp_mask);
  		bio->bi_iter.bi_sector = sector;
-@@ -67,8 +64,8 @@ int __blkdev_issue_discard(struct block_device *bdev, sector_t sector,
+@@ -68,8 +65,8 @@ int __blkdev_issue_discard(struct block_device *bdev, sector_t sector,
  		bio_set_op_attrs(bio, op, 0);
  
  		bio->bi_iter.bi_size = req_sects << 9;
@@ -54,7 +50,7 @@ index d56fd15..d58d5d8 100644
  
  		/*
  		 * We can loop for a long time in here, if someone does
-@@ -81,14 +78,6 @@ int __blkdev_issue_discard(struct block_device *bdev, sector_t sector,
+@@ -82,14 +79,6 @@ int __blkdev_issue_discard(struct block_device *bdev, sector_t sector,
  
  	*biop = bio;
  	return 0;
@@ -69,6 +65,3 @@ index d56fd15..d58d5d8 100644
  }
  EXPORT_SYMBOL(__blkdev_issue_discard);
  
--- 
-1.8.3.1
-
