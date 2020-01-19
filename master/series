@@ -262,6 +262,7 @@ get_domctl_interface_version.patch
 xengt-fix-shutdown-failures.patch
 xengt-i915-gem-vgtbuffer.patch
 xengt-gtt-2m-alignment.patch
+gvt-fix-late-load.patch
 
 #
 # Performance optimizations
