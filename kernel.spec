@@ -1,5 +1,5 @@
 %global package_srccommit refs/tags/v4.19.19
-%{!?xsrel: %global xsrel 7.0.0}
+%{!?xsrel: %global xsrel 7.0.1}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -359,6 +359,10 @@ fi
 %{python2_sitearch}/*
 
 %changelog
+* Thu Jan 23 2020 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-7.0.1
+- CA-333532: Fix patch context
+- CA-332867: Fix i915 late loading failure due to memory fragmentation
+
 * Wed Jan 08 2020 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-7.0.0
 - Replace paches with backports and some clean up
 - CA-332663: Fix TDR while using latest Intel guest driver with GVT-g
