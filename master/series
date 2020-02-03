@@ -129,8 +129,6 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-block-fix-32-bit-overflow-in-__blkdev_issue_discard.patch
 # 79edd00dc6a96644d76b4a1cb97d94d49e026768 (5.0-rc8)
 0001-scsi-libiscsi-Fix-race-between-iscsi_xmit_task-and-i.patch
-# 72aabfb862e40ee83c136c4f87877c207e6859b7 (5.1-rc3)
-0001-drm-i915-gvt-Add-mutual-lock-for-ppgtt-mm-LRU-list.patch
 # 3a0233ddec554b886298de2428edb5c50a20e694 (5.3-rc6)
 0001-xen-netback-Reset-nr_frags-before-freeing-skb.patch
 # ea8564c865299815095bebeb4b25bef474218e4c (5.4-rc1)
@@ -263,6 +261,7 @@ xengt-fix-shutdown-failures.patch
 xengt-i915-gem-vgtbuffer.patch
 xengt-gtt-2m-alignment.patch
 gvt-fix-late-load.patch
+gvt-introduce-gtt-lock.patch
 
 #
 # Performance optimizations
