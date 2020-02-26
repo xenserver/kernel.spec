@@ -1,0 +1,28 @@
+From abe40709416c66b73e84a72d08a2f888a4ef9d40 Mon Sep 17 00:00:00 2001
+From: Igor Druzhinin <igor.druzhinin@citrix.com>
+Date: Tue, 10 Dec 2019 16:37:59 +0000
+Subject: [PATCH 2/2] scsi: libfc: drop extra rport reference in
+ fc_rport_create()
+
+The callers of this function seem to assume the reference is not taken
+in case rport already exists. This results in one extra reference taken
+on each rport re-discovery that will eventually get to inability to
+free rport structure on port removal.
+
+Signed-off-by: Igor Druzhinin <igor.druzhinin@citrix.com>
+diff --git a/drivers/scsi/libfc/fc_rport.c b/drivers/scsi/libfc/fc_rport.c
+index 003967a..95cd852 100644
+--- a/drivers/scsi/libfc/fc_rport.c
++++ b/drivers/scsi/libfc/fc_rport.c
+@@ -142,8 +142,10 @@ static struct fc_rport_priv *fc_rport_create(struct fc_lport *lport,
+ 	struct fc_rport_priv *rdata;
+ 
+ 	rdata = lport->tt.rport_lookup(lport, port_id);
+-	if (rdata)
++	if (rdata) {
++		kref_put(&rdata->kref, lport->tt.rport_destroy);
+ 		return rdata;
++	}
+ 
+ 	rdata = kzalloc(sizeof(*rdata) + lport->rport_priv_size, GFP_KERNEL);
+ 	if (!rdata)
