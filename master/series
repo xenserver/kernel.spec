@@ -516,6 +516,8 @@ intel-gvt-g-enable-out-of-tree-compile.patch
 pv-iommu-support.patch
 kexec-reserve-crashkernel-region.patch
 
+handle-map-grant-ref-error.patch
+
 #
 # Debugging
 #
