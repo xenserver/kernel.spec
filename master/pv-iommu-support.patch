@@ -36,7 +36,7 @@ index cab9f76..71eeee8 100644
  }
  
 diff --git a/arch/x86/xen/pci-swiotlb-xen.c b/arch/x86/xen/pci-swiotlb-xen.c
-index a5d180a..9f8856a 100644
+index a5d180a..5416c84 100644
 --- a/arch/x86/xen/pci-swiotlb-xen.c
 +++ b/arch/x86/xen/pci-swiotlb-xen.c
 @@ -2,21 +2,77 @@
@@ -49,9 +49,10 @@ index a5d180a..9f8856a 100644
  #include <asm/xen/hypervisor.h>
  #include <xen/xen.h>
  #include <asm/iommu_table.h>
+-
 +#include <asm/xen/hypercall.h>
 +#include <xen/interface/memory.h>
- 
++#include <xen/hvc-console.h>
  
  #include <asm/xen/swiotlb-xen.h>
 +#include <asm/xen/page.h>
@@ -283,7 +284,7 @@ index a5d180a..9f8856a 100644
  /*
   * pci_xen_swiotlb_detect - set xen_swiotlb to 1 if necessary
   *
-@@ -42,10 +257,96 @@ static struct dma_map_ops xen_swiotlb_dma_ops = {
+@@ -42,10 +257,103 @@ static struct dma_map_ops xen_swiotlb_dma_ops = {
   */
  int __init pci_xen_swiotlb_detect(void)
  {
@@ -294,9 +295,10 @@ index a5d180a..9f8856a 100644
 +	if (xen_initial_domain()){
 +		int op, count = 0;
 +		u64 pfn, pfn_limit, max_host_mfn = 0;
-+		struct pv_iommu_op iommu_op;
++		struct pv_iommu_op_ext iommu_op;
 +		int rc;
 +
++		iommu_op.u.query_caps.offset = 0;
 +		iommu_op.flags = 0;
 +		iommu_op.status = 0;
 +		iommu_op.subop_id = IOMMUOP_query_caps;
@@ -310,15 +312,21 @@ index a5d180a..9f8856a 100644
 +		printk("max_pfn is 0x%lx\n",max_pfn);
 +
 +		/* Check and Setup 1-1 host RAM offset location */
-+		pv_iommu_1_to_1_offset = (dma_addr_t) bfn_foreign_offset << 30;
++		if (iommu_op.flags & IOMMU_QUERY_map_all_mfns)
++			pv_iommu_1_to_1_offset = (dma_addr_t) iommu_op.u.query_caps.offset << PAGE_SHIFT;
++		/* If offset is 0 or not set - create 1-1 mappings ourselves */
++		if (!pv_iommu_1_to_1_offset)
++			pv_iommu_1_to_1_offset = (dma_addr_t) bfn_foreign_offset << 30;
++		else
++			pv_iommu_1_to_1_setup_complete = true;
++
 +		pfn_limit = pv_iommu_1_to_1_offset >> PAGE_SHIFT;
 +		if (max_pfn >= pfn_limit)
 +		{
-+			printk(KERN_INFO "XEN-PV-IOMMU: bfn_foreign_offset"
-+					 " at %d, is too small for Dom0."
-+					 "  Needs %lu", bfn_foreign_offset,
-+					 (max_pfn >> (30 - PAGE_SHIFT))+1);
-+			goto no_pv_iommu;
++			xen_raw_printk( "XEN-PV-IOMMU: bfn_foreign_offset"
++			                " at %llu, is too small for Dom0."
++			                "  Needs %lu\n", pfn_limit, max_pfn + 1);
++			goto remove_iommu_mappings;
 +		}
 +
 +		pfn_limit = min(max_host_mfn, pfn_limit);
@@ -350,7 +358,7 @@ index a5d180a..9f8856a 100644
 +
 +				if (check_batch(IOMMU_BATCH_SIZE))
 +				{
-+					printk(KERN_ERR "Failed to fully Setup 1-1 mapping of GPFN to MFN.");
++					xen_raw_printk("Failed to fully Setup 1-1 mapping of GPFN to MFN.\n");
 +					goto remove_iommu_mappings;
 +				}
 +			}
@@ -361,7 +369,7 @@ index a5d180a..9f8856a 100644
 +				goto remove_iommu_mappings;
 +			if (check_batch(count))
 +			{
-+				printk(KERN_ERR "Failed to fully Setup 1-1 mapping of GPFN to MFN.");
++				xen_raw_printk("Failed to fully Setup 1-1 mapping of GPFN to MFN.\n");
 +				goto remove_iommu_mappings;
 +			}
 +		}
@@ -381,13 +389,19 @@ index a5d180a..9f8856a 100644
  	/* If running as PV guest, either iommu=soft, or swiotlb=force will
  	 * activate this IOMMU. If running as PV privileged, activate it
  	 * irregardless.
-@@ -70,6 +371,15 @@ int __init pci_xen_swiotlb_detect(void)
+@@ -70,6 +378,21 @@ int __init pci_xen_swiotlb_detect(void)
  	return xen_swiotlb;
  }
  
 +void __init pci_xen_pv_iommu_late_init(void)
 +{
 +	if (pv_iommu_1_to_1_offset){
++		if (pv_iommu_1_to_1_setup_complete) {
++			printk(KERN_INFO "XEN-PV-IOMMU - completed setting up 1-1 mapping\n");
++			return;
++		}
++
++		printk("XEN-PV-IOMMU - fall back to creating legacy 1-1 mappings\n");
 +		xen_pv_iommu_setup_task = kthread_create(pv_iommu_setup,
 +				NULL,"xen-pv-iommu-setup");
 +		wake_up_process(xen_pv_iommu_setup_task);
@@ -397,7 +411,7 @@ index a5d180a..9f8856a 100644
  void __init pci_xen_swiotlb_init(void)
  {
  	if (xen_swiotlb) {
-@@ -81,6 +391,16 @@ void __init pci_xen_swiotlb_init(void)
+@@ -81,6 +404,16 @@ void __init pci_xen_swiotlb_init(void)
  		pci_request_acs();
  #endif
  	}
@@ -414,12 +428,26 @@ index a5d180a..9f8856a 100644
  }
  
  int pci_xen_swiotlb_init_late(void)
-@@ -107,4 +427,4 @@ EXPORT_SYMBOL_GPL(pci_xen_swiotlb_init_late);
+@@ -107,4 +440,4 @@ EXPORT_SYMBOL_GPL(pci_xen_swiotlb_init_late);
  IOMMU_INIT_FINISH(pci_xen_swiotlb_detect,
  		  NULL,
  		  pci_xen_swiotlb_init,
 -		  NULL);
 +		  pci_xen_pv_iommu_late_init);
+diff --git a/arch/x86/xen/xen-head.S b/arch/x86/xen/xen-head.S
+index b65f59a..969d04a 100644
+--- a/arch/x86/xen/xen-head.S
++++ b/arch/x86/xen/xen-head.S
+@@ -112,7 +112,8 @@ ENTRY(hypercall_page)
+ 	ELFNOTE(Xen, XEN_ELFNOTE_FEATURES,       .ascii "!writable_page_tables|pae_pgdir_above_4gb"; .asciz PVH_FEATURES_STR)
+ 	ELFNOTE(Xen, XEN_ELFNOTE_SUPPORTED_FEATURES, .long (PVH_FEATURES) |
+ 						(1 << XENFEAT_writable_page_tables) |
+-						(1 << XENFEAT_dom0))
++						(1 << XENFEAT_dom0) |
++						(1 << XENFEAT_pv_iommu))
+ 	ELFNOTE(Xen, XEN_ELFNOTE_PAE_MODE,       .asciz "yes")
+ 	ELFNOTE(Xen, XEN_ELFNOTE_LOADER,         .asciz "generic")
+ 	ELFNOTE(Xen, XEN_ELFNOTE_L1_MFN_VALID,
 diff --git a/drivers/xen/Makefile b/drivers/xen/Makefile
 index 84aa7f1..474c32c 100644
 --- a/drivers/xen/Makefile
@@ -721,6 +749,20 @@ index 0000000..c9c1393
 +
 +}
 +EXPORT_SYMBOL_GPL(xen_pv_iommu_map_sg_attrs);
+diff --git a/include/xen/interface/features.h b/include/xen/interface/features.h
+index 6ad3d11..3b2c144 100644
+--- a/include/xen/interface/features.h
++++ b/include/xen/interface/features.h
+@@ -59,6 +59,9 @@
+ /* operation as Dom0 is supported */
+ #define XENFEAT_dom0                      11
+ 
++/* Guest supports PV IOMMU */
++#define XENFEAT_pv_iommu                  31
++
+ #define XENFEAT_NR_SUBMAPS 1
+ 
+ #endif /* __XEN_PUBLIC_FEATURES_H__ */
 diff --git a/include/xen/interface/iommu.h b/include/xen/interface/iommu.h
 new file mode 100644
 index 0000000..ffe527c
@@ -767,10 +809,10 @@ index 0000000..ffe527c
 +#endif
 diff --git a/include/xen/interface/pv-iommu.h b/include/xen/interface/pv-iommu.h
 new file mode 100644
-index 0000000..0cc4ecc
+index 0000000..a162668
 --- /dev/null
 +++ b/include/xen/interface/pv-iommu.h
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,102 @@
 +/*
 + * Permission is hereby granted, free of charge, to any person obtaining a copy
 + * of this software and associated documentation files (the "Software"), to
@@ -847,6 +889,18 @@ index 0000000..0cc4ecc
 +    } u;
 +};
 +
++struct pv_iommu_op_ext
++{
++    uint16_t subop_id;
++    uint16_t flags;
++    int32_t status;
++
++    union {
++        struct {
++            uint64_t offset;
++        } query_caps;
++    } u;
++};
 +
 +typedef struct pv_iommu_op pv_iommu_op_t;
 +
