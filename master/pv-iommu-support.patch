@@ -24,7 +24,7 @@ index d66ba01..1cef4d4 100644
  			     unsigned long flags)
  {
 diff --git a/arch/x86/xen/pci-swiotlb-xen.c b/arch/x86/xen/pci-swiotlb-xen.c
-index 37c6056..2d6496b 100644
+index 37c6056..2acd143 100644
 --- a/arch/x86/xen/pci-swiotlb-xen.c
 +++ b/arch/x86/xen/pci-swiotlb-xen.c
 @@ -2,21 +2,134 @@
@@ -174,7 +174,7 @@ index 37c6056..2d6496b 100644
 +	if (xen_initial_domain()){
 +		int count = 0;
 +		u64 pfn, pfn_limit, max_host_mfn = 0;
-+		struct pv_iommu_op iommu_op;
++		struct pv_iommu_op_ext iommu_op;
 +		int rc;
 +
 +		iommu_op.u.query_caps.offset = 0;
@@ -628,10 +628,10 @@ index 00000000..23f84ba
 +EXPORT_SYMBOL_GPL(xen_pv_iommu_map_sg_attrs);
 diff --git a/include/xen/interface/pv-iommu.h b/include/xen/interface/pv-iommu.h
 new file mode 100644
-index 00000000..f8c2ba2
+index 00000000..8b76544
 --- /dev/null
 +++ b/include/xen/interface/pv-iommu.h
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,100 @@
 +/*
 + * Permission is hereby granted, free of charge, to any person obtaining a copy
 + * of this software and associated documentation files (the "Software"), to
@@ -677,10 +677,6 @@ index 00000000..f8c2ba2
 +
 +    union {
 +        struct {
-+            uint64_t offset;
-+        } query_caps;
-+
-+        struct {
 +            uint64_t bfn;
 +            uint64_t gfn;
 +        } map_page;
@@ -710,6 +706,18 @@ index 00000000..f8c2ba2
 +    } u;
 +};
 +
++struct pv_iommu_op_ext
++{
++    uint16_t subop_id;
++    uint16_t flags;
++    int32_t status;
++
++    union {
++        struct {
++            uint64_t offset;
++        } query_caps;
++    } u;
++};
 +
 +typedef struct pv_iommu_op pv_iommu_op_t;
 +
