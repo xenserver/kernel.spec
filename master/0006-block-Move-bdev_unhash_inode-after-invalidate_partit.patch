@@ -1,0 +1,39 @@
+From 4b8c861a7c79806fb9ee564c87f517dc26fc2d1e Mon Sep 17 00:00:00 2001
+From: Jan Kara <jack@suse.cz>
+Date: Tue, 21 Feb 2017 18:09:46 +0100
+Subject: [PATCH 6/6] block: Move bdev_unhash_inode() after
+ invalidate_partition()
+
+Move bdev_unhash_inode() after invalidate_partition() as
+invalidate_partition() looks up bdev and it cannot find the right bdev
+inode after bdev_unhash_inode() is called. Thus invalidate_partition()
+would not invalidate page cache of the previously used bdev. Also use
+part_devt() when calling bdev_unhash_inode() instead of manually
+creating the device number.
+
+Tested-by: Lekshmi Pillai <lekshmicpillai@in.ibm.com>
+Acked-by: Tejun Heo <tj@kernel.org>
+Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Jens Axboe <axboe@fb.com>
+---
+ block/genhd.c | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/block/genhd.c b/block/genhd.c
+index 3631cd480295..15b3c18d8337 100644
+--- a/block/genhd.c
++++ b/block/genhd.c
+@@ -669,9 +669,8 @@ void del_gendisk(struct gendisk *disk)
+ 	disk_part_iter_init(&piter, disk,
+ 			     DISK_PITER_INCL_EMPTY | DISK_PITER_REVERSE);
+ 	while ((part = disk_part_iter_next(&piter))) {
+-		bdev_unhash_inode(MKDEV(disk->major,
+-					disk->first_minor + part->partno));
+ 		invalidate_partition(disk, part->partno);
++		bdev_unhash_inode(part_devt(part));
+ 		delete_partition(disk, part->partno);
+ 	}
+ 	disk_part_iter_exit(&piter);
+-- 
+2.21.1
+

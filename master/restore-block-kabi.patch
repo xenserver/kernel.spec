@@ -1,0 +1,292 @@
+Restore block-layer kABI
+
+* Restore blk_get_backing_dev_info() - it was removed because it was no longer
+used but there is no harm in keeping it.
+
+* Add ABI checker compatibility for rename of struct
+bdi_writeback_congested->bdi.
+
+* Move struct block_device->bd_bdi to the end of
+the struct to maintain the ABI.
+
+* Previously backing_dev_info was a member of struct request_queue. This is no
+longer the case because its lifetime can last beyond the lifetime of the parent
+queue.  However, this causes ABI problems because drivers can access it through
+q.backing_dev_info. So, to restore ABI compatibility, keep backing_dev_info as
+is in struct request_queue (renamed as _backing_dev_info) while also keeping a
+pointer to it (for API compatibility with the rest of the kernel).  The parent
+queue is only freed when backing_dev_info's refcnt drops to zero.
+
+* Since backing_dev_info is part of struct request_queue, its size must not
+change.  restore the now unused usage_cnt member and move the added refcnt
+member to the parent queue.
+diff --git a/block/blk-core.c b/block/blk-core.c
+index ef1ef0a3fe61..1c6bee70455a 100644
+--- a/block/blk-core.c
++++ b/block/blk-core.c
+@@ -103,6 +103,20 @@ void blk_queue_congestion_threshold(struct request_queue *q)
+ 	q->nr_congestion_off = nr;
+ }
+ 
++/**
++ * blk_get_backing_dev_info - get the address of a queue's backing_dev_info
++ * @bdev:      device
++ *
++ * Locates the passed device's request queue and returns the address of its
++ * backing_dev_info. The return value is never NULL however we may return
++ * &noop_backing_dev_info if the bdev is not currently open.
++ */
++struct backing_dev_info *blk_get_backing_dev_info(struct block_device *bdev)
++{
++	return bdev->bd_bdi;
++}
++EXPORT_SYMBOL(blk_get_backing_dev_info);
++
+ void blk_rq_init(struct request_queue *q, struct request *rq)
+ {
+ 	memset(rq, 0, sizeof(*rq));
+@@ -681,7 +695,7 @@ struct request_queue *blk_alloc_queue_node(gfp_t gfp_mask, int node_id)
+ 	if (!q->bio_split)
+ 		goto fail_id;
+ 
+-	q->backing_dev_info = bdi_alloc_node(gfp_mask, node_id);
++	q->backing_dev_info = bdi_alloc_node(q);
+ 	if (!q->backing_dev_info)
+ 		goto fail_split;
+ 
+@@ -741,7 +755,7 @@ struct request_queue *blk_alloc_queue_node(gfp_t gfp_mask, int node_id)
+ fail_ref:
+ 	percpu_ref_exit(&q->q_usage_counter);
+ fail_bdi:
+-	bdi_put(q->backing_dev_info);
++	bdi_exit(q->backing_dev_info);
+ fail_split:
+ 	bioset_free(q->bio_split);
+ fail_id:
+diff --git a/block/blk-sysfs.c b/block/blk-sysfs.c
+index a113dc1e3eb7..9a5d2bf48dda 100644
+--- a/block/blk-sysfs.c
++++ b/block/blk-sysfs.c
+@@ -551,7 +551,7 @@ queue_attr_store(struct kobject *kobj, struct attribute *attr,
+ 	return res;
+ }
+ 
+-static void blk_free_queue_rcu(struct rcu_head *rcu_head)
++void blk_free_queue_rcu(struct rcu_head *rcu_head)
+ {
+ 	struct request_queue *q = container_of(rcu_head, struct request_queue,
+ 					       rcu_head);
+@@ -578,7 +578,6 @@ static void blk_release_queue(struct kobject *kobj)
+ 	struct request_queue *q =
+ 		container_of(kobj, struct request_queue, kobj);
+ 
+-	bdi_put(q->backing_dev_info);
+ 	blkcg_exit_queue(q);
+ 
+ 	if (q->elevator) {
+@@ -604,7 +603,7 @@ static void blk_release_queue(struct kobject *kobj)
+ 		bioset_free(q->bio_split);
+ 
+ 	ida_simple_remove(&blk_queue_ida, q->id);
+-	call_rcu(&q->rcu_head, blk_free_queue_rcu);
++	bdi_put(q->backing_dev_info);
+ }
+ 
+ static const struct sysfs_ops queue_sysfs_ops = {
+diff --git a/include/linux/backing-dev-defs.h b/include/linux/backing-dev-defs.h
+index 4d6cc4d2cc26..05bceb1994d8 100644
+--- a/include/linux/backing-dev-defs.h
++++ b/include/linux/backing-dev-defs.h
+@@ -55,9 +55,13 @@ struct bdi_writeback_congested {
+ 	atomic_t refcnt;		/* nr of attached wb's and blkg */
+ 
+ #ifdef CONFIG_CGROUP_WRITEBACK
++#ifdef __GENKSYMS__
++	struct backing_dev_info *bdi;
++#else
+ 	struct backing_dev_info *__bdi;	/* the associated bdi, set to NULL
+ 					 * on bdi unregistration. For memcg-wb
+ 					 * internal use only! */
++#endif
+ 	int blkcg_id;			/* ID of the associated blkcg */
+ 	struct rb_node rb_node;		/* on bdi->cgwb_congestion_tree */
+ #endif
+@@ -146,7 +150,6 @@ struct backing_dev_info {
+ 
+ 	char *name;
+ 
+-	struct kref refcnt;	/* Reference counter for the structure */
+ 	unsigned int min_ratio;
+ 	unsigned int max_ratio, max_prop_frac;
+ 
+@@ -161,6 +164,7 @@ struct backing_dev_info {
+ #ifdef CONFIG_CGROUP_WRITEBACK
+ 	struct radix_tree_root cgwb_tree; /* radix tree of active cgroup wbs */
+ 	struct rb_root cgwb_congested_tree; /* their congested states */
++	atomic_t usage_cnt; /* counts both cgwbs and cgwb_contested's */
+ #else
+ 	struct bdi_writeback_congested *wb_congested;
+ #endif
+diff --git a/include/linux/backing-dev.h b/include/linux/backing-dev.h
+index 587dc540767e..ce31cb010974 100644
+--- a/include/linux/backing-dev.h
++++ b/include/linux/backing-dev.h
+@@ -21,11 +21,15 @@ int __must_check bdi_init(struct backing_dev_info *bdi);
+ 
+ static inline struct backing_dev_info *bdi_get(struct backing_dev_info *bdi)
+ {
+-	kref_get(&bdi->refcnt);
++	struct request_queue *q =
++			container_of(bdi, struct request_queue, _backing_dev_info);
++
++	kref_get(&q->refcnt);
+ 	return bdi;
+ }
+ 
+ void bdi_put(struct backing_dev_info *bdi);
++void bdi_exit(struct backing_dev_info *bdi);
+ 
+ __printf(3, 4)
+ int bdi_register(struct backing_dev_info *bdi, struct device *parent,
+@@ -36,7 +40,7 @@ void bdi_unregister(struct backing_dev_info *bdi);
+ 
+ int __must_check bdi_setup_and_register(struct backing_dev_info *, char *);
+ void bdi_destroy(struct backing_dev_info *bdi);
+-struct backing_dev_info *bdi_alloc_node(gfp_t gfp_mask, int node_id);
++struct backing_dev_info *bdi_alloc_node(struct request_queue *q);
+ 
+ void wb_start_writeback(struct bdi_writeback *wb, long nr_pages,
+ 			bool range_cyclic, enum wb_reason reason);
+diff --git a/include/linux/blkdev.h b/include/linux/blkdev.h
+index e35bc43a3a93..0544e562bfe1 100644
+--- a/include/linux/blkdev.h
++++ b/include/linux/blkdev.h
+@@ -329,7 +329,11 @@ struct request_queue {
+ 	 */
+ 	struct delayed_work	delay_work;
+ 
+-	struct backing_dev_info	*backing_dev_info;
++#ifdef __GENKSYMS__
++	struct backing_dev_info	backing_dev_info;
++#else
++	struct backing_dev_info	_backing_dev_info;
++#endif
+ 
+ 	/*
+ 	 * The queue owner gets to use this for whatever they like.
+@@ -464,6 +468,10 @@ struct request_queue {
+ 	struct bio_set		*bio_split;
+ 
+ 	bool			mq_sysfs_init_done;
++#ifndef __GENKSYMS__
++	struct backing_dev_info	*backing_dev_info;
++	struct kref refcnt;	/* Reference counter for backing_dev_info */
++#endif
+ };
+ 
+ #define QUEUE_FLAG_QUEUED	1	/* uses generic tag queueing */
+@@ -1013,6 +1021,7 @@ struct request_queue *blk_alloc_queue(gfp_t);
+ struct request_queue *blk_alloc_queue_node(gfp_t, int);
+ extern void blk_put_queue(struct request_queue *);
+ extern void blk_set_queue_dying(struct request_queue *);
++void blk_free_queue_rcu(struct rcu_head *rcu_head);
+ 
+ /*
+  * block layer runtime pm functions
+diff --git a/include/linux/fs.h b/include/linux/fs.h
+index 013515224a55..c05dd205b9a0 100644
+--- a/include/linux/fs.h
++++ b/include/linux/fs.h
+@@ -470,7 +470,6 @@ struct block_device {
+ 	int			bd_invalidated;
+ 	struct gendisk *	bd_disk;
+ 	struct request_queue *  bd_queue;
+-	struct backing_dev_info *bd_bdi;
+ 	struct list_head	bd_list;
+ 	/*
+ 	 * Private data.  You must have bd_claim'ed the block_device
+@@ -484,6 +483,9 @@ struct block_device {
+ 	int			bd_fsfreeze_count;
+ 	/* Mutex for freeze */
+ 	struct mutex		bd_fsfreeze_mutex;
++#ifndef __GENKSYMS__
++	struct backing_dev_info *bd_bdi;
++#endif
+ };
+ 
+ /*
+diff --git a/mm/backing-dev.c b/mm/backing-dev.c
+index f058b7e2812c..b910e6163da6 100644
+--- a/mm/backing-dev.c
++++ b/mm/backing-dev.c
+@@ -822,10 +822,12 @@ static void cgwb_remove_from_bdi_list(struct bdi_writeback *wb)
+ int bdi_init(struct backing_dev_info *bdi)
+ {
+ 	int ret;
++	struct request_queue *q =
++			container_of(bdi, struct request_queue, _backing_dev_info);
+ 
+ 	bdi->dev = NULL;
+ 
+-	kref_init(&bdi->refcnt);
++	kref_init(&q->refcnt);
+ 	bdi->min_ratio = 0;
+ 	bdi->max_ratio = 100;
+ 	bdi->max_prop_frac = FPROP_FRAC_BASE;
+@@ -839,19 +841,14 @@ int bdi_init(struct backing_dev_info *bdi)
+ }
+ EXPORT_SYMBOL(bdi_init);
+ 
+-struct backing_dev_info *bdi_alloc_node(gfp_t gfp_mask, int node_id)
++struct backing_dev_info *bdi_alloc_node(struct request_queue *q)
+ {
+ 	struct backing_dev_info *bdi;
+ 
+-	bdi = kmalloc_node(sizeof(struct backing_dev_info),
+-			   gfp_mask | __GFP_ZERO, node_id);
+-	if (!bdi)
+-		return NULL;
++	bdi = &q->_backing_dev_info;
+ 
+-	if (bdi_init(bdi)) {
+-		kfree(bdi);
++	if (bdi_init(bdi))
+ 		return NULL;
+-	}
+ 	return bdi;
+ }
+ 
+@@ -938,7 +935,7 @@ void bdi_unregister(struct backing_dev_info *bdi)
+ 	}
+ }
+ 
+-static void bdi_exit(struct backing_dev_info *bdi)
++void bdi_exit(struct backing_dev_info *bdi)
+ {
+ 	WARN_ON_ONCE(bdi->dev);
+ 	wb_exit(&bdi->wb);
+@@ -947,16 +944,20 @@ static void bdi_exit(struct backing_dev_info *bdi)
+ 
+ static void release_bdi(struct kref *ref)
+ {
+-	struct backing_dev_info *bdi =
+-			container_of(ref, struct backing_dev_info, refcnt);
++	struct request_queue *q =
++			container_of(ref, struct request_queue, refcnt);
++	struct backing_dev_info *bdi = &q->_backing_dev_info;
+ 
+ 	bdi_exit(bdi);
+-	kfree(bdi);
++	call_rcu(&q->rcu_head, blk_free_queue_rcu);
+ }
+ 
+ void bdi_put(struct backing_dev_info *bdi)
+ {
+-	kref_put(&bdi->refcnt, release_bdi);
++	struct request_queue *q =
++			container_of(bdi, struct request_queue, _backing_dev_info);
++
++	kref_put(&q->refcnt, release_bdi);
+ }
+ 
+ void bdi_destroy(struct backing_dev_info *bdi)
