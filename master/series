@@ -147,6 +147,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-block-call-rq_qos_exit-after-queue-is-frozen.patch
 # ff6993bb79b9f99bdac0b5378169052931b65432
 0001-scsi-libfc-free-response-frame-from-GPN_ID.patch
+# 6b51fd3f65a22e3d1471b18a1d56247e246edd46 (linux-next)
+0001-xen-xenbus-ensure-xenbus_map_ring_valloc-returns-pro.patch
 
 #
 # Build system integration
@@ -288,8 +290,6 @@ gfs2-add-skippiness.patch
 GFS2__Avoid_recently_demoted_rgrps
 gfs2-debug-rgrp-sweep
 gfs2-restore-kabi.patch
-
-handle-map-grant-ref-error.patch
 
 #
 # Debugging
