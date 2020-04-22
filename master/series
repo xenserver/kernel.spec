@@ -55,6 +55,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0002-xen-netback-don-t-populate-the-hash-cache-on-XenBus-.patch
 # 605b0487f0bc1ae9963bf52ece0f5c8055186f81
 0001-gfs2-Fix-missed-wakeups-in-find_insert_glock.patch
+# 944c58523731c1a791d324536baf3a1ff2c34f1f (4.19.47)
+0001-random-add-a-spinlock_t-to-struct-batched_entropy.patch
 # c09be31461ed140976c60a87364415454a2c3d42 (4.19.52)
 0001-tcp-limit-payload-size-of-sacked-skbs.patch
 # ec83921899a571ad70d582934ee9e3e07f478848 (4.19.52)
@@ -63,6 +65,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0004-tcp-enforce-tcp_min_snd_mss-in-tcp_mtu_probing.patch
 # dad3a9314ac95dedc007bc7dacacb396ea10e376 (4.19.55)
 0001-tcp-refine-memory-limit-test-in-tcp_fragment.patch
+# 259f9d9a290e89fca1537b736c0d6cb133b42d40 (4.19.115)
+0001-random-always-use-batched-entropy-for-get_random_u-3.patch
 
 #
 # Build system integration
