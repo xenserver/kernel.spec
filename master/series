@@ -107,6 +107,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-net-mlx5e-Force-CHECKSUM_UNNECESSARY-for-short-ether.patch
 # 4190a7bcd2afc0cf8746a49735bf88f155ee7da9 (4.19.26)
 0001-net-mlx4_en-Force-CHECKSUM_NONE-for-short-ethernet-f.patch
+# 944c58523731c1a791d324536baf3a1ff2c34f1f (4.19.47)
+0001-random-add-a-spinlock_t-to-struct-batched_entropy.patch
 # c09be31461ed140976c60a87364415454a2c3d42 (4.19.52)
 0001-tcp-limit-payload-size-of-sacked-skbs.patch
 # ec83921899a571ad70d582934ee9e3e07f478848 (4.19.52)
@@ -123,6 +125,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0003-xen-let-alloc_xenballooned_pages-fail-if-not-enough-.patch
 # 6323c238bb4374d1477348cfbd5854f2bebe9a21 (4.19.62)
 0001-tcp-be-more-careful-in-tcp_fragment.patch
+# 259f9d9a290e89fca1537b736c0d6cb133b42d40 (4.19.115)
+0001-random-always-use-batched-entropy-for-get_random_u-3.patch
 # ba5d73851e71847ba7f7f4c27a1a6e1f5ab91c79 (4.20-rc2)
 0001-block-cleanup-__blkdev_issue_discard.patch
 # 4800bf7bc8c725e955fcbc6191cc872f43f506d3 (4.20-rc3)
