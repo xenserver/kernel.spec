@@ -274,6 +274,8 @@ nullblk_3_13.patch
 0004-tcp-enforce-tcp_min_snd_mss-in-tcp_mtu_probing.patch
 # 46c7b5d6f2a51c355b29118814fbfbdb79c35656 (4.4.184)
 0001-tcp-refine-memory-limit-test-in-tcp_fragment.patch
+# 43929dcdeb09f9da3ea329a724fb68c64ded3c41 (4.4.219)
+0001-random-always-use-batched-entropy-for-get_random_u-3.patch
 
 # Backport component subsystem. 
 # 2a41e6070dd7ef539d0f3b1652b4839d04378e11 (3.14-rc1)
