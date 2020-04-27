@@ -443,6 +443,14 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-gfs2-change-from-write-to-read-lock-for-sd_log_flush.patch
 # 75b46c437f6b0f8e37032a407c7373f85f5c26a8 (5.7-rc1)
 0001-gfs2-Fix-oversight-in-gfs2_ail1_flush.patch
+# ac9155842829a811c12d3e1868a133fdb8300df0 (linux-gfs2/for-rc5)
+0001-gfs2-fix-withdraw-sequence-deadlock.patch
+# a8b7528b69d4dc7e94d0338851ff8c929231fc4b (linux-gfs2/for-rc5)
+0001-gfs2-Fix-error-exit-in-do_xmote.patch
+# 53af80ce0eaeb0fc4ce4b565c30e3a16e8e05de0 (linux-gfs2/for-rc5)
+0001-gfs2-Fix-BUG-during-unmount-after-file-system-withdr.patch
+# d22f69a08dcb0f469170cda1976d5938cb0e5dcf (linux-gfs2/for-rc5)
+0001-gfs2-Fix-use-after-free-in-gfs2_logd-after-withdraw.patch
 # 2e51be47edada5e32ddd7032d6c96808341a25e0
 0001-block-call-rq_qos_exit-after-queue-is-frozen.patch
 # ff6993bb79b9f99bdac0b5378169052931b65432
