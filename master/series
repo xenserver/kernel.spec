@@ -67,6 +67,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-ACPI-APEI-Fix-possible-out-of-bounds-access-to-BERT-.patch
 # 45b14a4ffcc1e0b5caa246638f942cbe7eaea7ad (5.1-rc1)
 0001-efi-cper-Fix-possible-out-of-bounds-access.patch
+# 165aa2bfb42904b1bec4bf2fa257c8c603c14a06 (5.1-rc2)
+0001-scsi-iscsi-flush-running-unbind-operations-when-remo.patch
 # 42d8644bd77dd2d747e004e367cb0c895a606f39 (5.1-rc4)
 0001-xen-Prevent-buffer-overflow-in-privcmd-ioctl.patch
 # 0228034d8e5915b98c33db35a98f5e909e848ae9 (5.1-rc6)
