@@ -1,0 +1,61 @@
+From 810df54a64fb7841d6511f67818f3e1589c249a2 Mon Sep 17 00:00:00 2001
+From: Jan Kara <jack@suse.cz>
+Date: Thu, 23 Mar 2017 01:36:55 +0100
+Subject: [PATCH 17/17] bdi: Make wb->bdi a proper reference
+
+Make wb->bdi a proper refcounted reference to bdi for all bdi_writeback
+structures except for the one embedded inside struct backing_dev_info.
+That will allow us to simplify bdi unregistration.
+
+Acked-by: Tejun Heo <tj@kernel.org>
+Signed-off-by: Jan Kara <jack@suse.cz>
+Signed-off-by: Jens Axboe <axboe@fb.com>
+---
+ mm/backing-dev.c | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/mm/backing-dev.c b/mm/backing-dev.c
+index 7157ccd00069..eecae12c3d35 100644
+--- a/mm/backing-dev.c
++++ b/mm/backing-dev.c
+@@ -294,6 +294,8 @@ static int wb_init(struct bdi_writeback *wb, struct backing_dev_info *bdi,
+ 
+ 	memset(wb, 0, sizeof(*wb));
+ 
++	if (wb != &bdi->wb)
++		bdi_get(bdi);
+ 	wb->bdi = bdi;
+ 	wb->last_old_flush = jiffies;
+ 	INIT_LIST_HEAD(&wb->b_dirty);
+@@ -313,8 +315,10 @@ static int wb_init(struct bdi_writeback *wb, struct backing_dev_info *bdi,
+ 	INIT_DELAYED_WORK(&wb->dwork, wb_workfn);
+ 
+ 	wb->congested = wb_congested_get_create(bdi, blkcg_id, gfp);
+-	if (!wb->congested)
+-		return -ENOMEM;
++	if (!wb->congested) {
++		err = -ENOMEM;
++		goto out_put_bdi;
++	}
+ 
+ 	err = fprop_local_init_percpu(&wb->completions, gfp);
+ 	if (err)
+@@ -334,6 +338,9 @@ out_destroy_stat:
+ 	fprop_local_destroy_percpu(&wb->completions);
+ out_put_cong:
+ 	wb_congested_put(wb->congested);
++out_put_bdi:
++	if (wb != &bdi->wb)
++		bdi_put(bdi);
+ 	return err;
+ }
+ 
+@@ -371,6 +378,8 @@ static void wb_exit(struct bdi_writeback *wb)
+ 
+ 	fprop_local_destroy_percpu(&wb->completions);
+ 	wb_congested_put(wb->congested);
++	if (wb != &wb->bdi->wb)
++		bdi_put(wb->bdi);
+ }
+ 
+ #ifdef CONFIG_CGROUP_WRITEBACK

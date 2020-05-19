@@ -153,10 +153,58 @@
 0001-packet-Do-not-call-fanout_release-from-atomic-contex.patch
 # 40b446a1d8af17274746ff7079aa0a618dffbac3 (4.11-rc1)
 0001-netfilter-ipset-Null-pointer-exception-in-ipset-list.patch
+# f44f1ab5a2dcd4e16eab850fd08e40ff2d0c28d4 (4.11-rc1)
+0001-block-Unhash-block-device-inodes-on-gendisk-destruct.patch
+# dc3b17cc8bf21307c7e076e7c778d5db756f7871 (4.11-rc1)
+0002-block-Use-pointer-to-backing_dev_info-from-request_q.patch
+# d03f6cdc1fc422accb734c7c07a661a0018d8631 (4.11-rc1)
+0003-block-Dynamically-allocate-and-refcount-backing_dev_.patch
+# b1d2dc5659b41741f5a29b2ade76ffb4e5bb13d8 (4.11-rc1)
+0004-block-Make-blk_get_backing_dev_info-safe-without-ope.patch
+# efa7c9f97e3ef624e9a398bf69c15f58eea9f0e8 (4.11-rc1)
+0005-block-Get-rid-of-blk_get_backing_dev_info.patch
+# 4b8c861a7c79806fb9ee564c87f517dc26fc2d1e (4.11-rc1)
+0006-block-Move-bdev_unhash_inode-after-invalidate_partit.patch
+# d06e05c026ab58121dc6ab37c11f855ff642531e (4.11-rc1)
+0007-block-Unhash-also-block-device-inode-for-the-whole-d.patch
+# cccd9fb9ec960e343b2f354c4613e49f5a1d8371 (4.11-rc1)
+0008-block-Revalidate-i_bdev-reference-in-bd_aquire.patch
+# a5a79d00017c9eee68a9bcb40d5dfd6f45f17461 (4.11-rc1)
+0009-block-Initialize-bd_bdi-on-inode-initialization.patch
+# 165a5e22fafb127ecb5914e12e8c32a1f0d3f820 (4.11-rc1)
+0010-block-Move-bdi_unregister-to-del_gendisk.patch
+# b6f8fec4448aa52a8c36a392aa1ca2ea99acd460 (4.11-rc2)
+0011-block-Allow-bdi-re-registration.patch
+# 5f478e4ea5c5560b4e40eb136991a09f9389f331 (4.11-rc1)
+0012-block-fix-double-free-in-the-failure-path-of-cgwb_bd.patch
+# df23de55615fa7a190a85f49a950ccecdd9102f3 (4.11-rc2)
+0013-bdi-Fix-use-after-free-in-wb_congested_put.patch
+# 90f16fddcc2802726142b8386c65ccb89f044613 (4.11-rc2)
+0014-block-Make-del_gendisk-safer-for-disks-without-queue.patch
 # 6f8830f5bbab16e54f261de187f3df4644a5b977 (4.11-rc3)
 0001-scsi-libiscsi-add-lock-around-task-lists-to-fix-list.patch
 # 62a6cfddcc0a5313e7da3e8311ba16226fe0ac10 (4.11-rc8)
 0001-cifs-Do-not-send-echoes-before-Negotiate-is-complete.patch
+# 03e262798884b0a5f948b17433afd80606cb3497 (4.12-rc1)
+0015-block-Fix-bdi-assignment-to-bdev-inode-when-racing-w.patch
+# b7d680d7bf584bce6023343304b819009a7c3336 (4.12-rc1)
+0016-bdi-Mark-congested-bdi-as-internal.patch
+# 810df54a64fb7841d6511f67818f3e1589c249a2 (4.12-rc1)
+0017-bdi-Make-wb-bdi-a-proper-reference.patch
+# e8cb72b322cf4a729633b7e2080fbeab477f6ea2 (4.12-rc1)
+0018-bdi-Unify-bdi-wb_list-handling-for-root-wb_writeback.patch
+# 5318ce7d46866e1dbc20ab9349b93753edba0b3e (4.12-rc1)
+0019-bdi-Shutdown-writeback-on-all-cgwbs-in-cgwb_bdi_dest.patch
+# 4514451e79ae5baabb85d22ba3523602e59d5218 (4.12-rc1)
+0020-bdi-Do-not-wait-for-cgwbs-release-in-bdi_unregister.patch
+# b1c51afc00f164457e126dcfc946fdd563948d26 (4.12-rc1)
+0021-bdi-Rename-cgwb_bdi_destroy-to-cgwb_bdi_unregister.patch
+# f759741d9d913eb57784a94b9bca78b376fc26a9 (4.12-rc1)
+0022-block-Fix-oops-in-locked_inode_to_wb_and_lock_list.patch
+# c70c176ff8c3ff0ac6ef9a831cd591ea9a66bd1a (4.12-rc1)
+0023-kobject-Export-kobject_get_unless_zero.patch
+# d01b2dcb441b14c3b860d3d16ecb9ed6ed4ba7fb (4.12-rc1)
+0024-block-Fix-oops-scsi_disk_get.patch
 # f9279c968c257ee39b0d7bd2571a4d231a67bcc1 (4.13-rc1)
 0001-scsi-Add-STARGET_CREATED_REMOVE-state-to-scsi_target.patch
 # d1b3f51ee1eab3a6db1b09a60e61280c48eb0b01 (4.14-rc6)
@@ -173,10 +221,14 @@
 0004-tcp-enforce-tcp_min_snd_mss-in-tcp_mtu_probing.patch
 # 46c7b5d6f2a51c355b29118814fbfbdb79c35656 (4.4.184)
 0001-tcp-refine-memory-limit-test-in-tcp_fragment.patch
+# 43929dcdeb09f9da3ea329a724fb68c64ded3c41 (4.4.219)
+0001-random-always-use-batched-entropy-for-get_random_u-3.patch
 # 13acc94eff122b260a387d68668bf9d670738e6a (4.17-rc1)
 0001-net-permit-skb_segment-on-head_frag-frag_list-skb.patch
 # ff6993bb79b9f99bdac0b5378169052931b65432
 0001-scsi-libfc-free-response-frame-from-GPN_ID.patch
+# 6b51fd3f65a22e3d1471b18a1d56247e246edd46 (linux-next)
+0001-xen-xenbus-ensure-xenbus_map_ring_valloc-returns-pro.patch
 
 # Backport component subsystem. 
 # fae9e2e07af07baabb8c26a31b3f7d8fdf89809e (4.5-rc1)
@@ -429,6 +481,7 @@ CA-307342-libfc-free-skb-for-invalid-flogi-resp.patch
 silence-sas-hotunplug-warning.patch
 xenbus-write-hang-fix.patch
 0002-scsi-libfc-drop-extra-rport-reference-in-fc_rport_cr.patch
+restore-block-kabi.patch
 
 # L1TF mitigations
 0003-x86-speculation-l1tf-Change-order-of-offset-type-in-.patch
