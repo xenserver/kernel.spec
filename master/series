@@ -3,6 +3,8 @@
 #
 # 8c763a3cf5027f1314d27852dd42656e0491e550 (4.19.20)
 0001-Fix-net-ipv4-do-not-handle-duplicate-fragments-as-ov.patch
+# 0a69047d8235c60d88c6ca488d8dccc7c60d4d3c (4.19.103)
+0001-mm-page_alloc.c-fix-uninitialized-memmaps-on-a-parti.patch
 # 907ec5fca3dc38d37737de826f06f25b063aa08e (4.20-rc1)
 0001-mm-zero-remaining-unavailable-struct-pages.patch
 # ec393a0f014eaf688a3dbe8c8a4cbb52d7f535f9 (4.20-rc1)
@@ -495,7 +497,6 @@ increase-nr-irqs.patch
 
 # Balloon memory hotplug
 xen-balloon-hotplug-select-HOLES_IN_ZONE.patch
-mm-zero-last-section-tail.patch
 
 # PCI / pciback
 0001-pci-export-pci_probe_reset_function.patch
