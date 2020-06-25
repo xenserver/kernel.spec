@@ -3,12 +3,12 @@
 #
 # 8c763a3cf5027f1314d27852dd42656e0491e550 (4.19.20)
 0001-Fix-net-ipv4-do-not-handle-duplicate-fragments-as-ov.patch
-# 0a69047d8235c60d88c6ca488d8dccc7c60d4d3c (4.19.103)
-0001-mm-page_alloc.c-fix-uninitialized-memmaps-on-a-parti.patch
 # 907ec5fca3dc38d37737de826f06f25b063aa08e (4.20-rc1)
 0001-mm-zero-remaining-unavailable-struct-pages.patch
 # ec393a0f014eaf688a3dbe8c8a4cbb52d7f535f9 (4.20-rc1)
 0002-mm-return-zero_resv_unavail-optimization.patch
+# 0a69047d8235c60d88c6ca488d8dccc7c60d4d3c (4.19.103)
+0001-mm-page_alloc.c-fix-uninitialized-memmaps-on-a-parti.patch
 # ee75fa2ae0e23f575630923bc598e7dedbb8b21c (4.20-rc1)
 0001-mtip32xx-fully-switch-to-the-generic-DMA-API.patch
 # 698b53b3119c45a59eef10b516d780b3e9a5402d (4.20-rc1)
@@ -477,10 +477,7 @@ blkback-kthread-pid.patch
 # Local patches.
 #
 tg3-alloc-repeat.patch
-map-1MiB-1-1.patch
 disable-EFI-Properties-table-for-Xen.patch
-hide-nr_cpus-warning.patch
-disable-pm-timer.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
 CA-285778-emulex-nic-ip-hdr-len.patch
@@ -493,6 +490,9 @@ xfs-async-wait.patch
 # x86
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
 0002-x86-xen-correct-dma_get_required_mask-for-Xen-PV-gue.patch
+map-1MiB-1-1.patch
+hide-nr_cpus-warning.patch
+disable-pm-timer.patch
 increase-nr-irqs.patch
 
 # Balloon memory hotplug
