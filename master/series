@@ -29,6 +29,8 @@
 0001-netfilter-ipset-fix-race-condition-in-ipset-save-swa.patch
 # b782fcc1cbeb7e336c0ed1f00004b2208f48ffe0 (4.8-rc1)
 0001-cifs-unbreak-TCP-session-reuse.patch
+# 429eafe60943bdfa33b15540ab2db5642a1f8c3c (4.8-rc1)
+0001-xen-xen-pciback-Remove-create_workqueue.patch
 # 9a035a40f7f3f6708b79224b86c5777a3334f7ea (4.8-rc4)
 0001-xenbus-don-t-look-up-transaction-IDs-for-ordinary-wr.patch
 # 4214ebf4654798309364d0c678b799e402f38288 (4.8-rc7)
@@ -273,8 +275,6 @@
 0012-xen-netback-correct-length-checks-on-hash-copy_ops.patch
 # c0fcded2e6879d817cec822b8513a2f6b6e4dfe9 (4.7-rc1)
 0013-xen-netback-only-deinitialized-hash-if-it-was-initia.patch
-# c0c64c152389ad73306b9b0796357210ec6d32ee
-0014-xen-netback-create-a-debugfs-node-for-hash-informati.patch
 # 1345b1ac57a1b85d73912bd13c2bad5f9f26df91
 0015-xen-netback-using-kfree_rcu-to-simplify-the-code.patch
 # 092b3706502865201587c229d5b53a6964c9ea40
@@ -293,6 +293,8 @@
 0007-xen-netback-add-fraglist-support-for-to-guest-rx.patch
 # dfe4e84d6ddcc45859113e78cd5b26ecc8c97949
 0001-xen-netback-make-sure-that-hashes-are-not-send-to-un.patch
+# 0364a8824c020f12e2d5e9fad963685b58f7574e (4.9-rc1)
+0001-xen-netback-switch-to-threaded-irq-for-control-ring.patch
 # 9a6cdf52b85ea5fb21d2bb31e4a7bc61b79923a7 (4.10-rc5)
 0001-xen-netback-fix-memory-leaks-on-XenBus-disconnect.patch
 # f16f1df65f1cf139ff9e9f84661e6573d6bb27fc (4.10-rc5)
@@ -526,6 +528,16 @@ kexec-reserve-crashkernel-region.patch
 
 # XSAs
 xsa331-linux.patch # XSA-331: xen/events: avoid removing an event channel while handling it
+xsa332-linux-01.patch # XSA-332: xen/events: add a proper barrier to 2-level uevent unmasking
+xsa332-linux-02.patch # XSA-332: xen/events: add a new "late EOI" evtchn framework
+xsa332-linux-03.patch # XSA-332: xen/blkback: use lateeoi irq binding
+xsa332-linux-04.patch # XSA-332: xen/netback: use lateeoi irq binding
+xsa332-linux-05.patch # XSA-332: xen/scsiback: use lateeoi irq binding
+xsa332-linux-07.patch # XSA-332: xen/pciback: use lateeoi irq binding
+xsa332-linux-08.patch # XSA-332: xen/events: switch user event channels to lateeoi model
+xsa332-linux-09.patch # XSA-332: xen/events: use a common cpu hotplug hook for event channels
+xsa332-linux-10.patch # XSA-332: xen/events: defer eoi in case of excessive number of events
+xsa332-linux-11.patch # XSA-332: xen/events: block rogue events for some time
 
 #
 # Debugging
