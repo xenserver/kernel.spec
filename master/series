@@ -276,6 +276,10 @@ nullblk_3_13.patch
 0001-tcp-refine-memory-limit-test-in-tcp_fragment.patch
 # 43929dcdeb09f9da3ea329a724fb68c64ded3c41 (4.4.219)
 0001-random-always-use-batched-entropy-for-get_random_u-3.patch
+# 4dca864b59dd150a221730775e2f21f49779c135 (4.19-rc4)
+0001-xen-fix-GCC-warning-and-remove-duplicate-EVTCHN_ROW-.patch
+# 348be43384e6bcd5e9da7ff5f1680d49f65c488d (5.5-rc1)
+0001-xen-events-remove-event-handling-recursion-detection.patch
 
 # Backport component subsystem. 
 # 2a41e6070dd7ef539d0f3b1652b4839d04378e11 (3.14-rc1)
@@ -867,6 +871,9 @@ drm-backport.patch #-drm
 
 intel-gvt-g-kernel-support.patch
 intel-gvt-g-enable-out-of-tree-compile.patch
+
+# XSAs
+xsa331-linux.patch # XSA-331: xen/events: avoid removing an event channel while handling it
 
 #
 # Kernel Configuration.
