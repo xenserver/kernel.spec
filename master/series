@@ -603,6 +603,17 @@ gfs2-restore-kabi.patch
 
 # XSAs
 xsa331-linux.patch # XSA-331: xen/events: avoid removing an event channel while handling it
+xsa332-linux-01.patch # XSA-332: xen/events: add a proper barrier to 2-level uevent unmasking
+xsa332-linux-02.patch # XSA-332: xen/events: add a new "late EOI" evtchn framework
+xsa332-linux-03.patch # XSA-332: xen/blkback: use lateeoi irq binding
+xsa332-linux-04.patch # XSA-332: xen/netback: use lateeoi irq binding
+xsa332-linux-05.patch # XSA-332: xen/scsiback: use lateeoi irq binding
+xsa332-linux-06.patch # XSA-332: xen/pvcallsback: use lateeoi irq binding
+xsa332-linux-07.patch # XSA-332: xen/pciback: use lateeoi irq binding
+xsa332-linux-08.patch # XSA-332: xen/events: switch user event channels to lateeoi model
+xsa332-linux-09.patch # XSA-332: xen/events: use a common cpu hotplug hook for event channels
+xsa332-linux-10.patch # XSA-332: xen/events: defer eoi in case of excessive number of events
+xsa332-linux-11.patch # XSA-332: xen/events: block rogue events for some time
 
 #
 # Debugging
