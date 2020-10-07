@@ -264,6 +264,8 @@ nullblk_3_13.patch
 0003-PCI-Determine-actual-VPD-size-on-first-access.patch
 # 596cf3fe5854fe2b1703b0466ed6bf9cfb83c91e (4.6-rc2)
 0001-netfilter-ipset-fix-race-condition-in-ipset-save-swa.patch
+# 429eafe60943bdfa33b15540ab2db5642a1f8c3c (4.8-rc1)
+0001-xen-xen-pciback-Remove-create_workqueue.patch
 # 3a4b77cd47bb837b8557595ec7425f281f2ca1fe (4.10-rc1)
 0001-ext4-validate-s_first_meta_bg-at-mount-time.patch
 # ef27e3c531782ec8213108e11e5515f9724303c7 (3.16.69)
@@ -497,6 +499,8 @@ xen-netback-revert-to-v3.10
 0001-xen-netback-stop-the-guest-rx-thread-after-a-fatal-e.patch
 # 1650d5455bd2dc6b5ee134bd6fc1a3236c266b5b (3.20-rc1)
 0001-xen-netback-always-fully-coalesce-guest-Rx-packets.patch
+# 0364a8824c020f12e2d5e9fad963685b58f7574e (4.9-rc1)
+0001-xen-netback-switch-to-threaded-irq-for-control-ring.patch
 
 0001-netfilter-ipset-Fix-race-between-dump-and-swap.patch
 
@@ -874,6 +878,16 @@ intel-gvt-g-enable-out-of-tree-compile.patch
 
 # XSAs
 xsa331-linux.patch # XSA-331: xen/events: avoid removing an event channel while handling it
+xsa332-linux-01.patch # XSA-332: xen/events: add a proper barrier to 2-level uevent unmasking
+xsa332-linux-02.patch # XSA-332: xen/events: add a new "late EOI" evtchn framework
+xsa332-linux-03.patch # XSA-332: xen/blkback: use lateeoi irq binding
+xsa332-linux-04.patch # XSA-332: xen/netback: use lateeoi irq binding
+xsa332-linux-05.patch # XSA-332: xen/scsiback: use lateeoi irq binding
+xsa332-linux-07.patch # XSA-332: xen/pciback: use lateeoi irq binding
+xsa332-linux-08.patch # XSA-332: xen/events: switch user event channels to lateeoi model
+xsa332-linux-09.patch # XSA-332: xen/events: use a common cpu hotplug hook for event channels
+xsa332-linux-10.patch # XSA-332: xen/events: defer eoi in case of excessive number of events
+xsa332-linux-11.patch # XSA-332: xen/events: block rogue events for some time
 
 #
 # Kernel Configuration.
