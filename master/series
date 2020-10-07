@@ -225,6 +225,10 @@
 0001-random-always-use-batched-entropy-for-get_random_u-3.patch
 # 13acc94eff122b260a387d68668bf9d670738e6a (4.17-rc1)
 0001-net-permit-skb_segment-on-head_frag-frag_list-skb.patch
+# 4dca864b59dd150a221730775e2f21f49779c135 (4.19-rc4)
+0001-xen-fix-GCC-warning-and-remove-duplicate-EVTCHN_ROW-.patch
+# 348be43384e6bcd5e9da7ff5f1680d49f65c488d (5.5-rc1)
+0001-xen-events-remove-event-handling-recursion-detection.patch
 # ff6993bb79b9f99bdac0b5378169052931b65432
 0001-scsi-libfc-free-response-frame-from-GPN_ID.patch
 # 6b51fd3f65a22e3d1471b18a1d56247e246edd46 (linux-next)
@@ -519,6 +523,9 @@ intel-gvt-g-enable-out-of-tree-compile.patch
 # PV-IOMMU support
 pv-iommu-support.patch
 kexec-reserve-crashkernel-region.patch
+
+# XSAs
+xsa331-linux.patch # XSA-331: xen/events: avoid removing an event channel while handling it
 
 #
 # Debugging
