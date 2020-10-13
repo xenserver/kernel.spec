@@ -1,0 +1,47 @@
+From af09d1a73aed4e83ee095f2dabdc09386e31f2ea Mon Sep 17 00:00:00 2001
+From: Michael Opdenacker <michael.opdenacker@free-electrons.com>
+Date: Mon, 9 Sep 2013 05:09:47 +0200
+Subject: [PATCH 1/1] xen: remove deprecated IRQF_DISABLED
+
+This patch proposes to remove the IRQF_DISABLED flag from drivers/xen
+code. It's a NOOP since 2.6.35 and it will be removed one day.
+
+Note that architecture dependent fixes for IRQF_DISABLED
+were already submitted through separate patches.
+
+Signed-off-by: Michael Opdenacker <michael.opdenacker@free-electrons.com>
+Signed-off-by: Konrad Rzeszutek Wilk <konrad.wilk@oracle.com>
+---
+ drivers/xen/evtchn.c       | 2 +-
+ drivers/xen/platform-pci.c | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/xen/evtchn.c b/drivers/xen/evtchn.c
+index 8b3a69a06c39..5de2063e16d3 100644
+--- a/drivers/xen/evtchn.c
++++ b/drivers/xen/evtchn.c
+@@ -305,7 +305,7 @@ static int evtchn_bind_to_user(struct per_user_data *u, int port)
+ 	if (rc < 0)
+ 		goto err;
+ 
+-	rc = bind_evtchn_to_irqhandler(port, evtchn_interrupt, IRQF_DISABLED,
++	rc = bind_evtchn_to_irqhandler(port, evtchn_interrupt, 0,
+ 				       u->name, evtchn);
+ 	if (rc < 0)
+ 		goto err;
+diff --git a/drivers/xen/platform-pci.c b/drivers/xen/platform-pci.c
+index 99db9e1eb8ba..2f3528e93cb9 100644
+--- a/drivers/xen/platform-pci.c
++++ b/drivers/xen/platform-pci.c
+@@ -84,7 +84,7 @@ static irqreturn_t do_hvm_evtchn_intr(int irq, void *dev_id)
+ static int xen_allocate_irq(struct pci_dev *pdev)
+ {
+ 	return request_irq(pdev->irq, do_hvm_evtchn_intr,
+-			IRQF_DISABLED | IRQF_NOBALANCING | IRQF_TRIGGER_RISING,
++			IRQF_NOBALANCING | IRQF_TRIGGER_RISING,
+ 			"xen-platform-pci", pdev);
+ }
+ 
+-- 
+2.21.1
+

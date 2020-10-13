@@ -1,0 +1,50 @@
+From 67cb9366ff5f99868100198efba5ca88aaa6ad25 Mon Sep 17 00:00:00 2001
+From: Daniel Borkmann <dborkman@redhat.com>
+Date: Wed, 11 Jun 2014 18:19:28 +0200
+Subject: [PATCH 1/1] ktime: add ktime_after and ktime_before helper
+
+Add two minimal helper functions analogous to time_before() and
+time_after() that will later on both be needed by SCTP code.
+
+Signed-off-by: Daniel Borkmann <dborkman@redhat.com>
+Signed-off-by: David S. Miller <davem@davemloft.net>
+---
+ include/linux/ktime.h    | 24 ++++++++++++++++++++++++
+ net/sctp/sm_make_chunk.c |  2 +-
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/include/linux/ktime.h b/include/linux/ktime.h
+index 31c0cd1c941a..de9e46e6bcc9 100644
+--- a/include/linux/ktime.h
++++ b/include/linux/ktime.h
+@@ -304,6 +304,30 @@ static inline int ktime_compare(const ktime_t cmp1, const ktime_t cmp2)
+ 	return 0;
+ }
+ 
++/**
++ * ktime_after - Compare if a ktime_t value is bigger than another one.
++ * @cmp1:	comparable1
++ * @cmp2:	comparable2
++ *
++ * Return: true if cmp1 happened after cmp2.
++ */
++static inline bool ktime_after(const ktime_t cmp1, const ktime_t cmp2)
++{
++	return ktime_compare(cmp1, cmp2) > 0;
++}
++
++/**
++ * ktime_before - Compare if a ktime_t value is smaller than another one.
++ * @cmp1:	comparable1
++ * @cmp2:	comparable2
++ *
++ * Return: true if cmp1 happened before cmp2.
++ */
++static inline bool ktime_before(const ktime_t cmp1, const ktime_t cmp2)
++{
++	return ktime_compare(cmp1, cmp2) < 0;
++}
++
+ static inline s64 ktime_to_us(const ktime_t kt)
+ {
+ 	struct timeval tv = ktime_to_timeval(kt);

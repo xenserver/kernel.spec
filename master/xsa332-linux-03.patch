@@ -20,53 +20,49 @@ Signed-off-by: Juergen Gross <jgross@suse.com>
 Reviewed-by: Jan Beulich <jbeulich@suse.com>
 Reviewed-by: Wei Liu <wl@xen.org>
 diff --git a/drivers/block/xen-blkback/blkback.c b/drivers/block/xen-blkback/blkback.c
-index 3ba6a31bf57e..e32230073289 100644
+index 8cd7df0098a5..cde33b37c51c 100644
 --- a/drivers/block/xen-blkback/blkback.c
 +++ b/drivers/block/xen-blkback/blkback.c
-@@ -175,7 +175,7 @@ static inline void shrink_free_pagepool(struct xen_blkif *blkif, int num)
+@@ -229,7 +229,7 @@ static inline void shrink_free_pagepool(struct xen_blkif *blkif, int num)
+ 	(blkbk->pending_grant_handles[vaddr_pagenr(_req, _seg)])
  
- #define vaddr(page) ((unsigned long)pfn_to_kaddr(page_to_pfn(page)))
  
 -static int do_block_io_op(struct xen_blkif *blkif);
 +static int do_block_io_op(struct xen_blkif *blkif, unsigned int *eoi_flags);
  static int dispatch_rw_block_io(struct xen_blkif *blkif,
  				struct blkif_request *req,
  				struct pending_req *pending_req);
-@@ -596,6 +596,8 @@ int xen_blkif_schedule(void *arg)
+@@ -495,6 +495,8 @@ int xen_blkif_schedule(void *arg)
+ {
+ 	struct xen_blkif *blkif = arg;
  	struct xen_vbd *vbd = &blkif->vbd;
- 	unsigned long timeout;
- 	int ret;
 +	bool do_eoi;
 +	unsigned int eoi_flags = XEN_EOI_FLAG_SPURIOUS;
  
  	xen_blkif_get(blkif);
  
-@@ -621,16 +623,23 @@ int xen_blkif_schedule(void *arg)
- 		if (timeout == 0)
- 			goto purge_gnt_list;
+@@ -512,12 +514,19 @@ int xen_blkif_schedule(void *arg)
+ 			!list_empty(&blkbk->pending_free) ||
+ 			kthread_should_stop());
  
 +		do_eoi = blkif->waiting_reqs;
 +
  		blkif->waiting_reqs = 0;
  		smp_mb(); /* clear flag *before* checking for work */
  
--		ret = do_block_io_op(blkif);
-+		ret = do_block_io_op(blkif, &eoi_flags);
- 		if (ret > 0)
+-		if (do_block_io_op(blkif))
++		if (do_block_io_op(blkif, &eoi_flags))
  			blkif->waiting_reqs = 1;
- 		if (ret == -EACCES)
- 			wait_event_interruptible(blkif->shutdown_wq,
- 						 kthread_should_stop());
  
 +		if (do_eoi && !blkif->waiting_reqs) {
 +			xen_irq_lateeoi(blkif->irq, eoi_flags);
 +			eoi_flags |= XEN_EOI_FLAG_SPURIOUS;
 +		}
 +
- purge_gnt_list:
- 		if (blkif->vbd.feature_gnt_persistent &&
- 		    time_after(jiffies, blkif->next_lru)) {
-@@ -1101,7 +1110,7 @@ static void end_block_io_op(struct bio *bio)
+ 		/* Shrink if we have more than xen_blkif_max_buffer_pages */
+ 		shrink_free_pagepool(blkif, xen_blkif_max_buffer_pages);
+ 
+@@ -912,7 +921,7 @@ static void end_block_io_op(struct bio *bio, int error)
   * and transmute  it to the block API to hand it over to the proper block disk.
   */
  static int
@@ -75,7 +71,7 @@ index 3ba6a31bf57e..e32230073289 100644
  {
  	union blkif_back_rings *blk_rings = &blkif->blk_rings;
  	struct blkif_request req;
-@@ -1124,6 +1133,9 @@ __do_block_io_op(struct xen_blkif *blkif)
+@@ -929,6 +938,9 @@ __do_block_io_op(struct xen_blkif *blkif)
  		if (RING_REQUEST_CONS_OVERFLOW(&blk_rings->common, rc))
  			break;
  
@@ -85,7 +81,7 @@ index 3ba6a31bf57e..e32230073289 100644
  		if (kthread_should_stop()) {
  			more_to_do = 1;
  			break;
-@@ -1182,13 +1194,13 @@ done:
+@@ -986,13 +998,13 @@ done:
  }
  
  static int
@@ -102,10 +98,10 @@ index 3ba6a31bf57e..e32230073289 100644
  			break;
  
 diff --git a/drivers/block/xen-blkback/xenbus.c b/drivers/block/xen-blkback/xenbus.c
-index f974a4a74220..b73a2398002d 100644
+index e82dae0cd9db..8a028a9af2e2 100644
 --- a/drivers/block/xen-blkback/xenbus.c
 +++ b/drivers/block/xen-blkback/xenbus.c
-@@ -207,9 +207,8 @@ static int xen_blkif_map(struct xen_blkif *blkif, grant_ref_t *gref,
+@@ -172,9 +172,8 @@ static int xen_blkif_map(struct xen_blkif *blkif, unsigned long shared_page,
  		BUG();
  	}
  

@@ -45,6 +45,8 @@
 0001-err.h-IS_ERR-can-accept-__user-pointers.patch
 # 6e8b8726ad503214ba66e34aed69aff41de33489 (3.11-rc1)
 0001-PTR_RET-is-now-PTR_ERR_OR_ZERO.patch
+# d36f82b2435690d8742235d7bdc5bb5e878077e3 (3.11-rc1)
+0001-ktime-add-ms_to_ktime-and-ktime_add_ms-helpers.patch
 # 64e8674fbe6bc848333a9b7e19f8cc019dde9eab (3.11-rc2)
 0001-PCI-Add-pci_reset_bridge_secondary_bus.patch
 # 5c32b35b004f5ef70dcf62bbc42b8bed1e50b471 (3.11-rc2)
@@ -166,6 +168,8 @@ nullblk_3_13.patch
 0005-x86-xen-set-regions-above-the-end-of-RAM-as-1-1.patch
 # f59c5145dc6a079b14b349c388d44362eb813cdf (3.16-rc1)
 0006-x86-xen-do-not-use-_PAGE_IOMAP-in-xen_remap_domain_m.patch
+# 67cb9366ff5f99868100198efba5ca88aaa6ad25 (3.16-rc1)
+0001-ktime-add-ktime_after-and-ktime_before-helper.patch
 # 162e371712768248a38646eefa71af38b6e0f8ce (3.17-rc1)
 0001-x86-xen-safely-map-and-unmap-grant-frames-when-in-at.patch
 # 31668511424110ad470315c6a63dec9a10f1a7ba (3.18-rc1)
@@ -220,6 +224,8 @@ nullblk_3_13.patch
 0017-x86-Enable-PAT-to-use-cache-mode-translation-tables.patch
 # 47591df505129c9774af6cca2debf283a6e56ed7 (3.19-rc1)
 0018-xen-Support-Xen-pv-domains-using-PAT.patch
+# 43239cbe79fc369f5d2160bd7f69e28b5c50a58c (3.19-rc5)
+0002-kernel-Change-ASSIGN_ONCE-val-x-to-WRITE_ONCE-x-val.patch
 # 31bb7723706ba9660504a6c3903ea46198f98fd1 (3.19-rc6)
 0019-x86-mm-Change-cachemode-exports-to-non-gpl.patch
 # 9d34cfdf47963905d792ae9c000efa522739abe4 (3.19-rc6)
@@ -278,10 +284,6 @@ nullblk_3_13.patch
 0001-tcp-refine-memory-limit-test-in-tcp_fragment.patch
 # 43929dcdeb09f9da3ea329a724fb68c64ded3c41 (4.4.219)
 0001-random-always-use-batched-entropy-for-get_random_u-3.patch
-# 4dca864b59dd150a221730775e2f21f49779c135 (4.19-rc4)
-0001-xen-fix-GCC-warning-and-remove-duplicate-EVTCHN_ROW-.patch
-# 348be43384e6bcd5e9da7ff5f1680d49f65c488d (5.5-rc1)
-0001-xen-events-remove-event-handling-recursion-detection.patch
 
 # Backport component subsystem. 
 # 2a41e6070dd7ef539d0f3b1652b4839d04378e11 (3.14-rc1)
@@ -499,8 +501,6 @@ xen-netback-revert-to-v3.10
 0001-xen-netback-stop-the-guest-rx-thread-after-a-fatal-e.patch
 # 1650d5455bd2dc6b5ee134bd6fc1a3236c266b5b (3.20-rc1)
 0001-xen-netback-always-fully-coalesce-guest-Rx-packets.patch
-# 0364a8824c020f12e2d5e9fad963685b58f7574e (4.9-rc1)
-0001-xen-netback-switch-to-threaded-irq-for-control-ring.patch
 
 0001-netfilter-ipset-Fix-race-between-dump-and-swap.patch
 
@@ -700,12 +700,41 @@ blkback-debug-ring.diff
 0014-xen-events-allow-event-channel-priority-to-be-set.patch
 0015-xen-x86-set-VIRQ_TIMER-priority-to-maximum.patch
 0016-xen-events-use-the-FIFO-based-ABI-if-available.patch
-fifo_page_fix.patch
 
 # Event channels
 0001-xen-events-don-t-bind-non-percpu-VIRQs-with-percpu-c.patch
 0001-xen-evtchn-dynamically-grow-pending-event-channel-ri.patch
 0002-xen-evtchn-fix-ring-resize-when-binding-new-events.patch
+
+# Backports from upstream that depend on the above local event channel patches
+# af09d1a73aed4e83ee095f2dabdc09386e31f2ea (3.13-rc1)
+0001-xen-remove-deprecated-IRQF_DISABLED.patch
+# 0db6991dd233396da766076caef71f36b4f96c21 (3.14-rc1)
+0001-xen-delete-new-instances-of-__cpuinit-usage.patch
+# 589d03e93f6cd595f68891e48f0804f2c8f38aae (3.15-rc1)
+0001-xen-Use-the-proper-irq-functions.patch
+# 05a812ac474d0d6aef6d54b66bb08b81abde79c6 (3.15-rc6)
+0001-xen-events-fifo-correctly-align-bitops.patch
+# c12784c3d14a2110468ec4d1383f60cfd2665576 (3.17-rc1)
+0002-xen-events-fifo-reset-control-block-and-local-HEADs-.patch
+# dcecb8fd93a65787130a74e61fdf29932c8d85eb (3.17-rc1)
+0003-xen-events-fifo-ensure-all-bitops-are-properly-align.patch
+# e4a7431240e0e4230bb4e2e05ccf413325a60e88 (3.17-rc1)
+0004-xen-events-fifo-remove-a-unecessary-use-of-BM.patch
+# 474b8feafb5013130d625898139b56fa54e6c9f2 (3.17-rc1)
+0001-xen-events-drop-negativity-check-of-unsigned-paramet.patch
+# 854072dd0f73b8e4238c88bdf0dd2a8db0239c1c (3.18-rc1)
+0001-xen-events-support-threaded-irqs-for-interdomain-eve.patch
+# 3de88d622fd68bd4dbee0f80168218b23f798fd0 (4.4-rc6)
+0001-xen-events-fifo-Consume-unprocessed-events-when-a-CP.patch
+# ff1e22e7a638a0782f54f81a6c9cb139aca2da35 (4.6-rc3)
+0001-xen-events-Mask-a-moving-irq.patch
+# f0f393877c71ad227d36705d61d1e4062bc29cf5 (4.7-rc1)
+0002-xen-events-Don-t-move-disabled-irqs.patch
+# 4dca864b59dd150a221730775e2f21f49779c135 (4.19-rc4)
+0001-xen-fix-GCC-warning-and-remove-duplicate-EVTCHN_ROW-.patch
+# 348be43384e6bcd5e9da7ff5f1680d49f65c488d (5.5-rc1)
+0001-xen-events-remove-event-handling-recursion-detection.patch
 
 # pciback
 0001-pci-export-pci_probe_reset_function.patch
@@ -882,7 +911,6 @@ xsa332-linux-01.patch # XSA-332: xen/events: add a proper barrier to 2-level uev
 xsa332-linux-02.patch # XSA-332: xen/events: add a new "late EOI" evtchn framework
 xsa332-linux-03.patch # XSA-332: xen/blkback: use lateeoi irq binding
 xsa332-linux-04.patch # XSA-332: xen/netback: use lateeoi irq binding
-xsa332-linux-05.patch # XSA-332: xen/scsiback: use lateeoi irq binding
 xsa332-linux-07.patch # XSA-332: xen/pciback: use lateeoi irq binding
 xsa332-linux-08.patch # XSA-332: xen/events: switch user event channels to lateeoi model
 xsa332-linux-09.patch # XSA-332: xen/events: use a common cpu hotplug hook for event channels

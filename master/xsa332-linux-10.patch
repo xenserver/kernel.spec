@@ -31,12 +31,12 @@ Signed-off-by: Juergen Gross <jgross@suse.com>
 Reviewed-by: Stefano Stabellini <sstabellini@kernel.org>
 Reviewed-by: Wei Liu <wl@xen.org>
 diff --git a/Documentation/kernel-parameters.txt b/Documentation/kernel-parameters.txt
-index 0e4102ae1a61..dfe7f4b7395d 100644
+index 708311ca1037..dd857bcc5082 100644
 --- a/Documentation/kernel-parameters.txt
 +++ b/Documentation/kernel-parameters.txt
-@@ -4173,6 +4173,14 @@ bytes respectively. Such letter suffixes can also be entirely omitted.
- 			Disables the ticketlock slowpath using Xen PV
- 			optimizations.
+@@ -3362,6 +3362,14 @@ bytes respectively. Such letter suffixes can also be entirely omitted.
+ 			plus one apbt timer for broadcast timer.
+ 			x86_mrst_timer=apbt_only | lapic_and_apbt
  
 +	xen.event_eoi_delay=	[XEN]
 +			How long to delay EOI handling in case of event
@@ -46,11 +46,11 @@ index 0e4102ae1a61..dfe7f4b7395d 100644
 +			After which time (jiffies) the event handling loop
 +			should start to delay EOI handling. Default is 2.
 +
- 	xen_nopv	[X86]
- 			Disables the PV optimizations forcing the HVM guest to
- 			run as generic HVM guest with no PV drivers.
+ 	xen_emul_unplug=		[HW,X86,XEN]
+ 			Unplug Xen emulated devices
+ 			Format: [unplug0,][unplug1]
 diff --git a/drivers/xen/events/events_2l.c b/drivers/xen/events/events_2l.c
-index 04d1b025b29d..e902512fcfb5 100644
+index 12b5861c2940..fc7521e0cbd7 100644
 --- a/drivers/xen/events/events_2l.c
 +++ b/drivers/xen/events/events_2l.c
 @@ -160,7 +160,7 @@ static inline xen_ulong_t active_evtchns(unsigned int cpu,
@@ -75,10 +75,10 @@ index 04d1b025b29d..e902512fcfb5 100644
  			bit_idx = (bit_idx + 1) % BITS_PER_EVTCHN_WORD;
  
 diff --git a/drivers/xen/events/events_base.c b/drivers/xen/events/events_base.c
-index ddc9d1acf038..d060cf1bdc31 100644
+index 6dccda2006cd..c6fa75641ce7 100644
 --- a/drivers/xen/events/events_base.c
 +++ b/drivers/xen/events/events_base.c
-@@ -33,6 +33,8 @@
+@@ -34,6 +34,8 @@
  #include <linux/irqnr.h>
  #include <linux/pci.h>
  #include <linux/spinlock.h>
@@ -249,7 +249,7 @@ index ddc9d1acf038..d060cf1bdc31 100644
 +
  #ifdef CONFIG_SMP
  	/* By default all event channels notify CPU#0. */
- 	cpumask_copy(irq_get_affinity_mask(irq), cpumask_of(0));
+ 	cpumask_copy(irq_get_irq_data(irq)->affinity, cpumask_of(0));
 @@ -436,6 +554,7 @@ static void xen_irq_init(unsigned irq)
  
  	irq_set_handler_data(irq, info);
@@ -258,7 +258,7 @@ index ddc9d1acf038..d060cf1bdc31 100644
  	list_add_tail(&info->list, &xen_irq_list_head);
  }
  
-@@ -491,6 +610,9 @@ static void xen_free_irq(unsigned irq)
+@@ -498,6 +617,9 @@ static void xen_free_irq(unsigned irq)
  
  	write_lock_irqsave(&evtchn_rwlock, flags);
  
@@ -268,7 +268,7 @@ index ddc9d1acf038..d060cf1bdc31 100644
  	list_del(&info->list);
  
  	irq_set_handler_data(irq, NULL);
-@@ -1351,17 +1473,67 @@ void xen_send_IPI_one(unsigned int cpu, enum ipi_vector vector)
+@@ -1338,17 +1460,67 @@ void xen_send_IPI_one(unsigned int cpu, enum ipi_vector vector)
  	notify_remote_via_irq(irq);
  }
  
@@ -337,7 +337,7 @@ index ddc9d1acf038..d060cf1bdc31 100644
  
  		BUG_ON(!irqs_disabled());
  
-@@ -1370,6 +1542,13 @@ static void __xen_evtchn_do_upcall(void)
+@@ -1357,6 +1529,13 @@ static void __xen_evtchn_do_upcall(void)
  	} while (vcpu_info->evtchn_upcall_pending);
  
  	read_unlock(&evtchn_rwlock);
@@ -351,7 +351,7 @@ index ddc9d1acf038..d060cf1bdc31 100644
  }
  
  void xen_evtchn_do_upcall(struct pt_regs *regs)
-@@ -1805,9 +1984,6 @@ void xen_callback_vector(void)
+@@ -1792,9 +1971,6 @@ void xen_callback_vector(void)
  void xen_callback_vector(void) {}
  #endif
  
@@ -361,7 +361,7 @@ index ddc9d1acf038..d060cf1bdc31 100644
  static bool fifo_events = true;
  module_param(fifo_events, bool, 0);
  
-@@ -1815,6 +1991,8 @@ static int xen_evtchn_cpu_prepare(unsigned int cpu)
+@@ -1802,6 +1978,8 @@ static int xen_evtchn_cpu_prepare(unsigned int cpu)
  {
  	int ret = 0;
  
@@ -370,7 +370,7 @@ index ddc9d1acf038..d060cf1bdc31 100644
  	if (evtchn_ops->percpu_init)
  		ret = evtchn_ops->percpu_init(cpu);
  
-@@ -1864,6 +2042,8 @@ void __init xen_init_IRQ(void)
+@@ -1851,6 +2029,8 @@ void __init xen_init_IRQ(void)
  	if (ret < 0)
  		xen_evtchn_2l_init();
  
@@ -380,10 +380,10 @@ index ddc9d1acf038..d060cf1bdc31 100644
  
  	evtchn_to_irq = kcalloc(EVTCHN_ROW(xen_evtchn_max_channels()),
 diff --git a/drivers/xen/events/events_fifo.c b/drivers/xen/events/events_fifo.c
-index dc9fb936b444..4f75f7d6c23f 100644
+index 5e35e1269b25..1eef65a8f571 100644
 --- a/drivers/xen/events/events_fifo.c
 +++ b/drivers/xen/events/events_fifo.c
-@@ -270,19 +270,9 @@ static uint32_t clear_linked(volatile event_word_t *word)
+@@ -268,19 +268,9 @@ static uint32_t clear_linked(volatile event_word_t *word)
  	return w & EVTCHN_FIFO_LINK_MASK;
  }
  
@@ -405,7 +405,7 @@ index dc9fb936b444..4f75f7d6c23f 100644
  {
  	struct evtchn_fifo_queue *q = &per_cpu(cpu_queue, cpu);
  	uint32_t head;
-@@ -315,16 +305,17 @@ static void consume_one_event(unsigned cpu,
+@@ -313,16 +303,17 @@ static void consume_one_event(unsigned cpu,
  		clear_bit(priority, ready);
  
  	if (evtchn_fifo_is_pending(port) && !evtchn_fifo_is_masked(port)) {
@@ -426,7 +426,7 @@ index dc9fb936b444..4f75f7d6c23f 100644
  {
  	struct evtchn_fifo_control_block *control_block;
  	unsigned long ready;
-@@ -336,14 +327,15 @@ static void __evtchn_fifo_handle_events(unsigned cpu, bool drop)
+@@ -334,14 +325,15 @@ static void __evtchn_fifo_handle_events(unsigned cpu, bool drop)
  
  	while (ready) {
  		q = find_first_bit(&ready, EVTCHN_FIFO_MAX_QUEUES);
@@ -445,7 +445,7 @@ index dc9fb936b444..4f75f7d6c23f 100644
  }
  
  static void evtchn_fifo_resume(void)
-@@ -412,7 +404,7 @@ static int evtchn_fifo_percpu_init(unsigned int cpu)
+@@ -410,7 +402,7 @@ static int evtchn_fifo_percpu_init(unsigned int cpu)
  
  static int evtchn_fifo_percpu_deinit(unsigned int cpu)
  {
@@ -455,7 +455,7 @@ index dc9fb936b444..4f75f7d6c23f 100644
  }
  
 diff --git a/drivers/xen/events/events_internal.h b/drivers/xen/events/events_internal.h
-index 980a56d51e4c..2cb9c2d2c5c0 100644
+index 169503b9ffef..63fd0ac0bf2d 100644
 --- a/drivers/xen/events/events_internal.h
 +++ b/drivers/xen/events/events_internal.h
 @@ -32,11 +32,15 @@ enum xen_irq_type {
@@ -474,16 +474,16 @@ index 980a56d51e4c..2cb9c2d2c5c0 100644
  
  	union {
  		unsigned short virq;
-@@ -55,6 +59,8 @@ struct irq_info {
+@@ -54,6 +58,8 @@ struct irq_info {
+ #define PIRQ_NEEDS_EOI	(1 << 0)
  #define PIRQ_SHAREABLE	(1 << 1)
- #define PIRQ_MSI_GROUP	(1 << 2)
  
 +struct evtchn_loop_ctrl;
 +
  struct evtchn_ops {
  	unsigned (*max_channels)(void);
  	unsigned (*nr_channels)(void);
-@@ -69,7 +75,7 @@ struct evtchn_ops {
+@@ -68,7 +74,7 @@ struct evtchn_ops {
  	void (*mask)(unsigned port);
  	void (*unmask)(unsigned port);
  
@@ -492,7 +492,7 @@ index 980a56d51e4c..2cb9c2d2c5c0 100644
  	void (*resume)(void);
  
  	int (*percpu_init)(unsigned int cpu);
-@@ -80,6 +86,7 @@ extern const struct evtchn_ops *evtchn_ops;
+@@ -79,6 +85,7 @@ extern const struct evtchn_ops *evtchn_ops;
  
  extern int **evtchn_to_irq;
  int get_evtchn_to_irq(unsigned int evtchn);
@@ -500,7 +500,7 @@ index 980a56d51e4c..2cb9c2d2c5c0 100644
  
  struct irq_info *info_for_irq(unsigned irq);
  unsigned cpu_from_irq(unsigned irq);
-@@ -137,9 +144,10 @@ static inline void unmask_evtchn(unsigned port)
+@@ -136,9 +143,10 @@ static inline void unmask_evtchn(unsigned port)
  	return evtchn_ops->unmask(port);
  }
  

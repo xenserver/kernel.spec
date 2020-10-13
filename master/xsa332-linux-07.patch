@@ -33,33 +33,33 @@ Signed-off-by: Juergen Gross <jgross@suse.com>
 Reviewed-by: Jan Beulich <jbeulich@suse.com>
 Reviewed-by: Wei Liu <wl@xen.org>
 diff --git a/drivers/xen/xen-pciback/pci_stub.c b/drivers/xen/xen-pciback/pci_stub.c
-index 9e3808cf4beb..b37cd77f8328 100644
+index b74d58c8666a..9320ed2fe703 100644
 --- a/drivers/xen/xen-pciback/pci_stub.c
 +++ b/drivers/xen/xen-pciback/pci_stub.c
-@@ -865,10 +865,17 @@ static pci_ers_result_t common_process(struct pcistub_device *psdev,
+@@ -837,10 +837,17 @@ static pci_ers_result_t common_process(struct pcistub_device *psdev,
  	wmb();
- 	notify_remote_via_irq(pdev->evtchn_irq);
+ 	notify_remote_via_irq(psdev->pdev->evtchn_irq);
  
 +	/* Enable IRQ to signal "request done". */
-+	xen_pcibk_lateeoi(pdev, 0);
++	xen_pcibk_lateeoi(psdev->pdev, 0);
 +
  	ret = wait_event_timeout(xen_pcibk_aer_wait_queue,
  				 !(test_bit(_XEN_PCIB_active, (unsigned long *)
- 				 &sh_info->flags)), 300*HZ);
+ 				 &psdev->pdev->sh_info->flags)), 300*HZ);
  
 +	/* Enable IRQ for pcifront request if not already active. */
-+	if (!test_bit(_PDEVF_op_active, &pdev->flags))
-+		xen_pcibk_lateeoi(pdev, 0);
++	if (!test_bit(_PDEVF_op_active, &psdev->pdev->flags))
++		xen_pcibk_lateeoi(psdev->pdev, 0);
 +
  	if (!ret) {
  		if (test_bit(_XEN_PCIB_active,
- 			(unsigned long *)&sh_info->flags)) {
-@@ -882,13 +889,6 @@ static pci_ers_result_t common_process(struct pcistub_device *psdev,
+ 			(unsigned long *)&psdev->pdev->sh_info->flags)) {
+@@ -854,13 +861,6 @@ static pci_ers_result_t common_process(struct pcistub_device *psdev,
  	}
- 	clear_bit(_PCIB_op_pending, (unsigned long *)&pdev->flags);
+ 	clear_bit(_PCIB_op_pending, (unsigned long *)&psdev->pdev->flags);
  
 -	if (test_bit(_XEN_PCIF_active,
--		(unsigned long *)&sh_info->flags)) {
+-		(unsigned long *)&psdev->pdev->sh_info->flags)) {
 -		dev_dbg(&psdev->dev->dev,
 -			"schedule pci_conf service in " DRV_NAME "\n");
 -		xen_pcibk_test_and_schedule_op(psdev->pdev);
@@ -69,7 +69,7 @@ index 9e3808cf4beb..b37cd77f8328 100644
  	return res;
  }
 diff --git a/drivers/xen/xen-pciback/pciback.h b/drivers/xen/xen-pciback/pciback.h
-index e9c7534cc67c..12fc5548ceb5 100644
+index e9a03dee5aa8..f9899dcc7f43 100644
 --- a/drivers/xen/xen-pciback/pciback.h
 +++ b/drivers/xen/xen-pciback/pciback.h
 @@ -13,6 +13,7 @@
@@ -89,7 +89,7 @@ index e9c7534cc67c..12fc5548ceb5 100644
  
  struct xen_pcibk_device {
  	void *pci_dev_data;
-@@ -183,12 +186,17 @@ static inline void xen_pcibk_release_devices(struct xen_pcibk_device *pdev)
+@@ -182,12 +185,17 @@ static inline void xen_pcibk_release_devices(struct xen_pcibk_device *pdev)
  irqreturn_t xen_pcibk_handle_event(int irq, void *dev_id);
  void xen_pcibk_do_op(struct work_struct *data);
  
@@ -110,10 +110,10 @@ index e9c7534cc67c..12fc5548ceb5 100644
  
  /* Handles shared IRQs that can to device domain and control domain. */
 diff --git a/drivers/xen/xen-pciback/pciback_ops.c b/drivers/xen/xen-pciback/pciback_ops.c
-index fb0221434f81..94605d10f0bf 100644
+index 5dcc3234b9e5..fbe2adc97757 100644
 --- a/drivers/xen/xen-pciback/pciback_ops.c
 +++ b/drivers/xen/xen-pciback/pciback_ops.c
-@@ -298,26 +298,41 @@ int xen_pcibk_disable_msix(struct xen_pcibk_device *pdev,
+@@ -294,26 +294,41 @@ int xen_pcibk_disable_msix(struct xen_pcibk_device *pdev,
  	return 0;
  }
  #endif
@@ -158,7 +158,7 @@ index fb0221434f81..94605d10f0bf 100644
  }
  
  /* Performing the configuration space reads/writes must not be done in atomic
-@@ -325,10 +340,8 @@ void xen_pcibk_test_and_schedule_op(struct xen_pcibk_device *pdev)
+@@ -321,10 +336,8 @@ void xen_pcibk_test_and_schedule_op(struct xen_pcibk_device *pdev)
   * use of semaphores). This function is intended to be called from a work
   * queue in process context taking a struct xen_pcibk_device as a parameter */
  
@@ -170,16 +170,17 @@ index fb0221434f81..94605d10f0bf 100644
  	struct pci_dev *dev;
  	struct xen_pcibk_dev_data *dev_data = NULL;
  	struct xen_pci_op *op = &pdev->op;
-@@ -401,16 +414,27 @@ void xen_pcibk_do_op(struct work_struct *data)
- 	smp_mb__before_atomic(); /* /after/ clearing PCIF_active */
+@@ -393,16 +406,27 @@ void xen_pcibk_do_op(struct work_struct *data)
+ 	smp_mb__before_clear_bit(); /* /after/ clearing PCIF_active */
  	clear_bit(_PDEVF_op_active, &pdev->flags);
- 	smp_mb__after_atomic(); /* /before/ final check for work */
-+}
- 
+ 	smp_mb__after_clear_bit(); /* /before/ final check for work */
+-
 -	/* Check to see if the driver domain tried to start another request in
 -	 * between clearing _XEN_PCIF_active and clearing _PDEVF_op_active.
 -	*/
 -	xen_pcibk_test_and_schedule_op(pdev);
+ }
+ 
 +void xen_pcibk_do_op(struct work_struct *data)
 +{
 +	struct xen_pcibk_device *pdev =
@@ -190,8 +191,8 @@ index fb0221434f81..94605d10f0bf 100644
 +	} while (xen_pcibk_test_op_pending(pdev));
 +
 +	xen_pcibk_lateeoi(pdev, 0);
- }
- 
++ }
++
  irqreturn_t xen_pcibk_handle_event(int irq, void *dev_id)
  {
  	struct xen_pcibk_device *pdev = dev_id;
@@ -203,10 +204,10 @@ index fb0221434f81..94605d10f0bf 100644
  	xen_pcibk_test_and_schedule_op(pdev);
  
 diff --git a/drivers/xen/xen-pciback/xenbus.c b/drivers/xen/xen-pciback/xenbus.c
-index 4843741e703a..48196347f2f9 100644
+index 64b11f99eacc..b8cb94d1849f 100644
 --- a/drivers/xen/xen-pciback/xenbus.c
 +++ b/drivers/xen/xen-pciback/xenbus.c
-@@ -124,7 +124,7 @@ static int xen_pcibk_do_attach(struct xen_pcibk_device *pdev, int gnt_ref,
+@@ -117,7 +117,7 @@ static int xen_pcibk_do_attach(struct xen_pcibk_device *pdev, int gnt_ref,
  
  	pdev->sh_info = vaddr;
  

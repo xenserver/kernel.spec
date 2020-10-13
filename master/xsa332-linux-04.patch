@@ -22,10 +22,10 @@ Signed-off-by: Juergen Gross <jgross@suse.com>
 Reviewed-by: Jan Beulich <jbeulich@suse.com>
 Reviewed-by: Wei Liu <wl@xen.org>
 diff --git a/drivers/net/xen-netback/common.h b/drivers/net/xen-netback/common.h
-index cf68149cbb55..e90caf3a408f 100644
+index bf350881c27b..388238b671c4 100644
 --- a/drivers/net/xen-netback/common.h
 +++ b/drivers/net/xen-netback/common.h
-@@ -140,6 +140,20 @@ struct xenvif_queue { /* Per-queue data for xenvif */
+@@ -131,6 +131,20 @@ struct xenvif_queue { /* Per-queue data for xenvif */
  	char name[QUEUE_NAME_SIZE]; /* DEVNAME-qN */
  	struct xenvif *vif; /* Parent VIF */
  
@@ -46,19 +46,19 @@ index cf68149cbb55..e90caf3a408f 100644
  	/* Use NAPI for guest TX */
  	struct napi_struct napi;
  	/* When feature-split-event-channels = 0, tx_irq = rx_irq. */
-@@ -355,6 +369,7 @@ int xenvif_dealloc_kthread(void *data);
+@@ -295,6 +309,7 @@ void xenvif_kick_thread(struct xenvif_queue *queue);
  
- irqreturn_t xenvif_ctrl_irq_fn(int irq, void *data);
+ int xenvif_dealloc_kthread(void *data);
  
 +bool xenvif_have_rx_work(struct xenvif_queue *queue, bool test_kthread);
- void xenvif_rx_action(struct xenvif_queue *queue);
  void xenvif_rx_queue_tail(struct xenvif_queue *queue, struct sk_buff *skb);
  
+ void xenvif_carrier_on(struct xenvif *vif);
 diff --git a/drivers/net/xen-netback/interface.c b/drivers/net/xen-netback/interface.c
-index 5a09830563d2..30343fde6c87 100644
+index 28e9ae9a7cda..af46335ab31c 100644
 --- a/drivers/net/xen-netback/interface.c
 +++ b/drivers/net/xen-netback/interface.c
-@@ -76,12 +76,28 @@ int xenvif_schedulable(struct xenvif *vif)
+@@ -70,12 +70,28 @@ int xenvif_schedulable(struct xenvif *vif)
  		!vif->disabled;
  }
  
@@ -89,7 +89,7 @@ index 5a09830563d2..30343fde6c87 100644
  
  	return IRQ_HANDLED;
  }
-@@ -111,19 +127,46 @@ static int xenvif_poll(struct napi_struct *napi, int budget)
+@@ -105,19 +121,46 @@ int xenvif_poll(struct napi_struct *napi, int budget)
  	return work_done;
  }
  
@@ -139,16 +139,7 @@ index 5a09830563d2..30343fde6c87 100644
  
  	return IRQ_HANDLED;
  }
-@@ -581,7 +624,7 @@ int xenvif_connect_ctrl(struct xenvif *vif, grant_ref_t ring_ref,
- 	shared = (struct xen_netif_ctrl_sring *)addr;
- 	BACK_RING_INIT(&vif->ctrl, shared, XEN_PAGE_SIZE);
- 
--	err = bind_interdomain_evtchn_to_irq(vif->domid, evtchn);
-+	err = bind_interdomain_evtchn_to_irq_lateeoi(vif->domid, evtchn);
- 	if (err < 0)
- 		goto err_unmap;
- 
-@@ -639,7 +682,7 @@ int xenvif_connect_data(struct xenvif_queue *queue,
+@@ -541,7 +584,7 @@ int xenvif_connect(struct xenvif_queue *queue, unsigned long tx_ring_ref,
  
  	if (tx_evtchn == rx_evtchn) {
  		/* feature-split-event-channels == 0 */
@@ -157,7 +148,7 @@ index 5a09830563d2..30343fde6c87 100644
  			queue->vif->domid, tx_evtchn, xenvif_interrupt, 0,
  			queue->name, queue);
  		if (err < 0)
-@@ -650,7 +693,7 @@ int xenvif_connect_data(struct xenvif_queue *queue,
+@@ -552,7 +595,7 @@ int xenvif_connect(struct xenvif_queue *queue, unsigned long tx_ring_ref,
  		/* feature-split-event-channels == 1 */
  		snprintf(queue->tx_irq_name, sizeof(queue->tx_irq_name),
  			 "%s-tx", queue->name);
@@ -166,7 +157,7 @@ index 5a09830563d2..30343fde6c87 100644
  			queue->vif->domid, tx_evtchn, xenvif_tx_interrupt, 0,
  			queue->tx_irq_name, queue);
  		if (err < 0)
-@@ -660,7 +703,7 @@ int xenvif_connect_data(struct xenvif_queue *queue,
+@@ -562,7 +605,7 @@ int xenvif_connect(struct xenvif_queue *queue, unsigned long tx_ring_ref,
  
  		snprintf(queue->rx_irq_name, sizeof(queue->rx_irq_name),
  			 "%s-rx", queue->name);
@@ -176,10 +167,10 @@ index 5a09830563d2..30343fde6c87 100644
  			queue->rx_irq_name, queue);
  		if (err < 0)
 diff --git a/drivers/net/xen-netback/netback.c b/drivers/net/xen-netback/netback.c
-index 7d0c9cbc20fb..2062e5cc45fb 100644
+index e2e1b4ef7489..9f6c744fd510 100644
 --- a/drivers/net/xen-netback/netback.c
 +++ b/drivers/net/xen-netback/netback.c
-@@ -161,6 +161,10 @@ void xenvif_napi_schedule_or_enable_events(struct xenvif_queue *queue)
+@@ -638,6 +638,10 @@ void xenvif_napi_schedule_or_enable_events(struct xenvif_queue *queue)
  
  	if (more_to_do)
  		napi_schedule(&queue->napi);
@@ -190,43 +181,23 @@ index 7d0c9cbc20fb..2062e5cc45fb 100644
  }
  
  static void tx_add_credit(struct xenvif_queue *queue)
-@@ -1610,9 +1614,14 @@ static bool xenvif_ctrl_work_todo(struct xenvif *vif)
- irqreturn_t xenvif_ctrl_irq_fn(int irq, void *data)
- {
- 	struct xenvif *vif = data;
-+	unsigned int eoi_flag = XEN_EOI_FLAG_SPURIOUS;
- 
--	while (xenvif_ctrl_work_todo(vif))
-+	while (xenvif_ctrl_work_todo(vif)) {
- 		xenvif_ctrl_action(vif);
-+		eoi_flag = 0;
-+	}
-+
-+	xen_irq_lateeoi(irq, eoi_flag);
- 
- 	return IRQ_HANDLED;
- }
-diff --git a/drivers/net/xen-netback/rx.c b/drivers/net/xen-netback/rx.c
-index 4f9ba6c3cf44..8b47721d197b 100644
---- a/drivers/net/xen-netback/rx.c
-+++ b/drivers/net/xen-netback/rx.c
-@@ -489,13 +489,13 @@ static bool xenvif_rx_queue_ready(struct xenvif_queue *queue)
+@@ -1877,13 +1881,13 @@ static bool xenvif_rx_queue_ready(struct xenvif_queue *queue)
  	return queue->stalled && prod - cons >= 1;
  }
  
 -static bool xenvif_have_rx_work(struct xenvif_queue *queue)
 +bool xenvif_have_rx_work(struct xenvif_queue *queue, bool test_kthread)
  {
- 	return xenvif_rx_ring_slots_available(queue) ||
- 		(queue->vif->stall_timeout &&
- 		 (xenvif_rx_queue_stalled(queue) ||
- 		  xenvif_rx_queue_ready(queue))) ||
--		kthread_should_stop() ||
-+		(test_kthread && kthread_should_stop()) ||
- 		queue->vif->disabled;
+ 	return xenvif_rx_ring_slots_available(queue)
+ 		|| (queue->vif->stall_timeout &&
+ 		    (xenvif_rx_queue_stalled(queue)
+ 		     || xenvif_rx_queue_ready(queue)))
+-		|| kthread_should_stop()
++		|| (test_kthread && kthread_should_stop())
+ 		|| queue->vif->disabled;
  }
  
-@@ -526,15 +526,20 @@ static void xenvif_wait_for_rx_work(struct xenvif_queue *queue)
+@@ -1914,15 +1918,20 @@ static void xenvif_wait_for_rx_work(struct xenvif_queue *queue)
  {
  	DEFINE_WAIT(wait);
  
@@ -250,17 +221,18 @@ index 4f9ba6c3cf44..8b47721d197b 100644
  		if (!ret)
  			break;
 diff --git a/include/linux/atomic.h b/include/linux/atomic.h
-index 301de78d65f7..bd2ee04e7682 100644
+index 5b08a8540ecf..a82ef83a221f 100644
 --- a/include/linux/atomic.h
 +++ b/include/linux/atomic.h
-@@ -561,4 +561,44 @@ static inline void atomic64_andnot(long long i, atomic64_t *v)
- 
- #include <asm-generic/atomic-long.h>
- 
+@@ -128,4 +128,59 @@ static inline void atomic_or(int i, atomic_t *v)
+ #ifdef CONFIG_GENERIC_ATOMIC64
+ #include <asm-generic/atomic64.h>
+ #endif
++
 +/*
 + * Cherry pick some extra atomic functions from v5.9-rc8 for XSA-332.
 + * This is not backported in the normal way since the atomic infrastructure has
-+ * changed significantly since v4.4.
++ * changed significantly since v3.10.
 + */
 +
 +static __always_inline bool
@@ -295,6 +267,20 @@ index 301de78d65f7..bd2ee04e7682 100644
 +atomic_fetch_andnot(int i, atomic_t *v)
 +{
 +	return atomic_fetch_and(~i, v);
++}
++
++static __always_inline void atomic_and(int i, atomic_t *v)
++{
++	asm volatile(LOCK_PREFIX "andl %1,%0"
++			: "+m" (v->counter)
++			: "ir" (i)
++			: "memory");
++}
++
++static __always_inline void
++atomic_andnot(int i, atomic_t *v)
++{
++	atomic_and(~i, v);
 +}
 +
  #endif /* _LINUX_ATOMIC_H */
