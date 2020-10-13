@@ -255,7 +255,7 @@ index a82beef2d581..55133f2db9a4 100644
  };
  
 +static struct irq_chip xen_lateeoi_chip __read_mostly = {
-+	.name			= "xen-lateeoi",
++	.name			= "xen-dyn",
 +
 +	.irq_disable		= disable_dynirq,
 +	.irq_mask		= disable_dynirq,
