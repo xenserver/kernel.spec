@@ -110,7 +110,7 @@ index 1a92ec40d29b..926a26ee548d 100644
  
  /* Handles shared IRQs that can to device domain and control domain. */
 diff --git a/drivers/xen/xen-pciback/pciback_ops.c b/drivers/xen/xen-pciback/pciback_ops.c
-index ea4a08b83fa0..45af8aabd1c8 100644
+index ea4a08b83fa0..b60225d982ad 100644
 --- a/drivers/xen/xen-pciback/pciback_ops.c
 +++ b/drivers/xen/xen-pciback/pciback_ops.c
 @@ -299,26 +299,41 @@ int xen_pcibk_disable_msix(struct xen_pcibk_device *pdev,
@@ -170,7 +170,7 @@ index ea4a08b83fa0..45af8aabd1c8 100644
  	struct pci_dev *dev;
  	struct xen_pcibk_dev_data *dev_data = NULL;
  	struct xen_pci_op *op = &pdev->op;
-@@ -402,16 +415,27 @@ void xen_pcibk_do_op(struct work_struct *data)
+@@ -402,16 +415,31 @@ void xen_pcibk_do_op(struct work_struct *data)
  	smp_mb__before_atomic(); /* /after/ clearing PCIF_active */
  	clear_bit(_PDEVF_op_active, &pdev->flags);
  	smp_mb__after_atomic(); /* /before/ final check for work */
@@ -197,13 +197,17 @@ index ea4a08b83fa0..45af8aabd1c8 100644
  	struct xen_pcibk_device *pdev = dev_id;
 +	bool eoi;
 +
++	/* IRQs might come in before pdev->evtchn_irq is written. */
++	if (unlikely(pdev->evtchn_irq != irq))
++		pdev->evtchn_irq = irq;
++
 +	eoi = test_and_set_bit(_EOI_pending, &pdev->flags);
 +	WARN(eoi, "IRQ while EOI pending\n");
  
  	xen_pcibk_test_and_schedule_op(pdev);
  
 diff --git a/drivers/xen/xen-pciback/xenbus.c b/drivers/xen/xen-pciback/xenbus.c
-index 7edc00c0f2ba..3aebab7ed295 100644
+index 581c4e1a8b82..3bbed47da3fa 100644
 --- a/drivers/xen/xen-pciback/xenbus.c
 +++ b/drivers/xen/xen-pciback/xenbus.c
 @@ -123,7 +123,7 @@ static int xen_pcibk_do_attach(struct xen_pcibk_device *pdev, int gnt_ref,
