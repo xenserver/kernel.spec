@@ -283,6 +283,7 @@ gfs2-restore-kabi.patch
 # XSAs
 xsa331-linux.patch # XSA-331: xen/events: avoid removing an event channel while handling it
 xsa332-linux-01.patch # XSA-332: xen/events: add a proper barrier to 2-level uevent unmasking
+v11-0003-xen-events-fix-race-in-evtchn_fifo_unmask.patch # XSA-332: xen/events: fix race in evtchn_fifo_unmask()
 xsa332-linux-02.patch # XSA-332: xen/events: add a new "late EOI" evtchn framework
 xsa332-linux-03.patch # XSA-332: xen/blkback: use lateeoi irq binding
 xsa332-linux-04.patch # XSA-332: xen/netback: use lateeoi irq binding
