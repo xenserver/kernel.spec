@@ -33,7 +33,7 @@ Signed-off-by: Juergen Gross <jgross@suse.com>
 Reviewed-by: Jan Beulich <jbeulich@suse.com>
 Reviewed-by: Wei Liu <wl@xen.org>
 diff --git a/drivers/xen/xen-pciback/pci_stub.c b/drivers/xen/xen-pciback/pci_stub.c
-index b74d58c8666a..9320ed2fe703 100644
+index b74d58c8666a..339affcaab07 100644
 --- a/drivers/xen/xen-pciback/pci_stub.c
 +++ b/drivers/xen/xen-pciback/pci_stub.c
 @@ -837,10 +837,17 @@ static pci_ers_result_t common_process(struct pcistub_device *psdev,
@@ -69,7 +69,7 @@ index b74d58c8666a..9320ed2fe703 100644
  	return res;
  }
 diff --git a/drivers/xen/xen-pciback/pciback.h b/drivers/xen/xen-pciback/pciback.h
-index e9a03dee5aa8..f9899dcc7f43 100644
+index b09198d0c98b..daf802d423ee 100644
 --- a/drivers/xen/xen-pciback/pciback.h
 +++ b/drivers/xen/xen-pciback/pciback.h
 @@ -13,6 +13,7 @@
@@ -89,7 +89,7 @@ index e9a03dee5aa8..f9899dcc7f43 100644
  
  struct xen_pcibk_device {
  	void *pci_dev_data;
-@@ -182,12 +185,17 @@ static inline void xen_pcibk_release_devices(struct xen_pcibk_device *pdev)
+@@ -181,12 +184,17 @@ static inline void xen_pcibk_release_devices(struct xen_pcibk_device *pdev)
  irqreturn_t xen_pcibk_handle_event(int irq, void *dev_id);
  void xen_pcibk_do_op(struct work_struct *data);
  
@@ -110,7 +110,7 @@ index e9a03dee5aa8..f9899dcc7f43 100644
  
  /* Handles shared IRQs that can to device domain and control domain. */
 diff --git a/drivers/xen/xen-pciback/pciback_ops.c b/drivers/xen/xen-pciback/pciback_ops.c
-index 5dcc3234b9e5..fbe2adc97757 100644
+index 0a7d5dcad134..9b3723a60f27 100644
 --- a/drivers/xen/xen-pciback/pciback_ops.c
 +++ b/drivers/xen/xen-pciback/pciback_ops.c
 @@ -294,26 +294,41 @@ int xen_pcibk_disable_msix(struct xen_pcibk_device *pdev,
@@ -170,7 +170,7 @@ index 5dcc3234b9e5..fbe2adc97757 100644
  	struct pci_dev *dev;
  	struct xen_pcibk_dev_data *dev_data = NULL;
  	struct xen_pci_op *op = &pdev->op;
-@@ -393,16 +406,27 @@ void xen_pcibk_do_op(struct work_struct *data)
+@@ -393,16 +406,31 @@ void xen_pcibk_do_op(struct work_struct *data)
  	smp_mb__before_clear_bit(); /* /after/ clearing PCIF_active */
  	clear_bit(_PDEVF_op_active, &pdev->flags);
  	smp_mb__after_clear_bit(); /* /before/ final check for work */
@@ -198,16 +198,20 @@ index 5dcc3234b9e5..fbe2adc97757 100644
  	struct xen_pcibk_device *pdev = dev_id;
 +	bool eoi;
 +
++	/* IRQs might come in before pdev->evtchn_irq is written. */
++	if (unlikely(pdev->evtchn_irq != irq))
++		pdev->evtchn_irq = irq;
++
 +	eoi = test_and_set_bit(_EOI_pending, &pdev->flags);
 +	WARN(eoi, "IRQ while EOI pending\n");
  
  	xen_pcibk_test_and_schedule_op(pdev);
  
 diff --git a/drivers/xen/xen-pciback/xenbus.c b/drivers/xen/xen-pciback/xenbus.c
-index 64b11f99eacc..b8cb94d1849f 100644
+index 5ef0eee9ee2f..1aa76054130f 100644
 --- a/drivers/xen/xen-pciback/xenbus.c
 +++ b/drivers/xen/xen-pciback/xenbus.c
-@@ -117,7 +117,7 @@ static int xen_pcibk_do_attach(struct xen_pcibk_device *pdev, int gnt_ref,
+@@ -115,7 +115,7 @@ static int xen_pcibk_do_attach(struct xen_pcibk_device *pdev, int gnt_ref,
  
  	pdev->sh_info = vaddr;
  
