@@ -335,6 +335,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-gfs2-Remove-duplicate-call-from-gfs2_create_inode.patch
 # ade48088937f53fe0467162177726176813b9564 (5.5-rc1)
 0001-gfs2-Don-t-write-log-headers-after-file-system-withd.patch
+# 348be43384e6bcd5e9da7ff5f1680d49f65c488d (5.5-rc1)
+0001-xen-events-remove-event-handling-recursion-detection.patch
 # eed0f953b90e86e765197a1dad06bb48aedc27fe (5.6-rc1)
 0001-gfs2-Another-gfs2_find_jhead-fix.patch
 # 2e9eeaa1175112ac494ba3c2ea4b71b1febeb6ab (5.6-rc1)
@@ -459,6 +461,34 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-scsi-libfc-free-response-frame-from-GPN_ID.patch
 # 6b51fd3f65a22e3d1471b18a1d56247e246edd46 (linux-next)
 0001-xen-xenbus-ensure-xenbus_map_ring_valloc-returns-pro.patch
+# 073d0552ead5bfc7a3a9c01de590e924f11b5dd2 (5.10-rc1)
+0001-xen-events-avoid-removing-an-event-channel-while-han.patch
+# 4d3fe31bd993ef504350989786858aefdb877daa (5.10-rc1)
+0002-xen-events-add-a-proper-barrier-to-2-level-uevent-un.patch
+# f01337197419b7e8a492e83089552b77d3b5fb90 (5.10-rc1)
+0003-xen-events-fix-race-in-evtchn_fifo_unmask.patch
+# 54c9de89895e0a36047fcc4ae754ea5b8655fb9d (5.10-rc1)
+0004-xen-events-add-a-new-late-EOI-evtchn-framework.patch
+# 01263a1fabe30b4d542f34c7e2364a22587ddaf2 (5.10-rc1)
+0005-xen-blkback-use-lateeoi-irq-binding.patch
+# 23025393dbeb3b8b3b60ebfa724cdae384992e27 (5.10-rc1)
+0006-xen-netback-use-lateeoi-irq-binding.patch
+# 86991b6e7ea6c613b7692f65106076943449b6b7 (5.10-rc1)
+0007-xen-scsiback-use-lateeoi-irq-binding.patch
+# c8d647a326f06a39a8e5f0f1af946eacfa1835f8 (5.10-rc1)
+0008-xen-pvcallsback-use-lateeoi-irq-binding.patch
+# c2711441bc961b37bba0615dd7135857d189035f (5.10-rc1)
+0009-xen-pciback-use-lateeoi-irq-binding.patch
+# c44b849cee8c3ac587da3b0980e01f77500d158c (5.10-rc1)
+0010-xen-events-switch-user-event-channels-to-lateeoi-mod.patch
+# 7beb290caa2adb0a399e735a1e175db9aae0523a (5.10-rc1)
+0011-xen-events-use-a-common-cpu-hotplug-hook-for-event-c.patch
+# e99502f76271d6bc4e374fe368c50c67a1fd3070 (5.10-rc1)
+0012-xen-events-defer-eoi-in-case-of-excessive-number-of-.patch
+# 5f7f77400ab5b357b5fdb7122c3442239672186c (5.10-rc1)
+0013-xen-events-block-rogue-events-for-some-time.patch
+# eabe741782d5a52ce884dba4bab8825f977ab1eb (5.10-rc1)
+0014-xen-events-unmask-a-fifo-event-channel-only-if-it-wa.patch
 
 #
 # Build system integration
