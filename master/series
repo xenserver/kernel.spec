@@ -447,6 +447,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-gfs2-change-from-write-to-read-lock-for-sd_log_flush.patch
 # 75b46c437f6b0f8e37032a407c7373f85f5c26a8 (5.7-rc1)
 0001-gfs2-Fix-oversight-in-gfs2_ail1_flush.patch
+# f084a4f4a14b97d2ad6e4bd6406933b2d39e6eca (5.8-rc1)
+0001-dlm-Switch-to-using-wait_event.patch
 # ac9155842829a811c12d3e1868a133fdb8300df0 (linux-gfs2/for-rc5)
 0001-gfs2-fix-withdraw-sequence-deadlock.patch
 # a8b7528b69d4dc7e94d0338851ff8c929231fc4b (linux-gfs2/for-rc5)
@@ -623,7 +625,6 @@ default-xen-swiotlb-size-128MiB.patch
 
 # DLM fixes
 dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
-dlm_handle_uevent_erestartsys.patch
 
 # GFS2
 gfs2-add-skippiness.patch
