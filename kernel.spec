@@ -1,4 +1,5 @@
 %global package_srccommit refs/tags/v4.19.19
+%{!?package_speccommit: %global package_speccommit unknown}
 %{!?xsrel: %global xsrel 8.0.5}
 %define uname 4.19.0+1
 %define short_uname 4.19
@@ -139,7 +140,9 @@ export AFTER_LINK='sh -xc "/usr/lib/rpm/debugedit -b %{buildroot} -d /usr/src/de
 
 cp -f %{SOURCE1} .config
 cp -f %{SOURCE5} .
-echo %{version}-%{release} > .xsversion
+echo XS_VERSION=%{version}-%{release} > .xsversion
+echo XS_BASE_COMMIT=%{package_srccommit} >> .xsversion
+echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
 make silentoldconfig
 %{?_cov_wrap} make %{?_smp_mflags} bzImage
 %{?_cov_wrap} make %{?_smp_mflags} modules
@@ -367,6 +370,7 @@ fi
 * Mon Nov 30 2020 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.5
 - Replace local patch with backport
 - CP-35517: Move package to koji
+- CP-35517: Fix version information after koji migration
 
 * Tue Nov 03 2020 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.4
 - CA-346372, CA-346374: Backport fixes for XSA-331, XSA-332
