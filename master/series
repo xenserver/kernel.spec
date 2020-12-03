@@ -917,6 +917,13 @@ xsa332-linux-08.patch # XSA-332: xen/events: switch user event channels to latee
 xsa332-linux-09.patch # XSA-332: xen/events: use a common cpu hotplug hook for event channels
 xsa332-linux-10.patch # XSA-332: xen/events: defer eoi in case of excessive number of events
 xsa332-linux-11.patch # XSA-332: xen/events: block rogue events for some time
+# XSA-349
+0001-Add-shadow-variables-support-from-kpatch.patch
+0002-xen-xenbus-Allow-watches-discard-events-before-queue.patch
+0003-xen-xenbus-Add-will_handle-callback-support-in-xenbu.patch
+0004-xen-xenbus-xen_bus_type-Support-will_handle-watch-ca.patch
+0005-xen-xenbus-Count-pending-messages-for-each-watch.patch
+0006-xenbus-xenbus_backend-Disallow-pending-watch-message.patch
 
 #
 # Kernel Configuration.

@@ -1,0 +1,118 @@
+From 21c9d0a4c019e6193a8e2c958e884fc81305b21f Mon Sep 17 00:00:00 2001
+From: Author Redacted <security@xen.org>
+Date: Tue, 8 Dec 2020 16:41:31 +0000
+Subject: [PATCH 2/6] xen/xenbus: Allow watches discard events before queueing
+
+If handling logics of watch events are slower than the events enqueue
+logic and the events can be created from the guests, the guests could
+trigger memory pressure by intensively inducing the events, because it
+will create a huge number of pending events that exhausting the memory.
+This is known as XSA-349.
+
+Fortunately, some watch events could be ignored, depending on its
+handler callback.  For example, if the callback has interest in only one
+single path, the watch wouldn't want multiple pending events.  Or, some
+watches could ignore events to same path.
+
+To let such watches to volutarily help avoiding the memory pressure
+situation, this commit introduces new watch callback, 'will_handle'.  If
+it is not NULL, it will be called for each new event just before
+enqueuing it.  Then, if the callback returns false, the event will be
+discarded.  No watch is using the callback for now, though.
+
+Signed-off-by: Author Redacted <security@xen.org>
+Reviewed-by: Juergen Gross <jgross@suse.com>
+diff --git a/drivers/xen/xenbus/xenbus_client.c b/drivers/xen/xenbus/xenbus_client.c
+index 49425fa6e685..01817015658f 100644
+--- a/drivers/xen/xenbus/xenbus_client.c
++++ b/drivers/xen/xenbus/xenbus_client.c
+@@ -36,6 +36,7 @@
+ #include <linux/spinlock.h>
+ #include <linux/vmalloc.h>
+ #include <linux/export.h>
++#include <linux/shadow_var.h>
+ #include <asm/xen/hypervisor.h>
+ #include <asm/xen/page.h>
+ #include <xen/interface/xen.h>
+@@ -104,8 +105,12 @@ int xenbus_watch_path(struct xenbus_device *dev, const char *path,
+ 				       const char **, unsigned int))
+ {
+ 	int err;
++	struct xenbus_watch_extra *extra;
+ 
+ 	watch->node = path;
++	extra = shadow_var_get(watch, "extra");
++	if (extra)
++		extra->will_handle = NULL;
+ 	watch->callback = callback;
+ 
+ 	err = register_xenbus_watch(watch);
+diff --git a/drivers/xen/xenbus/xenbus_xs.c b/drivers/xen/xenbus/xenbus_xs.c
+index 88e677b0de74..1bbb53db2061 100644
+--- a/drivers/xen/xenbus/xenbus_xs.c
++++ b/drivers/xen/xenbus/xenbus_xs.c
+@@ -44,6 +44,7 @@
+ #include <linux/rwsem.h>
+ #include <linux/module.h>
+ #include <linux/mutex.h>
++#include <linux/shadow_var.h>
+ #include <asm/xen/hypervisor.h>
+ #include <xen/xenbus.h>
+ #include <xen/xen.h>
+@@ -860,6 +861,8 @@ static int process_msg(void)
+ 	body[msg->hdr.len] = '\0';
+ 
+ 	if (msg->hdr.type == XS_WATCH_EVENT) {
++		struct xenbus_watch_extra *extra;
++
+ 		msg->u.watch.vec = split(body, msg->hdr.len,
+ 					 &msg->u.watch.vec_size);
+ 		if (IS_ERR(msg->u.watch.vec)) {
+@@ -872,10 +875,23 @@ static int process_msg(void)
+ 		msg->u.watch.handle = find_watch(
+ 			msg->u.watch.vec[XS_WATCH_TOKEN]);
+ 		if (msg->u.watch.handle != NULL) {
+-			spin_lock(&watch_events_lock);
+-			list_add_tail(&msg->list, &watch_events);
+-			wake_up(&watch_events_waitq);
+-			spin_unlock(&watch_events_lock);
++			extra = shadow_var_get(msg->u.watch.handle, "extra");
++			if (extra && extra->will_handle &&
++			    !extra->will_handle(msg->u.watch.handle,
++					msg->u.watch.vec[XS_WATCH_PATH],
++					msg->u.watch.vec[XS_WATCH_TOKEN]))
++			{
++				/* Ignore the event */
++				kfree(msg->u.watch.vec);
++				kfree(msg);
++			}
++			else
++			{
++				spin_lock(&watch_events_lock);
++				list_add_tail(&msg->list, &watch_events);
++				wake_up(&watch_events_waitq);
++				spin_unlock(&watch_events_lock);
++			}
+ 		} else {
+ 			kfree(msg->u.watch.vec);
+ 			kfree(msg);
+diff --git a/include/xen/xenbus.h b/include/xen/xenbus.h
+index 569c07f2e344..707b6f91a0e1 100644
+--- a/include/xen/xenbus.h
++++ b/include/xen/xenbus.h
+@@ -59,6 +59,15 @@ struct xenbus_watch
+ 			 const char **vec, unsigned int len);
+ };
+ 
++struct xenbus_watch_extra
++{
++	/*
++	 * Called just before enqueing new event while a spinlock is held.
++	 * The event will be discarded if this callback returns false.
++	 */
++	bool (*will_handle)(struct xenbus_watch *,
++			      const char *path, const char *token);
++};
+ 
+ /* A xenbus device. */
+ struct xenbus_device {
