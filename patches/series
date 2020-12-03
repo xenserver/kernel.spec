@@ -492,6 +492,14 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 # eabe741782d5a52ce884dba4bab8825f977ab1eb (5.10-rc1)
 0014-xen-events-unmask-a-fifo-event-channel-only-if-it-wa.patch
 
+# A custom version of XSA-349 patches to preserve kABI
+0001-Add-shadow-variables-support-from-kpatch.patch
+0002-xen-xenbus-Allow-watches-discard-events-before-queue.patch # 9039eb22f99545fa80a5897496452cf9962e3289 (4.19.164)
+0003-xen-xenbus-Add-will_handle-callback-support-in-xenbu.patch # 3a36e4af694a082ed4273c9e15062677be542a0a (4.19.164)
+0004-xen-xenbus-xen_bus_type-Support-will_handle-watch-ca.patch # b88c52d02e16cd02e51987646bb662a81f8687a6 (4.19.164)
+0005-xen-xenbus-Count-pending-messages-for-each-watch.patch     # 85597c4369c9941dd38e47176ff8b540b2b583a3 (4.19.164)
+0006-xenbus-xenbus_backend-Disallow-pending-watch-message.patch # be19047894c3715a7ef974849f36cdb5083c4034 (4.19.164)
+
 #
 # Build system integration
 #
