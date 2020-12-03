@@ -1,0 +1,218 @@
+From 21c9d0a4c019e6193a8e2c958e884fc81305b21f Mon Sep 17 00:00:00 2001
+From: Author Redacted <security@xen.org>
+Date: Tue, 8 Dec 2020 16:41:31 +0000
+Subject: [PATCH 2/6] xen/xenbus: Allow watches discard events before queueing
+
+If handling logics of watch events are slower than the events enqueue
+logic and the events can be created from the guests, the guests could
+trigger memory pressure by intensively inducing the events, because it
+will create a huge number of pending events that exhausting the memory.
+This is known as XSA-349.
+
+Fortunately, some watch events could be ignored, depending on its
+handler callback.  For example, if the callback has interest in only one
+single path, the watch wouldn't want multiple pending events.  Or, some
+watches could ignore events to same path.
+
+To let such watches to volutarily help avoiding the memory pressure
+situation, this commit introduces new watch callback, 'will_handle'.  If
+it is not NULL, it will be called for each new event just before
+enqueuing it.  Then, if the callback returns false, the event will be
+discarded.  No watch is using the callback for now, though.
+
+Signed-off-by: Author Redacted <security@xen.org>
+Reviewed-by: Juergen Gross <jgross@suse.com>
+diff --git a/drivers/net/xen-netback/xenbus.c b/drivers/net/xen-netback/xenbus.c
+index 8aaf5f8c20fd..3f6f87282ca0 100644
+--- a/drivers/net/xen-netback/xenbus.c
++++ b/drivers/net/xen-netback/xenbus.c
+@@ -21,6 +21,7 @@
+ #include "common.h"
+ #include <linux/vmalloc.h>
+ #include <linux/rtnetlink.h>
++#include <linux/shadow_var.h>
+ 
+ struct backend_info {
+ 	struct xenbus_device *dev;
+@@ -716,6 +717,7 @@ static int xen_register_credit_watch(struct xenbus_device *dev,
+ 	int err = 0;
+ 	char *node;
+ 	unsigned maxlen = strlen(dev->nodename) + sizeof("/rate");
++	struct xenbus_watch_extra *extra;
+ 
+ 	if (vif->credit_watch.node)
+ 		return -EADDRINUSE;
+@@ -723,8 +725,18 @@ static int xen_register_credit_watch(struct xenbus_device *dev,
+ 	node = kmalloc(maxlen, GFP_KERNEL);
+ 	if (!node)
+ 		return -ENOMEM;
++
++	extra = shadow_var_alloc(&vif->credit_watch, "extra", sizeof(*extra),
++				    GFP_KERNEL);
++	if (!extra)
++	{
++		kfree(node);
++		return -ENOMEM;
++	}
++
+ 	snprintf(node, maxlen, "%s/rate", dev->nodename);
+ 	vif->credit_watch.node = node;
++	extra->will_handle = NULL;
+ 	vif->credit_watch.callback = xen_net_rate_changed;
+ 	err = register_xenbus_watch(&vif->credit_watch);
+ 	if (err) {
+@@ -732,6 +744,7 @@ static int xen_register_credit_watch(struct xenbus_device *dev,
+ 		kfree(node);
+ 		vif->credit_watch.node = NULL;
+ 		vif->credit_watch.callback = NULL;
++		shadow_var_free(&vif->credit_watch, "extra");
+ 	}
+ 	return err;
+ }
+@@ -742,6 +755,7 @@ static void xen_unregister_credit_watch(struct xenvif *vif)
+ 		unregister_xenbus_watch(&vif->credit_watch);
+ 		kfree(vif->credit_watch.node);
+ 		vif->credit_watch.node = NULL;
++		shadow_var_free(&vif->credit_watch, "extra");
+ 	}
+ }
+ 
+@@ -766,6 +780,7 @@ static int xen_register_mcast_ctrl_watch(struct xenbus_device *dev,
+ 	char *node;
+ 	unsigned maxlen = strlen(dev->otherend) +
+ 		sizeof("/request-multicast-control");
++	struct xenbus_watch_extra *extra;
+ 
+ 	if (vif->mcast_ctrl_watch.node) {
+ 		pr_err_ratelimited("Watch is already registered\n");
+@@ -777,9 +792,20 @@ static int xen_register_mcast_ctrl_watch(struct xenbus_device *dev,
+ 		pr_err("Failed to allocate memory for watch\n");
+ 		return -ENOMEM;
+ 	}
++
++	extra = shadow_var_alloc(&vif->mcast_ctrl_watch, "extra",
++				    sizeof(*extra), GFP_KERNEL);
++	if (!extra)
++	{
++		kfree(node);
++		pr_err("Failed to allocate memory for watch\n");
++		return -ENOMEM;
++	}
++
+ 	snprintf(node, maxlen, "%s/request-multicast-control",
+ 		 dev->otherend);
+ 	vif->mcast_ctrl_watch.node = node;
++	extra->will_handle = NULL;
+ 	vif->mcast_ctrl_watch.callback = xen_mcast_ctrl_changed;
+ 	err = register_xenbus_watch(&vif->mcast_ctrl_watch);
+ 	if (err) {
+@@ -787,6 +813,7 @@ static int xen_register_mcast_ctrl_watch(struct xenbus_device *dev,
+ 		       vif->mcast_ctrl_watch.node);
+ 		kfree(node);
+ 		vif->mcast_ctrl_watch.node = NULL;
++		shadow_var_free(&vif->mcast_ctrl_watch, "extra");
+ 		vif->mcast_ctrl_watch.callback = NULL;
+ 	}
+ 	return err;
+@@ -798,6 +825,7 @@ static void xen_unregister_mcast_ctrl_watch(struct xenvif *vif)
+ 		unregister_xenbus_watch(&vif->mcast_ctrl_watch);
+ 		kfree(vif->mcast_ctrl_watch.node);
+ 		vif->mcast_ctrl_watch.node = NULL;
++		shadow_var_free(&vif->mcast_ctrl_watch, "extra");
+ 	}
+ }
+ 
+diff --git a/drivers/xen/xenbus/xenbus_client.c b/drivers/xen/xenbus/xenbus_client.c
+index df27cefb2fa3..3ce1024c798b 100644
+--- a/drivers/xen/xenbus/xenbus_client.c
++++ b/drivers/xen/xenbus/xenbus_client.c
+@@ -36,6 +36,7 @@
+ #include <linux/spinlock.h>
+ #include <linux/vmalloc.h>
+ #include <linux/export.h>
++#include <linux/shadow_var.h>
+ #include <asm/xen/hypervisor.h>
+ #include <xen/page.h>
+ #include <xen/interface/xen.h>
+@@ -118,8 +119,12 @@ int xenbus_watch_path(struct xenbus_device *dev, const char *path,
+ 				       const char **, unsigned int))
+ {
+ 	int err;
++	struct xenbus_watch_extra *extra;
+ 
+ 	watch->node = path;
++	extra = shadow_var_get(watch, "extra");
++	if (extra)
++		extra->will_handle = NULL;
+ 	watch->callback = callback;
+ 
+ 	err = register_xenbus_watch(watch);
+diff --git a/drivers/xen/xenbus/xenbus_xs.c b/drivers/xen/xenbus/xenbus_xs.c
+index 5e690c06ae6b..2f72e5f4c715 100644
+--- a/drivers/xen/xenbus/xenbus_xs.c
++++ b/drivers/xen/xenbus/xenbus_xs.c
+@@ -46,6 +46,7 @@
+ #include <linux/rwsem.h>
+ #include <linux/module.h>
+ #include <linux/mutex.h>
++#include <linux/shadow_var.h>
+ #include <asm/xen/hypervisor.h>
+ #include <xen/xenbus.h>
+ #include <xen/xen.h>
+@@ -898,6 +899,8 @@ static int process_msg(void)
+ 	body[msg->hdr.len] = '\0';
+ 
+ 	if (msg->hdr.type == XS_WATCH_EVENT) {
++		struct xenbus_watch_extra *extra;
++
+ 		msg->u.watch.vec = split(body, msg->hdr.len,
+ 					 &msg->u.watch.vec_size);
+ 		if (IS_ERR(msg->u.watch.vec)) {
+@@ -910,10 +913,23 @@ static int process_msg(void)
+ 		msg->u.watch.handle = find_watch(
+ 			msg->u.watch.vec[XS_WATCH_TOKEN]);
+ 		if (msg->u.watch.handle != NULL) {
+-			spin_lock(&watch_events_lock);
+-			list_add_tail(&msg->list, &watch_events);
+-			wake_up(&watch_events_waitq);
+-			spin_unlock(&watch_events_lock);
++			extra = shadow_var_get(msg->u.watch.handle, "extra");
++			if (extra && extra->will_handle &&
++			    !extra->will_handle(msg->u.watch.handle,
++					msg->u.watch.vec[XS_WATCH_PATH],
++					msg->u.watch.vec[XS_WATCH_TOKEN]))
++			{
++				/* Ignore the event */
++				kfree(msg->u.watch.vec);
++				kfree(msg);
++			}
++			else
++			{
++				spin_lock(&watch_events_lock);
++				list_add_tail(&msg->list, &watch_events);
++				wake_up(&watch_events_waitq);
++				spin_unlock(&watch_events_lock);
++			}
+ 		} else {
+ 			kfree(msg->u.watch.vec);
+ 			kfree(msg);
+diff --git a/include/xen/xenbus.h b/include/xen/xenbus.h
+index 32b944b7cebd..73f0b3773a06 100644
+--- a/include/xen/xenbus.h
++++ b/include/xen/xenbus.h
+@@ -63,6 +63,15 @@ struct xenbus_watch
+ 			 const char **vec, unsigned int len);
+ };
+ 
++struct xenbus_watch_extra
++{
++	/*
++	 * Called just before enqueing new event while a spinlock is held.
++	 * The event will be discarded if this callback returns false.
++	 */
++	bool (*will_handle)(struct xenbus_watch *,
++			      const char *path, const char *token);
++};
+ 
+ /* A xenbus device. */
+ struct xenbus_device {
