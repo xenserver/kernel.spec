@@ -257,6 +257,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-tcp-be-more-careful-in-tcp_fragment.patch
 # 259f9d9a290e89fca1537b736c0d6cb133b42d40 (4.19.115)
 0001-random-always-use-batched-entropy-for-get_random_u-3.patch
+# 014ee1c7d184acb8986152014a570ba7c69d3616 (4.19.164)
+0001-xen-blkback-set-ring-xenblkd-to-NULL-after-kthread_s.patch
 # ba5d73851e71847ba7f7f4c27a1a6e1f5ab91c79 (4.20-rc2)
 0001-block-cleanup-__blkdev_issue_discard.patch
 # 4800bf7bc8c725e955fcbc6191cc872f43f506d3 (4.20-rc3)
