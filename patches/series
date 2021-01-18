@@ -369,6 +369,10 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-drm-i915-gvt-Add-mutual-lock-for-ppgtt-mm-LRU-list.patch
 # 0e9d7bb293f3f9c3ee376b126141407efb265f31 (5.6-rc2)
 0002-drm-i915-gvt-more-locking-for-ppgtt-mm-LRU-list.patch
+# 1b6a51e86cce38cf4d48ce9c242120283ae2f603 (5.6-rc5)
+0001-xenbus-req-body-should-be-updated-before-req-state.patch
+# 8130b9d5b5abf26f9927b487c15319a187775f34 (5.6-rc5)
+0002-xenbus-req-err-should-be-updated-before-req-state.patch
 # 21039132650281de06a169cbe8a0f7e5c578fd8b (5.6-rc6)
 0001-gfs2_atomic_open-fix-O_EXCL-O_CREAT-handling-on-cold.patch
 # badb55ec208adc4c406ed084f486deb1f9f5baa0 (5.7-rc1)
