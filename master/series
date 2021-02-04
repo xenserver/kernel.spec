@@ -623,6 +623,9 @@ xsa332-linux-11.patch # XSA-332: xen/events: block rogue events for some time
 0005-xen-xenbus-Count-pending-messages-for-each-watch.patch
 0006-xenbus-xenbus_backend-Disallow-pending-watch-message.patch
 xsa350-linux.patch # xen-blkback: set ring->xenblkd to NULL after kthread_stop()
+xsa361-linux-1.patch # Xen/x86: don't bail early from clear_foreign_p2m_mapping()
+xsa361-linux-2.patch # Xen/x86: also check kernel mapping in set_foreign_p2m_mapping()
+xsa361-linux-3.patch # Xen/gntdev: correct error checking in gntdev_map_grant_pages()
 
 #
 # Debugging
