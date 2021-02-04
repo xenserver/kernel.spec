@@ -629,6 +629,7 @@ xsa361-linux-3.patch # Xen/gntdev: correct error checking in gntdev_map_grant_pa
 xsa362-linux-1.patch # xen-blkback: don't "handle" error by BUG()
 xsa362-linux-2.patch # xen-netback: don't "handle" error by BUG()
 xsa362-linux-3.patch # xen-scsiback: don't "handle" error by BUG()
+0001-xen-netback-avoid-race-in-xenvif_rx_ring_slots_avail.patch
 
 #
 # Debugging
