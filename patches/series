@@ -3,6 +3,8 @@
 #
 # 8c763a3cf5027f1314d27852dd42656e0491e550 (4.19.20)
 0001-Fix-net-ipv4-do-not-handle-duplicate-fragments-as-ov.patch
+# d8099663adc97471697c1b63b8bdc6649417531c (4.19.173)
+0001-xen-privcmd-allow-fetching-resource-sizes.patch
 # 907ec5fca3dc38d37737de826f06f25b063aa08e (4.20-rc1)
 0001-mm-zero-remaining-unavailable-struct-pages.patch
 # ec393a0f014eaf688a3dbe8c8a4cbb52d7f535f9 (4.20-rc1)
