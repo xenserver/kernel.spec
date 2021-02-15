@@ -209,7 +209,7 @@ for commit in commits:
 #
 
 for p in patches:
-    call(["git", "--git-dir", patch_repo, "--work-tree", patch_base,
+    call(["git", "--git-dir", patch_repo, "-C", patch_base,
           "add", "patches/" + p.patch_file])
 
 #
@@ -239,5 +239,5 @@ if state < 2:
 series.close()
 
 os.rename(patch_dir + "/series.new", patch_dir + "/series")
-call(["git", "--git-dir", patch_repo, "--work-tree", patch_base,
+call(["git", "--git-dir", patch_repo, "-C", patch_base,
       "add", "patches/series"])
