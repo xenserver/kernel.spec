@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.7}
+%{!?xsrel: %global xsrel 8.0.8}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -368,6 +368,12 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Feb 19 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.8
+- Backport XENMEM_acquire_resource size fix
+- CA-351820: Build perf with libunwind instead of elfutils libdw
+- import-patch-from-git.py: use -C instead of --work-tree
+- CA-351597: Fix use-after-free in xen-netback caused by XSA-332
+
 * Thu Jan 28 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.7
 - CA-343009: Fix xenbus request races
 
