@@ -501,6 +501,14 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0014-xen-events-unmask-a-fifo-event-channel-only-if-it-wa.patch
 # ec7d8e7dd3a59528e305a18e93f1cb98f7faf83b (5.11)
 0001-xen-netback-avoid-race-in-xenvif_rx_ring_slots_avail.patch
+# a35f2ef3b7376bfd0a57f7844bd7454389aae1fc
+0001-Xen-x86-don-t-bail-early-from-clear_foreign_p2m_mapp.patch
+# b512e1b077e5ccdbd6e225b15d934ab12453b70a
+0001-Xen-x86-also-check-kernel-mapping-in-set_foreign_p2m.patch
+# dbe5283605b3bc12ca45def09cc721a0a5c853a2
+0001-Xen-gntdev-correct-dev_bus_addr-handling-in-gntdev_m.patch
+# ebee0eab08594b2bd5db716288a4f1ae5936e9bc
+0001-Xen-gntdev-correct-error-checking-in-gntdev_map_gran.patch
 
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
