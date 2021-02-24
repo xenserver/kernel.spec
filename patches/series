@@ -509,6 +509,12 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-Xen-gntdev-correct-dev_bus_addr-handling-in-gntdev_m.patch
 # ebee0eab08594b2bd5db716288a4f1ae5936e9bc
 0001-Xen-gntdev-correct-error-checking-in-gntdev_map_gran.patch
+# 5a264285ed1cd32e26d9de4f3c8c6855e467fd63
+0001-xen-blkback-don-t-handle-error-by-BUG.patch
+# 3194a1746e8aabe86075fd3c5e7cf1f4632d7f16
+0001-xen-netback-don-t-handle-error-by-BUG.patch
+# 7c77474b2d22176d2bfb592ec74e0f2cb71352c9
+0001-xen-scsiback-don-t-handle-error-by-BUG.patch
 
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
