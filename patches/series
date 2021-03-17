@@ -517,6 +517,18 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-xen-scsiback-don-t-handle-error-by-BUG.patch
 # 871997bc9e423f05c7da7c9178e62dde5df2a7f8
 0001-xen-blkback-fix-error-handling-in-xen_blkbk_map.patch
+# 135ba06d0bf883bca848d02c8583d4f66b299e3c (4.19.178)
+0001-xen-netback-fix-spurious-event-detection-for-common-.patch
+# d56699594046d54f32936a1eec337a62c15f931a (5.12-rc2)
+0007-xen-evtchn-use-smp-barriers-for-user-event-ring.patch
+# 6977c0b560f190d0d4786f99d9c120126fe654f2 (5.12-rc2)
+0008-xen-evtchn-use-READ-WRITE_ONCE-for-accessing-ring-in.patch
+# 9e77d96b8e2724ed00380189f7b0ded61113b39f (5.12-rc3)
+xen-events-reset-affinity-of-2-level-event-when-tearing-it-down.patch
+# 25da4618af240fbec6112401498301a6f2bc9702 (5.12-rc3)
+xen-events-don-t-unmask-an-event-channel-when-an-eoi-is-pending.patch
+# b6622798bc50b625a1e62f82c7190df40c1f5b21 (5.12-rc3)
+xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
