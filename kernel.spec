@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.9}
+%{!?xsrel: %global xsrel 8.0.10}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -368,6 +368,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Tue Mar 23 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.10
+- CA-349120: Backport patches to fix spurious event-related warnings
+
 * Thu Feb 25 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.9
 - CA-351672: XSA-361: Linux: grant mapping error handling issues
 - CA-351671: XSA-362: Linux: backends treating grant mapping errors as bug
