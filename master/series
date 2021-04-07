@@ -647,6 +647,8 @@ xen-events-reset-affinity-of-2-level-event-when-tearing-it-down.patch
 xen-events-don-t-unmask-an-event-channel-when-an-eoi-is-pending.patch
 # b6622798bc50b625a1e62f82c7190df40c1f5b21 (5.12-rc3)
 xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
+# 99bcd4a6e5b8ba201fdd252f1054689884899fee (5.6-rc5)
+0001-x86-ioperm-Add-new-paravirt-function-update_io_bitma.patch
 
 #
 # Debugging
