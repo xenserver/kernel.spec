@@ -531,6 +531,10 @@ xen-events-don-t-unmask-an-event-channel-when-an-eoi-is-pending.patch
 xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 # 99bcd4a6e5b8ba201fdd252f1054689884899fee (5.6-rc5)
 0001-x86-ioperm-Add-new-paravirt-function-update_io_bitma.patch
+# 8310b77b48c5558c140e7a57a702e7819e62f04e (5.12-rc2)
+0001-Xen-gnttab-handle-p2m-update-errors-on-a-per-slot-ba.patch
+# 2991397d23ec597405b116d96de3813420bdcbc3 (5.12-rc2)
+0002-xen-netback-respect-gnttab_map_refs-s-return-value.patch
 
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
