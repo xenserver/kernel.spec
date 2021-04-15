@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.10}
+%{!?xsrel: %global xsrel 8.0.11}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -368,6 +368,11 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Apr 15 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.11
+- CA-353048: Add new paravirt function for ioperm() syscall support
+- CA-352473: XSA-367: Linux: netback fails to honor grant mapping errors
+- CA-352682: XSA-371: Linux: blkback driver may leak persistent grants
+
 * Tue Mar 23 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.10
 - CA-349120: Backport patches to fix spurious event-related warnings
 
