@@ -649,6 +649,10 @@ xen-events-don-t-unmask-an-event-channel-when-an-eoi-is-pending.patch
 xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 # 99bcd4a6e5b8ba201fdd252f1054689884899fee (5.6-rc5)
 0001-x86-ioperm-Add-new-paravirt-function-update_io_bitma.patch
+# 5f26f1f838aa960045c712e13dbab8ff451fed74 (4.19.186)
+0001-bpf-x86-Validate-computation-of-branch-displacements.patch
+# 7b77ae2a0d6f9e110e13e85d802124b111b3e027 (4.19.186)
+0002-bpf-x86-Validate-computation-of-branch-displacements.patch
 
 #
 # Debugging
