@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.11}
+%{!?xsrel: %global xsrel 8.0.12}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -368,6 +368,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu May 27 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.12
+- CA-353093: CVE-2021-29154: Validate computation of branch displacements for x86
+
 * Thu Apr 15 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.11
 - CA-353048: Add new paravirt function for ioperm() syscall support
 - CA-352473: XSA-367: Linux: netback fails to honor grant mapping errors
