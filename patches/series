@@ -541,6 +541,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-bpf-x86-Validate-computation-of-branch-displacements.patch
 # 7b77ae2a0d6f9e110e13e85d802124b111b3e027 (4.19.186)
 0002-bpf-x86-Validate-computation-of-branch-displacements.patch
+# d9ab90118cf9e7ea83d614b94225ad0cfe5face9 (4.19.188)
+0001-xen-events-fix-setting-irq-affinity.patch
 
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
