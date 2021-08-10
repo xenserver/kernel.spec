@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.14}
+%{!?xsrel: %global xsrel 8.0.15}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -368,6 +368,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Tue Aug 10 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.15
+- CA-356822: CVE-2021-33909: size_t-to-int vulnerability in Linux's filesystem layer
+
 * Mon Jul 05 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.14
 - CA-354789: Backport upstream patch to fix warning in evtchn_interrupt()
 
