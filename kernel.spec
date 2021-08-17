@@ -23,7 +23,7 @@
 %define _find_debuginfo_opts -r
 
 Name: kernel
-License: Portions GPL, Portions Non-Redistributable (See description)
+License: GPLv2 and CitrixCommercial
 Version: 4.19.19
 Release: %{?xsrel}%{?dist}
 ExclusiveArch: x86_64
@@ -58,6 +58,7 @@ Source3: check-kabi
 Source4: Module.kabi
 %endif
 Source5: https://repo.citrite.net/list/ctx-local-contrib/citrix/branding2020/Citrix_Logo_Black.png
+Source6: COPYING.CitrixCommercial
 
 %description
 The kernel package contains the Linux kernel (vmlinuz), the core of any
@@ -74,8 +75,8 @@ authorization of Citrix. Nothing herein shall restrict your rights, if
 any, in the software contained within this package under an applicable
 open source license.
 
-Portions of this package are © 2018 Citrix Systems, Inc. For other
-copyright and licensing information see the relevant source RPM.
+Portions of this package are © 2021 Citrix Systems, Inc. For other
+copyright and licensing information see %{_docdir}.
 
 
 %package headers
@@ -140,7 +141,7 @@ Provides: python2-perf
 export AFTER_LINK='sh -xc "/usr/lib/rpm/debugedit -b %{buildroot} -d /usr/src/debug -i $@ > $@.id"'
 
 cp -f %{SOURCE1} .config
-cp -f %{SOURCE5} .
+cp -f %{SOURCE5} %{SOURCE6} .
 echo XS_VERSION=%{version}-%{release} > .xsversion
 echo XS_BASE_COMMIT=%{package_srccommit} >> .xsversion
 echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
@@ -340,6 +341,11 @@ fi
 %ghost /lib/modules/%{uname}/modules.symbols
 %ghost /lib/modules/%{uname}/modules.symbols.bin
 %doc Citrix_Logo_Black.png
+%doc COPYING.CitrixCommercial
+%doc COPYING
+%doc LICENSES/preferred/GPL-2.0
+%doc LICENSES/exceptions/Linux-syscall-note
+%doc Documentation/process/license-rules.rst
 
 %files headers
 /usr/include/*
