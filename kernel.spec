@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.15}
+%{!?xsrel: %global xsrel 8.0.16}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -374,6 +374,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Aug 18 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.16
+- CP-37340: Clarify licensing and conform to Fedora packaging guidelines
+- CA-357418: Fix race in set_evtchn_to_irq
+
 * Tue Aug 10 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.15
 - CA-356822: CVE-2021-33909: size_t-to-int vulnerability in Linux's filesystem layer
 
