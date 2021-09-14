@@ -665,6 +665,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-bpf-Do-not-use-ax-register-in-interpreter-on-div-mod.patch
 # 8313432df224d926590731ec3ace3e1bd7bc4a1a (4.19.206)
 0002-bpf-Fix-32-bit-src-register-truncation-on-div-mod.patch
+# 39f74b7c81cca139c05757d9c8f9d1e35fbbf56b (4.19.206)
+0003-bpf-Fix-truncation-handling-for-mod32-dst-reg-wrt-ze.patch
 
 #
 # Debugging
