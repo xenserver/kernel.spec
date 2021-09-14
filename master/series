@@ -661,6 +661,10 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-seq_file-disallow-extremely-large-seq-buffer-allocat.patch
 # 88ca2521bd5b4e8b83743c01a2d4cb09325b51e9 (5.14-rc6)
 0001-xen-events-Fix-race-in-set_evtchn_to_irq.patch
+# c348d806ed1d3075af52345344243824d72c4945 (4.19.206)
+0001-bpf-Do-not-use-ax-register-in-interpreter-on-div-mod.patch
+# 8313432df224d926590731ec3ace3e1bd7bc4a1a (4.19.206)
+0002-bpf-Fix-32-bit-src-register-truncation-on-div-mod.patch
 
 #
 # Debugging
