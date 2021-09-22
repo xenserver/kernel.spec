@@ -667,6 +667,12 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0002-bpf-Fix-32-bit-src-register-truncation-on-div-mod.patch
 # 39f74b7c81cca139c05757d9c8f9d1e35fbbf56b (4.19.206)
 0003-bpf-Fix-truncation-handling-for-mod32-dst-reg-wrt-ze.patch
+# c8c4076723daca08bf35ccd68f22ea1c6219e207 (5.3-rc1)
+0001-x86-timer-Skip-PIT-initialization-on-modern-chipsets.patch
+# afa8b475c1aec185a8e106c48b3832e0b88bc2de (5.3)
+0001-x86-timer-Force-PIT-initialization-when-X86_FEATURE_.patch
+# 979923871f69a4dc926658f9f9a1a4c1bde57552 (5.6-rc1)
+0001-x86-timer-Don-t-skip-PIT-setup-when-APIC-is-disabled.patch
 
 #
 # Debugging
