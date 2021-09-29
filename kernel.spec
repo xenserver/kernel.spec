@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.17}
+%{!?xsrel: %global xsrel 8.0.18}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -374,6 +374,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Sep 29 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.18
+- CA-359097: Support crashing on RKL+ CPUs with 8254 clock gating
+
 * Tue Sep 14 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.17
 - CA-358059: CVE-2021-3600: bpf: Fix 32 bit src register truncation on div/mod
 - CA-358056: CVE-2021-3444: bpf: Fix truncation handling for mod32 dst reg wrt zero
