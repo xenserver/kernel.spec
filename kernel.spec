@@ -22,6 +22,16 @@
 # This reduces the size of debuginfo.
 %define _find_debuginfo_opts -r
 
+# RPM tries to bytecompile Python sources files it finds in /usr/src and fails
+# since some of them are for Python 3 only. Just ignore the errors.
+%global _python_bytecompile_errors_terminate_build 0
+
+%define lp_devel_dir %{_usrsrc}/kernel-%{version}-%{release}
+
+# Prevent RPM adding Provides/Requires to lp-devel package
+%global __provides_exclude_from ^%{lp_devel_dir}/.*$
+%global __requires_exclude_from ^%{lp_devel_dir}/.*$
+
 Name: kernel
 License: GPLv2 and CitrixCommercial
 Version: 4.19.19
@@ -108,6 +118,15 @@ Requires: elfutils-libelf-devel
 This package provides kernel headers and makefiles sufficient to build modules
 against the %{uname} kernel.
 
+%package lp-devel_%{version}_%{release}
+License: GPLv2
+Summary: Development package for building livepatches
+Group: Development/System
+
+%description lp-devel_%{version}_%{release}
+Contains the prepared source files, config, and vmlinux for building live
+patches against base version %{version}-%{release}.
+
 %package -n perf
 Summary: Performance monitoring for the Linux kernel
 License: GPLv2
@@ -146,6 +165,9 @@ echo XS_VERSION=%{version}-%{release} > .xsversion
 echo XS_BASE_COMMIT=%{package_srccommit} >> .xsversion
 echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
 make silentoldconfig
+
+cp -r `pwd` ../prepared-source
+
 %{?_cov_wrap} make %{?_smp_mflags} bzImage
 %{?_cov_wrap} make %{?_smp_mflags} modules
 
@@ -248,7 +270,7 @@ install -d %{buildroot}/%{_mandir}/man1
 install -pm0644 tools/perf/Documentation/*.1 %{buildroot}/%{_mandir}/man1/
 
 # Install -devel files
-install -d -m 755 %{buildroot}/usr/src/kernels/%{uname}-%{_arch}
+install -d -m 755 %{buildroot}%{_usrsrc}/kernels/%{uname}-%{_arch}
 install -d -m 755 %{buildroot}%{_rpmconfigdir}/macros.d
 install -m 644 %{SOURCE2} %{buildroot}%{_rpmconfigdir}/macros.d
 echo '%%kernel_version %{uname}' >> %{buildroot}%{_rpmconfigdir}/macros.d/macros.kernel
@@ -299,6 +321,10 @@ cp -a %{buildroot}%{srcpath}/.config %{buildroot}%{srcpath}/include/config/auto.
 touch -r %{buildroot}%{srcpath}/Makefile %{buildroot}%{srcpath}/include/generated/uapi/linux/version.h
 
 find %{buildroot} -name '.*.cmd' -type f -delete
+
+# Install files for building live patches
+mv ../prepared-source %{buildroot}%{lp_devel_dir}
+install -m 644 vmlinux %{buildroot}%{lp_devel_dir}
 
 %post
 > %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname}
@@ -370,6 +396,9 @@ fi
 %files -n python2-perf
 %license COPYING
 %{python2_sitearch}/*
+
+%files lp-devel_%{version}_%{release}
+%{lp_devel_dir}
 
 %{?_cov_results_package}
 
