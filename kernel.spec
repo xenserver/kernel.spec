@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.18}
+%{!?xsrel: %global xsrel 8.0.19}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -403,6 +403,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Nov 25 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.19
+- CP-38516: Create a subpackage for building live patches
+
 * Wed Sep 29 2021 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.18
 - CA-359097: Support crashing on RKL+ CPUs with 8254 clock gating
 
