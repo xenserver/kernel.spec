@@ -674,6 +674,9 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 # 979923871f69a4dc926658f9f9a1a4c1bde57552 (5.6-rc1)
 0001-x86-timer-Don-t-skip-PIT-setup-when-APIC-is-disabled.patch
 
+xsa392-linux-1.patch # xen/netback: fix rx queue stall detection
+xsa392-linux-2.patch # xen/netback: don't queue unlimited number of packages
+
 #
 # Debugging
 #
