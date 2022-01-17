@@ -543,6 +543,10 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0002-bpf-x86-Validate-computation-of-branch-displacements.patch
 # d9ab90118cf9e7ea83d614b94225ad0cfe5face9 (4.19.188)
 0001-xen-events-fix-setting-irq-affinity.patch
+# 1de7644eac41981817fb66b74e0f82ca4477dc9d (4.19.222)
+0001-xen-netback-fix-rx-queue-stall-detection.patch
+# c9f17e92917fd5786be872626a3928979ecc4c39 (4.19.222)
+0002-xen-netback-don-t-queue-unlimited-number-of-packages.patch
 # 3de218ff39b9e3f0d453fe3154f12a174de44b25 (5.13)
 0001-xen-events-reset-active-flag-for-lateeoi-events-late.patch
 # 8cae8cd89f05f6de223d63e6d15e31c8ba9cf53b (5.14-rc3)
