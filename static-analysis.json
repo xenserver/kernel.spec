@@ -1,0 +1,5 @@
+{
+    "type": "coverity",
+    "project": "foundations-kernel",
+    "stream": "foundations-cov-kernel"
+}
