@@ -239,6 +239,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-net-mlx5e-Force-CHECKSUM_UNNECESSARY-for-short-ether.patch
 # 4190a7bcd2afc0cf8746a49735bf88f155ee7da9 (4.19.26)
 0001-net-mlx4_en-Force-CHECKSUM_NONE-for-short-ethernet-f.patch
+# b4d965a37d89cd8611984ea16c85903d01ac967a (4.19.29)
+0001-cifs-allow-calling-SMB2_xxx_free-NULL.patch
 # 944c58523731c1a791d324536baf3a1ff2c34f1f (4.19.47)
 0001-random-add-a-spinlock_t-to-struct-batched_entropy.patch
 # c09be31461ed140976c60a87364415454a2c3d42 (4.19.52)
