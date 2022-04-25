@@ -567,6 +567,10 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-x86-timer-Force-PIT-initialization-when-X86_FEATURE_.patch
 # 979923871f69a4dc926658f9f9a1a4c1bde57552 (5.6-rc1)
 0001-x86-timer-Don-t-skip-PIT-setup-when-APIC-is-disabled.patch
+# 335e4dd67b480c8fa571ea7e71af0d22047fcfb7 (5.17-rc1)
+0001-xen-x86-obtain-upper-32-bits-of-video-frame-buffer-a.patch
+# f34c4f2dd2445ab89e5373fff2990fab36578bd3 (5.17-rc4)
+0001-xen-x86-obtain-full-video-frame-buffer-address-for-D.patch
 
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
