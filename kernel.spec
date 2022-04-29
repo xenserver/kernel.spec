@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.20}
+%{!?xsrel: %global xsrel 8.0.21}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -403,6 +403,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Apr 29 2022 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.21
+- CA-366138: Backport a patch to fix a CIFS oops
+- CA-366517: Fix Linux's ability to use 64bit linear framebuffers
+
 * Mon Feb 14 2022 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.20
 - CP-38416: Enable static analysis
 
