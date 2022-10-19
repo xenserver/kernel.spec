@@ -571,6 +571,10 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-xen-x86-obtain-upper-32-bits-of-video-frame-buffer-a.patch
 # f34c4f2dd2445ab89e5373fff2990fab36578bd3 (5.17-rc4)
 0001-xen-x86-obtain-full-video-frame-buffer-address-for-D.patch
+# 756eda9bc8b7bcd58b0f6a1333dc46fc9c22397a (v4.19.100)
+0001-xen-pvh-set-xen_domain_type-to-HVM-in-xen_pvh_init.patch
+# 0c47135536b86d377c60e8f07a2a9f041843caeb (v4.19.168)
+0001-xen-pvh-correctly-setup-the-PV-EFI-interface-for-dom.patch
 
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
