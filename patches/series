@@ -575,6 +575,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-xen-pvh-set-xen_domain_type-to-HVM-in-xen_pvh_init.patch
 # 0c47135536b86d377c60e8f07a2a9f041843caeb (v4.19.168)
 0001-xen-pvh-correctly-setup-the-PV-EFI-interface-for-dom.patch
+# 97faec531460c (4.20-rc1)
+0001-nvme_fc-add-nvme_discovery-sysfs-attribute-to-fc-tra.patch
 
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
