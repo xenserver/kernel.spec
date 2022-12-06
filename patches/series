@@ -25,9 +25,8 @@ kbuild-AFTER_LINK.patch
 expose-xsversion.patch
 
 #
-# Blktap / blkback
+# blkback
 #
-blktap2.patch
 blkback-kthread-pid.patch
 #
 # Local patches.
