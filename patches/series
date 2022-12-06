@@ -17,8 +17,8 @@ expose-xsversion.patch
 #
 # Blktap / blkback
 #
-# blktap2.patch
-# blkback-kthread-pid.patch
+blktap2.patch
+blkback-kthread-pid.patch
 
 #
 # Local patches.

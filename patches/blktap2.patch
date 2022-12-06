@@ -1,34 +1,51 @@
-diff --git a/block/elevator.c b/block/elevator.c
-index fae58b2f906f..034e46fa5b18 100644
---- a/block/elevator.c
-+++ b/block/elevator.c
-@@ -1109,6 +1109,19 @@ static int __elevator_change(struct request_queue *q, const char *name)
- 	return elevator_switch(q, e);
- }
- 
-+int elevator_change(struct request_queue *q, const char *name)
-+{
-+	int ret;
-+
-+	/* Protect q->elevator from elevator_init() */
-+	mutex_lock(&q->sysfs_lock);
-+	ret = __elevator_change(q, name);
-+	mutex_unlock(&q->sysfs_lock);
-+
-+	return ret;
-+}
-+EXPORT_SYMBOL(elevator_change);
-+
- static inline bool elv_support_iosched(struct request_queue *q)
- {
- 	if (q->mq_ops && q->tag_set && (q->tag_set->flags &
-diff --git a/drivers/block/Kconfig b/drivers/block/Kconfig
-index d4913516823f..d2adbbcdaf13 100644
+################################################################################
+SHORT DESCRIPTION: 
+################################################################################
+blktap2 driver.
+
+################################################################################
+LONG DESCRIPTION: 
+################################################################################
+The block tap driver allows block device requests to be redirected to
+processes, through a device interface.  Doing so allows user-space development
+of high-performance block storage backends, where disk images may be
+implemented as files, in memory, or on other hosts across the network.
+
+See http://xenbits.xensource.com/hg/xen-unstable.hg/file/tip/tools/blktap2/README.
+
+################################################################################
+CHANGELOG 
+################################################################################
+Port to 3.18: Eric Chanudet <chanudete@ainfosec.com>
+Port to 4.14: Richard Turner <turnerr@ainfosec.com>
+Port to 4.19: Richard Turner <turnerr@ainfosec.com>
+Port to 5.4 blk-mq: Jason Andryuk <jandryuk@gmail.com>
+Restore 4.14 spinlock order
+Port to 5.15: Chris Rogers <rogersc@ainfosec.com>
+
+###############################################################################i
+REMOVAL 
+################################################################################
+This is required for guest block devices support.
+
+################################################################################
+UPSTREAM PLAN
+################################################################################
+None.
+
+################################################################################
+INTERNAL DEPENDENCIES 
+################################################################################
+Guest block devices handling.
+
+################################################################################
+PATCHES 
+################################################################################
 --- a/drivers/block/Kconfig
 +++ b/drivers/block/Kconfig
-@@ -481,4 +481,13 @@ config BLK_DEV_RSXX
- 	  To compile this driver as a module, choose M here: the
- 	  module will be called rsxx.
+@@ -427,4 +427,13 @@ config BLK_DEV_RSXX
+ 
+ source "drivers/block/rnbd/Kconfig"
  
 +config BLK_DEV_TAP
 +       tristate "Blktap userspace devices"
@@ -40,45 +57,35 @@ index d4913516823f..d2adbbcdaf13 100644
 +         as files, in memory, or on other hosts across the network.
 +
  endif # BLK_DEV
-diff --git a/drivers/block/Makefile b/drivers/block/Makefile
-index 8566b188368b..6095e302af71 100644
 --- a/drivers/block/Makefile
 +++ b/drivers/block/Makefile
-@@ -44,3 +44,5 @@ null_blk-$(CONFIG_BLK_DEV_ZONED) += null_blk_zoned.o
+@@ -26,6 +26,7 @@ obj-$(CONFIG_SUNVDC)		+= sunvdc.o
+ obj-$(CONFIG_BLK_DEV_NBD)	+= nbd.o
+ obj-$(CONFIG_BLK_DEV_CRYPTOLOOP) += cryptoloop.o
+ obj-$(CONFIG_VIRTIO_BLK)	+= virtio_blk.o
++obj-$(CONFIG_BLK_DEV_TAP)	+= blktap/
  
- skd-y		:= skd_main.o
- swim_mod-y	:= swim.o swim_asm.o
-+
-+obj-$(CONFIG_BLK_DEV_TAP)	+= blktap2/
-diff --git a/drivers/block/blktap2/Makefile b/drivers/block/blktap2/Makefile
-new file mode 100644
-index 000000000000..6ea05a9b6bde
+ obj-$(CONFIG_BLK_DEV_SX8)	+= sx8.o
+ 
 --- /dev/null
-+++ b/drivers/block/blktap2/Makefile
-@@ -0,0 +1,7 @@
++++ b/drivers/block/blktap/Makefile
+@@ -0,0 +1,3 @@
 +obj-$(CONFIG_BLK_DEV_TAP) := blktap.o
 +
-+blktap-objs := control.o
-+blktap-objs += ring.o
-+blktap-objs += device.o
-+blktap-objs += request.o
-+blktap-objs += sysfs.o
-diff --git a/drivers/block/blktap2/blktap.h b/drivers/block/blktap2/blktap.h
-new file mode 100644
-index 000000000000..0b511e5b0f5b
++blktap-objs := control.o ring.o device.o request.o sysfs.o
 --- /dev/null
-+++ b/drivers/block/blktap2/blktap.h
++++ b/drivers/block/blktap/blktap.h
 @@ -0,0 +1,184 @@
 +#ifndef _BLKTAP_H_
 +#define _BLKTAP_H_
 +
-+#include <linux/blk_types.h>
 +#include <linux/mm.h>
 +#include <linux/fs.h>
 +#include <linux/cdev.h>
 +#include <linux/init.h>
 +#include <linux/scatterlist.h>
 +#include <linux/blktap.h>
++#include <linux/blk-mq.h>
 +
 +extern int blktap_debug_level;
 +extern int blktap_ring_major;
@@ -96,19 +103,24 @@ index 000000000000..0b511e5b0f5b
 +#define BTWARN(_f, _a...)            BTPRINTK(0, KERN_WARNING, 0, _f, ##_a)
 +#define BTERR(_f, _a...)             BTPRINTK(0, KERN_ERR, 0, _f, ##_a)
 +
-+#define MAX_BLKTAP_DEVICE            16384
++#define MAX_BLKTAP_DEVICE            1024
++
 +#define BLKTAP_DEVICE                4
 +#define BLKTAP_DEVICE_CLOSED         5
++#define BLKTAP_PAUSE_REQUESTED       6
++#define BLKTAP_PAUSED                7
 +#define BLKTAP_SHUTDOWN_REQUESTED    8
 +
 +#define BLKTAP_REQUEST_FREE          0
 +#define BLKTAP_REQUEST_PENDING       1
 +
-+#define BLKTAP_BIO_POOL_SIZE         2
++#define BLKTAP2_RING_MESSAGE_PAUSE   1
++#define BLKTAP2_RING_MESSAGE_RESUME  2
 +
 +struct blktap_device {
-+	spinlock_t                     lock;
++	struct mutex                   lock;
 +	struct gendisk                *gd;
++	struct blk_mq_tag_set          tag_set;
 +};
 +
 +struct blktap_request;
@@ -121,7 +133,16 @@ index 000000000000..0b511e5b0f5b
 +	unsigned long                  ring_vstart;
 +	unsigned long                  user_vstart;
 +
-+	int                            n_pending;
++	int                            response;
++
++	/* pending doesn't have any locking, but that is okay.  Insertions
++	 * happen under blktap_device->lock, so that is serialized.  Removal
++	 * uses the blktap_request->usr_idx, so they aren't iterating the
++	 * array.  As long as pointer assignments are atomic, then you don't
++	 * have to worry about Insertion and Removal racing.  In practice,
++	 * there are simultaneous operations, so n_pending needs to be
++	 * atomic_t to keep those in sync. */
++	atomic_t                       n_pending;
 +	struct blktap_request         *pending[BLKTAP_RING_SIZE];
 +
 +	wait_queue_head_t              poll_wait;
@@ -134,15 +155,18 @@ index 000000000000..0b511e5b0f5b
 +	unsigned long                  st_print;
 +	int                            st_rd_req;
 +	int                            st_wr_req;
++	int                            st_tr_req;
 +	int                            st_oo_req;
++	int                            st_fl_req;
 +	int                            st_rd_sect;
 +	int                            st_wr_sect;
++	int                            st_tr_sect;
 +	s64                            st_rd_cnt;
 +	s64                            st_rd_sum_usecs;
 +	s64                            st_rd_max_usecs;
 +	s64                            st_wr_cnt;
 +	s64                            st_wr_sum_usecs;
-+	s64                            st_wr_max_usecs;	
++	s64                            st_wr_max_usecs;
 +};
 +
 +struct blktap_request {
@@ -151,7 +175,6 @@ index 000000000000..0b511e5b0f5b
 +	int                            usr_idx;
 +
 +	int                            operation;
-+	struct timeval                 time;
 +
 +	struct scatterlist             sg_table[BLKTAP_SEGMENT_MAX];
 +	struct page                   *pages[BLKTAP_SEGMENT_MAX];
@@ -170,34 +193,20 @@ index 000000000000..0b511e5b0f5b
 +	struct blktap_ring             ring;
 +	struct blktap_device           device;
 +	struct blktap_page_pool       *pool;
-+	struct io_context             *ioc;
-+
-+	/* device_mutex protects the block device create/destroy. */
-+	struct mutex                   device_mutex;
-+
-+	struct list_head               node;
 +
 +	wait_queue_head_t              remove_wait;
 +	struct work_struct             remove_work;
++	struct delayed_work            destroy_work;
 +	char                           name[BLKTAP_NAME_MAX];
 +
 +	struct blktap_statistics       stats;
 +};
 +
 +struct blktap_page_pool {
-+	/*
-+	 * Use a pool-specific reference count for the current pool
-+	 * users, rather than the kobject reference count. We can then
-+	 * delete the kobject immediately (and safely) when there are
-+	 * no users.
-+	 *
-+	 * See blktap_page_pool_get() and blktap_page_pool_put().
-+	 */
-+	atomic_t                       users;
 +	struct mempool_s              *bufs;
 +	spinlock_t                     lock;
 +	struct kobject                 kobj;
-+	struct list_head               waiters;
++	wait_queue_head_t              wait;
 +};
 +
 +extern struct mutex blktap_lock;
@@ -212,13 +221,14 @@ index 000000000000..0b511e5b0f5b
 +size_t blktap_ring_debug(struct blktap *, char *, size_t);
 +int blktap_ring_create(struct blktap *);
 +int blktap_ring_destroy(struct blktap *);
++int blktap_ring_pause(struct blktap *);
++int blktap_ring_resume(struct blktap *);
 +struct blktap_request *blktap_ring_make_request(struct blktap *);
 +void blktap_ring_free_request(struct blktap *,struct blktap_request *);
 +void blktap_ring_submit_request(struct blktap *, struct blktap_request *);
 +int blktap_ring_map_request_segment(struct blktap *, struct blktap_request *, int);
 +int blktap_ring_map_request(struct blktap *, struct blktap_request *);
 +void blktap_ring_unmap_request(struct blktap *, struct blktap_request *);
-+void blktap_ring_set_message(struct blktap *, int);
 +void blktap_ring_kick_user(struct blktap *);
 +
 +int blktap_sysfs_init(void);
@@ -230,35 +240,29 @@ index 000000000000..0b511e5b0f5b
 +void blktap_device_exit(void);
 +size_t blktap_device_debug(struct blktap *, char *, size_t);
 +int blktap_device_create(struct blktap *, struct blktap_device_info *);
++void blktap_device_configure(struct blktap *tap, struct blktap_device_info *info);
 +int blktap_device_destroy(struct blktap *);
-+void blktap_device_destroy_sync(struct blktap *);
-+void blktap_device_run_queue(struct blktap *);
++int blktap_device_try_destroy(struct blktap *tap);
++int blktap_device_pause(struct blktap *);
++int blktap_device_resume(struct blktap *tap);
++void blktap_device_run_queues(struct blktap *);
 +void blktap_device_end_request(struct blktap *, struct blktap_request *, blk_status_t);
-+void blktap_device_start_queue(struct blktap *tap);
 +
 +int blktap_page_pool_init(struct kobject *);
 +void blktap_page_pool_exit(void);
-+void blktap_page_pool_get(struct blktap_page_pool *pool);
-+void blktap_page_pool_put(struct blktap_page_pool *pool);
-+struct blktap_page_pool *blktap_page_pool_get_by_name(const char *);
++struct blktap_page_pool *blktap_page_pool_get(const char *);
 +
 +size_t blktap_request_debug(struct blktap *, char *, size_t);
 +struct blktap_request *blktap_request_alloc(struct blktap *);
 +int blktap_request_get_pages(struct blktap *, struct blktap_request *, int);
 +void blktap_request_free(struct blktap *, struct blktap_request *);
 +void blktap_request_bounce(struct blktap *, struct blktap_request *, int, int);
-+void __page_pool_wake(struct blktap_page_pool *pool);
 +
-+int blktap_ioctx_attach(struct blktap *, int);
-+void blktap_ioctx_detach(struct blktap *);
 +
 +#endif
-diff --git a/drivers/block/blktap2/control.c b/drivers/block/blktap2/control.c
-new file mode 100644
-index 000000000000..1c12d293fce7
 --- /dev/null
-+++ b/drivers/block/blktap2/control.c
-@@ -0,0 +1,321 @@
++++ b/drivers/block/blktap/control.c
+@@ -0,0 +1,360 @@
 +#include <linux/module.h>
 +#include <linux/sched.h>
 +#include <linux/miscdevice.h>
@@ -270,9 +274,9 @@ index 000000000000..1c12d293fce7
 +
 +DEFINE_MUTEX(blktap_lock);
 +
-+struct blktap **blktaps = NULL;
++struct blktap **blktaps;
 +int blktap_max_minor;
-+static struct blktap_page_pool *default_pool = NULL;
++static struct blktap_page_pool *default_pool;
 +
 +static struct blktap *
 +blktap_control_get_minor(void)
@@ -284,9 +288,6 @@ index 000000000000..1c12d293fce7
 +	if (unlikely(!tap))
 +		return NULL;
 +
-+	mutex_init(&tap->device_mutex);
-+	INIT_LIST_HEAD(&tap->node);
-+
 +	mutex_lock(&blktap_lock);
 +
 +	for (minor = 0; minor < blktap_max_minor; minor++)
@@ -296,18 +297,35 @@ index 000000000000..1c12d293fce7
 +	if (minor == MAX_BLKTAP_DEVICE)
 +		goto fail;
 +
++	if (minor == blktap_max_minor) {
++		void *p;
++		int n;
++
++		n = min(2 * blktap_max_minor, MAX_BLKTAP_DEVICE);
++		p = krealloc(blktaps, n * sizeof(blktaps[0]), GFP_KERNEL);
++		if (!p)
++			goto fail;
++
++		blktaps          = p;
++		minor            = blktap_max_minor;
++		blktap_max_minor = n;
++
++		memset(&blktaps[minor], 0, (n - minor) * sizeof(blktaps[0]));
++	}
++
 +	tap->minor = minor;
 +	blktaps[minor] = tap;
 +
 +	__module_get(THIS_MODULE);
-+
++out:
 +	mutex_unlock(&blktap_lock);
 +	return tap;
 +
 +fail:
 +	mutex_unlock(&blktap_lock);
 +	kfree(tap);
-+	return NULL;
++	tap = NULL;
++	goto out;
 +}
 +
 +static void
@@ -329,8 +347,9 @@ index 000000000000..1c12d293fce7
 +	if (!tap)
 +		return NULL;
 +
-+	blktap_page_pool_get(default_pool);
++	kobject_get(&default_pool->kobj);
 +	tap->pool = default_pool;
++	mutex_init(&tap->device.lock);
 +
 +	err = blktap_ring_create(tap);
 +	if (err)
@@ -345,7 +364,6 @@ index 000000000000..1c12d293fce7
 +fail_ring:
 +	blktap_ring_destroy(tap);
 +fail_tap:
-+	blktap_page_pool_put(default_pool);
 +	blktap_control_put_minor(tap);
 +
 +	return NULL;
@@ -360,18 +378,65 @@ index 000000000000..1c12d293fce7
 +	if (err)
 +		return err;
 +
-+	blktap_page_pool_put(tap->pool);
++	kobject_put(&tap->pool->kobj);
 +
 +	blktap_sysfs_destroy(tap);
 +
 +	blktap_control_put_minor(tap);
++	return err;
++}
++
++static void
++blktap_control_remove_work(struct work_struct *work)
++{
++        struct blktap *tap
++                = container_of(work, struct blktap, remove_work);
++        blktap_control_destroy_tap(tap);
++}
++
++static int
++blktap_control_destroy_tap_ioctl(int minor)
++{
++	struct blktap *tap;
++	struct blktap_ring *ring;
++	int r;
++
++	tap = blktaps[minor];
++	if (!tap)
++		return -ENODEV;
++
++	ring = &tap->ring;
++
++	if (ring->vma == NULL && atomic_read(&ring->n_pending))
++		printk(KERN_WARNING
++		       "blktap%d ring not mapped and n_pending %d\n",
++		       minor, atomic_read(&ring->n_pending));
++
++	r = wait_event_interruptible(tap->remove_wait,
++				     atomic_read(&ring->n_pending) == 0 ||
++				     ring->vma == NULL);
++	if (r == -ERESTARTSYS)
++		return -EAGAIN;
++
++	if (test_and_set_bit(BLKTAP_SHUTDOWN_REQUESTED, &tap->dev_inuse))
++		return 0;
++
++        if (tap->ring.vma) {
++                struct blktap_sring *sring = ring->ring.sring;
++
++                *BLKTAP_RING_MESSAGE(sring) = BLKTAP_RING_MESSAGE_CLOSE;
++                blktap_ring_kick_user(tap);
++        } else {
++		INIT_WORK(&tap->remove_work, blktap_control_remove_work);
++		schedule_work(&tap->remove_work);
++        }
 +
 +	return 0;
 +}
 +
 +static long
-+__blktap_control_ioctl(struct file *filp,
-+		       unsigned int cmd, unsigned long arg)
++blktap_control_ioctl(struct file *filp,
++		     unsigned int cmd, unsigned long arg)
 +{
 +	struct blktap *tap;
 +
@@ -402,30 +467,11 @@ index 000000000000..1c12d293fce7
 +		if (minor > MAX_BLKTAP_DEVICE)
 +			return -EINVAL;
 +
-+		tap = blktaps[minor];
-+		if (!tap)
-+			return -ENODEV;
-+
-+		return blktap_control_destroy_tap(tap);
++		return blktap_control_destroy_tap_ioctl(minor);
 +	}
 +	}
 +
 +	return -ENOIOCTLCMD;
-+}
-+
-+static DEFINE_MUTEX(blktap_control_ioctl_mutex);
-+
-+static long
-+blktap_control_ioctl(struct file *filp,
-+		     unsigned int cmd, unsigned long arg)
-+{
-+	int ret;
-+
-+	mutex_lock(&blktap_control_ioctl_mutex);
-+	ret = __blktap_control_ioctl(filp, cmd, arg);
-+	mutex_unlock(&blktap_control_ioctl_mutex);
-+
-+	return ret;
 +}
 +
 +static struct file_operations blktap_control_file_operations = {
@@ -435,18 +481,18 @@ index 000000000000..1c12d293fce7
 +
 +static struct miscdevice blktap_control = {
 +	.minor    = MISC_DYNAMIC_MINOR,
-+	.name     = "blktap/control",
++	.name     = "blktap-control",
 +	.fops     = &blktap_control_file_operations,
 +};
 +
-+static struct device *control_device = NULL;
++static struct device *control_device;
 +
 +static ssize_t
 +blktap_control_show_default_pool(struct device *device,
 +				 struct device_attribute *attr,
 +				 char *buf)
 +{
-+	return sprintf(buf, "%s\n", kobject_name(&default_pool->kobj));
++	return sprintf(buf, "%s", kobject_name(&default_pool->kobj));
 +}
 +
 +static ssize_t
@@ -456,12 +502,12 @@ index 000000000000..1c12d293fce7
 +{
 +	struct blktap_page_pool *pool, *tmp = default_pool;
 +
-+	pool = blktap_page_pool_get_by_name(buf);
++	pool = blktap_page_pool_get(buf);
 +	if (IS_ERR(pool))
 +		return PTR_ERR(pool);
 +
 +	default_pool = pool;
-+	blktap_page_pool_put(tmp);
++	kobject_put(&tmp->kobj);
 +
 +	return size;
 +}
@@ -494,7 +540,7 @@ index 000000000000..1c12d293fce7
 +
 +	control_device = blktap_control.this_device;
 +
-+	blktap_max_minor = MAX_BLKTAP_DEVICE;
++	blktap_max_minor = min(64, MAX_BLKTAP_DEVICE);
 +	blktaps = kzalloc(blktap_max_minor * sizeof(blktaps[0]), GFP_KERNEL);
 +	if (!blktaps) {
 +		BTERR("failed to allocate blktap minor map");
@@ -505,12 +551,9 @@ index 000000000000..1c12d293fce7
 +	if (err)
 +		return err;
 +
-+	default_pool = blktap_page_pool_get_by_name("default");
-+	if (IS_ERR(default_pool)) {
-+		err = PTR_ERR(default_pool);
-+		default_pool = NULL;
-+		return err;
-+	}
++	default_pool = blktap_page_pool_get("default");
++	if (!default_pool)
++		return -ENOMEM;
 +
 +	err = device_create_file(control_device, &dev_attr_default_pool);
 +	if (err)
@@ -523,7 +566,7 @@ index 000000000000..1c12d293fce7
 +blktap_control_exit(void)
 +{
 +	if (default_pool) {
-+		blktap_page_pool_put(default_pool);
++		kobject_put(&default_pool->kobj);
 +		default_pool = NULL;
 +	}
 +
@@ -580,19 +623,18 @@ index 000000000000..1c12d293fce7
 +module_init(blktap_init);
 +module_exit(blktap_exit);
 +MODULE_LICENSE("Dual BSD/GPL");
-diff --git a/drivers/block/blktap2/device.c b/drivers/block/blktap2/device.c
-new file mode 100644
-index 000000000000..4461f4acc5a2
 --- /dev/null
-+++ b/drivers/block/blktap2/device.c
-@@ -0,0 +1,644 @@
++++ b/drivers/block/blktap/device.c
+@@ -0,0 +1,683 @@
 +#include <linux/fs.h>
 +#include <linux/blkdev.h>
++#include <linux/blk-mq.h>
 +#include <linux/cdrom.h>
 +#include <linux/hdreg.h>
++#include <linux/log2.h>
++#include <linux/export.h>
 +#include <scsi/scsi.h>
 +#include <scsi/scsi_ioctl.h>
-+#include <linux/module.h>
 +
 +#include "blktap.h"
 +
@@ -600,50 +642,26 @@ index 000000000000..4461f4acc5a2
 +
 +#define dev_to_blktap(_dev) container_of(_dev, struct blktap, device)
 +
-+/* Call with tap->device.lock held. */
-+static bool blktap_device_stop_queue(struct blktap *tap)
++static struct block_device *bdget_disk(struct gendisk *disk, int partno)
 +{
-+	struct blktap_page_pool *pool = tap->pool;
++       struct block_device *bdev = NULL;
 +
-+	spin_lock(&pool->lock);
++       rcu_read_lock();
++       bdev = xa_load(&disk->part_tbl, partno);
++       if (bdev && !igrab(bdev->bd_inode))
++               bdev = NULL;
++       rcu_read_unlock();
 +
-+	/*
-+	 * If the ring isn't full and there are pages available, don't
-+	 * stop as the queue may never get restarted.
-+	 */
-+	if (!RING_FULL(&tap->ring.ring)
-+	    && pool->bufs->curr_nr >= BLKTAP_SEGMENT_MAX) {
-+		spin_unlock(&pool->lock);
-+		return false;
-+	}
-+
-+
-+	/*
-+	 * If this tap is already in the list of waiters, the queue is
-+	 * already stopped.  This can happen if userspace is woken
-+	 * early by a signal.
-+	 */
-+	if (list_empty(&tap->node)) {
-+		list_add_tail(&tap->node, &pool->waiters);
-+		blk_stop_queue(tap->device.gd->queue);
-+	}
-+
-+	spin_unlock(&pool->lock);
-+
-+	return true;
++       return bdev;
 +}
 +
-+/* Call with tap->device.lock held. */
-+void blktap_device_start_queue(struct blktap *tap)
++struct blktap_req {
++        blk_status_t    error;
++};
++
++static inline struct blktap_req *blktap_req(struct request *rq)
 +{
-+	struct blktap_page_pool *pool = tap->pool;
-+
-+	spin_lock(&pool->lock);
-+
-+	list_del_init(&tap->node);
-+	blk_start_queue(tap->device.gd->queue);
-+
-+	spin_unlock(&pool->lock);
++        return blk_mq_rq_to_pdu(rq);
 +}
 +
 +static int
@@ -669,7 +687,10 @@ index 000000000000..4461f4acc5a2
 +	struct block_device *bdev = bdget_disk(disk, 0);
 +	struct blktap *tap = dev_to_blktap(tapdev);
 +
-+	bdput(bdev);
++	if (!bdev)
++		return;
++
++	iput(bdev->bd_inode);
 +
 +	if (!bdev->bd_openers) {
 +		set_bit(BLKTAP_DEVICE_CLOSED, &tap->dev_inuse);
@@ -709,13 +730,12 @@ index 000000000000..4461f4acc5a2
 +		return 0;
 +
 +	case SCSI_IOCTL_GET_IDLUN:
-+		if (!access_ok(VERIFY_WRITE, argument, 
-+			sizeof(struct scsi_idlun)))
++		if (!access_ok(argument, sizeof(struct scsi_idlun)))
 +			return -EFAULT;
 +
 +		/* return 0 for now. */
 +		__put_user(0, &((struct scsi_idlun __user *)argument)->dev_id);
-+		__put_user(0, 
++		__put_user(0,
 +			&((struct scsi_idlun __user *)argument)->host_unique_id);
 +		return 0;
 +
@@ -736,47 +756,10 @@ index 000000000000..4461f4acc5a2
 +	.getgeo    = blktap_device_getgeo
 +};
 +
-+/* NB. __blktap holding the queue lock; blktap where unlocked */
-+
-+static inline struct request*
-+__blktap_next_queued_rq(struct request_queue *q)
-+{
-+	return blk_peek_request(q);
-+}
-+
-+static inline void
-+__blktap_dequeue_rq(struct request *rq)
-+{
-+	blk_start_request(rq);
-+}
-+
-+static inline void
-+__blktap_end_queued_rq(struct request *rq, blk_status_t status)
-+{
-+	blk_start_request(rq);
-+	__blk_end_request(rq, status, blk_rq_bytes(rq));
-+}
-+
-+static inline void
-+__blktap_end_rq(struct request *rq, blk_status_t status)
-+{
-+	__blk_end_request(rq, status, blk_rq_bytes(rq));
-+}
-+
-+static inline void
-+blktap_end_rq(struct request *rq, blk_status_t status)
-+{
-+	struct request_queue *q = rq->q;
-+
-+	spin_lock_irq(q->queue_lock);
-+	__blktap_end_rq(rq, status);
-+	spin_unlock_irq(q->queue_lock);
-+}
-+
 +void
 +blktap_device_end_request(struct blktap *tap,
 +			  struct blktap_request *request,
-+			  blk_status_t status)
++			  blk_status_t error)
 +{
 +	struct blktap_device *tapdev = &tap->device;
 +	struct request *rq = request->rq;
@@ -786,10 +769,10 @@ index 000000000000..4461f4acc5a2
 +	blktap_ring_free_request(tap, request);
 +
 +	dev_dbg(disk_to_dev(tapdev->gd),
-+		"end_request: op=%d status=%u bytes=%d\n",
-+		rq_data_dir(rq), status, blk_rq_bytes(rq));
++		"end_request: op=%d error=%d bytes=%d\n",
++		rq_data_dir(rq), error, blk_rq_bytes(rq));
 +
-+	blktap_end_rq(rq, status);
++	blk_mq_end_request(rq, error);
 +}
 +
 +int
@@ -797,7 +780,7 @@ index 000000000000..4461f4acc5a2
 +{
 +	struct blktap_device *tapdev = &tap->device;
 +	struct blktap_request *request;
-+	int write, nsegs;
++	int nsegs;
 +	int err;
 +
 +	request = blktap_ring_make_request(tap);
@@ -811,15 +794,32 @@ index 000000000000..4461f4acc5a2
 +		goto fail;
 +	}
 +
-+	write = rq_data_dir(rq) == WRITE;
++	if (blk_rq_is_passthrough(rq)) {
++		err = -EOPNOTSUPP;
++		goto fail;
++	}
++
++	switch (req_op(rq)) {
++		case REQ_OP_DISCARD:
++			request->operation = BLKTAP_OP_TRIM;
++			request->nr_pages  = 0;
++			goto submit;
++		case REQ_OP_FLUSH:
++			request->operation = BLKTAP_OP_FLUSH;
++			request->nr_pages  = 0;
++			goto submit;
++		case REQ_OP_READ:
++			request->operation = BLKTAP_OP_READ;
++			break;
++		case REQ_OP_WRITE:
++			request->operation = BLKTAP_OP_WRITE;
++			break;
++		default:
++			err = -EOPNOTSUPP;
++			goto fail;
++	}
++
 +	nsegs = blk_rq_map_sg(rq->q, rq, request->sg_table);
-+
-+	dev_dbg(disk_to_dev(tapdev->gd),
-+		"make_request: op=%c bytes=%d nsegs=%d\n",
-+		write ? 'w' : 'r', blk_rq_bytes(rq), nsegs);
-+
-+	request->rq = rq;
-+	request->operation = write ? BLKTAP_OP_WRITE : BLKTAP_OP_READ;
 +
 +	err = blktap_request_get_pages(tap, request, nsegs);
 +	if (err)
@@ -829,6 +829,8 @@ index 000000000000..4461f4acc5a2
 +	if (err)
 +		goto fail;
 +
++submit:
++	request->rq = rq;
 +	blktap_ring_submit_request(tap, request);
 +
 +	return 0;
@@ -849,93 +851,58 @@ index 000000000000..4461f4acc5a2
 +	goto _out;
 +}
 +
-+/*
-+ * The tapdev lock is the same lock as the queue lock. Queue flags are cleared
-+ * while the tapdev lock is held. The block layer does not export an unlocked
-+ * variant of blk_queue_flag_clear so add an unlocked variant here
-+ * (from * block/blk.h).
-+ */
-+static inline void queue_flag_clear(unsigned int flag, struct request_queue *q)
-+{
-+	if (q->queue_lock)
-+		lockdep_assert_held(q->queue_lock);
-+	__clear_bit(flag, &q->queue_flags);
-+}
-+
-+/*
-+ * called from tapdisk context
-+ */
-+void
-+blktap_device_run_queue(struct blktap *tap)
++void blktap_device_run_queues(struct blktap *tap)
 +{
 +	struct blktap_device *tapdev = &tap->device;
-+	struct request_queue *q;
-+	struct request *rq;
-+	int err;
 +
 +	if (!tapdev->gd)
 +		return;
 +
-+	q = tapdev->gd->queue;
-+
-+	spin_lock_irq(&tapdev->lock);
-+	queue_flag_clear(QUEUE_FLAG_STOPPED, q);
-+
-+	do {
-+		rq = __blktap_next_queued_rq(q);
-+		if (!rq)
-+			break;
-+
-+		if (blk_rq_is_passthrough(rq)) {
-+			__blktap_end_queued_rq(rq, BLK_STS_NOTSUPP);
-+			continue;
-+		}
-+
-+		spin_unlock_irq(&tapdev->lock);
-+
-+		err = blktap_device_make_request(tap, rq);
-+
-+		spin_lock_irq(&tapdev->lock);
-+
-+		if (err == -EBUSY) {
-+			if (blktap_device_stop_queue(tap))
-+				break;
-+			continue;
-+		}
-+
-+		__blktap_dequeue_rq(rq);
-+
-+		if (unlikely(err))
-+			__blktap_end_rq(rq, errno_to_blk_status(err));
-+	} while (1);
-+
-+	spin_unlock_irq(&tapdev->lock);
++	if (!RING_FULL(&tap->ring.ring))
++		blk_mq_start_stopped_hw_queues(tapdev->gd->queue, true);
 +}
 +
 +static void
-+blktap_device_do_request(struct request_queue *rq)
++blktap_device_restart(struct blktap *tap)
 +{
-+	struct blktap_device *tapdev = rq->queuedata;
-+	struct blktap *tap = dev_to_blktap(tapdev);
++        struct blktap_device *dev;
 +
-+	blktap_ring_kick_user(tap);
++        dev = &tap->device;
++
++        mutex_lock(&dev->lock);
++
++        /* Re-enable calldowns. */
++        if (dev->gd) {
++                struct request_queue *rq = dev->gd->queue;
++
++                if (blk_queue_stopped(rq))
++                        blk_mq_start_hw_queues(rq);
++
++                /* Kick things off immediately. */
++                blktap_ring_kick_user(tap);
++        }
++
++        mutex_unlock(&dev->lock);
 +}
 +
-+static void
++void
 +blktap_device_configure(struct blktap *tap,
 +			struct blktap_device_info *info)
 +{
 +	struct blktap_device *tapdev = &tap->device;
 +	struct gendisk *gd = tapdev->gd;
 +	struct request_queue *rq = gd->queue;
++	struct queue_limits *limits = &rq->limits;
 +
 +	set_capacity(gd, info->capacity);
-+	set_disk_ro(gd, !!(info->flags & BLKTAP_DEVICE_RO));
++	set_disk_ro(gd, !!(info->flags & BLKTAP_DEVICE_FLAG_RO));
 +
-+	/* Hard sector size and max sectors impersonate the equiv. hardware. */
++	blk_queue_flag_set(QUEUE_FLAG_VIRT, rq);
 +	blk_queue_logical_block_size(rq, info->sector_size);
-+	blk_queue_physical_block_size(rq, info->physical_sector_size);
-+	blk_queue_max_hw_sectors(rq, 512);
++
++	/* Hard sector size and alignment in hardware */
++	blk_queue_physical_block_size(rq, info->phys_block_size);
++	blk_queue_alignment_offset(rq, info->phys_block_offset);
 +
 +	/* Each segment in a request is up to an aligned page in size. */
 +	blk_queue_segment_boundary(rq, PAGE_SIZE - 1);
@@ -943,9 +910,27 @@ index 000000000000..4461f4acc5a2
 +
 +	/* Ensure a merged request will fit in a single I/O ring slot. */
 +	blk_queue_max_segments(rq, BLKTAP_SEGMENT_MAX);
++	blk_queue_max_segment_size(rq, PAGE_SIZE);
 +
 +	/* Make sure buffer addresses are sector-aligned. */
 +	blk_queue_dma_alignment(rq, 511);
++
++	/* Make sure there is buffer control on high memory pages */
++	blk_queue_bounce_limit(rq, BLK_BOUNCE_HIGH);
++
++	/* Enable cache control */
++	if (info->flags & BLKTAP_DEVICE_FLAG_FLUSH)
++		blk_queue_write_cache(rq, true, false);
++
++	/* Block discards */
++	if (info->flags & BLKTAP_DEVICE_FLAG_TRIM) {
++		blk_queue_max_discard_sectors(rq, UINT_MAX);
++
++		limits->discard_granularity = info->trim_block_size;
++		limits->discard_alignment   = info->trim_block_offset;
++
++		blk_queue_flag_set(QUEUE_FLAG_DISCARD, rq);
++	}
 +}
 +
 +static int
@@ -953,34 +938,102 @@ index 000000000000..4461f4acc5a2
 +			    struct blktap_device_info *info)
 +{
 +	struct device *dev = tap->ring.dev;
-+	int sector_order;
 +
-+	sector_order = ffs(info->sector_size) - 1;
-+	if (sector_order <  9 ||
-+	    sector_order > 12 ||
-+	    info->sector_size != 1U<<sector_order)
++	/* sector size is is 2^(n >= 9) */
++	if (info->sector_size < 512 ||
++	    !is_power_of_2(info->sector_size))
 +		goto fail;
 +
++	/* make sure capacity won't overflow */
 +	if (!info->capacity ||
-+	    (info->capacity > ULLONG_MAX >> sector_order))
++	    info->capacity > ULLONG_MAX >> ilog2(info->sector_size))
 +		goto fail;
 +
-+	sector_order = ffs(info->physical_sector_size) - 1;
-+	if (sector_order <  9 ||
-+	    info->physical_sector_size != 1U<<sector_order)
++	/* physical blocks default to logical ones */
++	if (!(info->flags & BLKTAP_DEVICE_FLAG_PSZ)) {
++		info->phys_block_size   = info->sector_size;
++		info->phys_block_offset = 0;
++	}
++
++	/* phys block size is 2^n and >= logical */
++	if (info->phys_block_size < info->sector_size ||
++	    !is_power_of_2(info->phys_block_size))
 +		goto fail;
++
++	/* alignment offset < physical/logical */
++	if (info->phys_block_offset % info->sector_size ||
++	    info->phys_block_offset >= info->phys_block_size)
++		goto fail;
++
++	/* trim info vs logical addressing */
++	if (info->flags & BLKTAP_DEVICE_FLAG_TRIM) {
++
++		if (info->trim_block_size < info->sector_size ||
++		    !is_power_of_2(info->trim_block_size))
++			goto fail;
++
++		if (info->trim_block_offset % info->sector_size ||
++		    info->trim_block_offset >= info->trim_block_size)
++			goto fail;
++	}
 +
 +	return 0;
 +
 +fail:
-+	dev_err(dev, "capacity: %llu, sector-size: %u/%u\n",
-+		info->capacity,
-+		info->sector_size, info->physical_sector_size);
++	dev_err(dev,
++		"capacity: %llu, sector-size: %u/%u+%u, "
++		"trim: %u+%u flags: %#lx\n",
++		info->capacity, info->sector_size,
++		info->phys_block_size, info->phys_block_offset,
++		info->trim_block_size, info->trim_block_offset,
++		info->flags);
 +	return -EINVAL;
 +}
 +
 +int
-+__blktap_device_destroy(struct blktap *tap)
++blktap_device_resume(struct blktap *tap)
++{
++	int err;
++
++	if (!test_bit(BLKTAP_DEVICE, &tap->dev_inuse))
++		return -ENODEV;
++
++	if (!test_bit(BLKTAP_PAUSED, &tap->dev_inuse))
++		return 0;
++
++	err = blktap_ring_resume(tap);
++	if (err)
++		return err;
++
++	BTDBG("restarting device\n");
++	blktap_device_restart(tap);
++
++        return 0;
++}
++
++int
++blktap_device_pause(struct blktap *tap)
++{
++	struct blktap_device *dev = &tap->device;
++
++	if (!test_bit(BLKTAP_DEVICE, &tap->dev_inuse))
++		return -ENODEV;
++
++	if (test_bit(BLKTAP_PAUSED, &tap->dev_inuse))
++		return 0;
++
++	mutex_lock(&dev->lock);
++
++	blk_mq_stop_hw_queues(dev->gd->queue);
++	set_bit(BLKTAP_PAUSE_REQUESTED, &tap->dev_inuse);
++
++	mutex_unlock(&dev->lock);
++
++	return blktap_ring_pause(tap);
++}
++
++int
++blktap_device_destroy(struct blktap *tap)
 +{
 +	struct blktap_device *tapdev = &tap->device;
 +	struct block_device *bdev;
@@ -992,111 +1045,142 @@ index 000000000000..4461f4acc5a2
 +		return 0;
 +
 +	bdev = bdget_disk(gd, 0);
-+
-+	err = !mutex_trylock(&bdev->bd_mutex);
-+	if (err) {
-+		/* NB. avoid a deadlock. the last opener syncs the
-+		 * bdev holding bd_mutex. */
-+		err = -EBUSY;
-+		goto out_nolock;
++	if (!bdev) {
++		/* don't goto out here, we would segfault dereferecing NULL */
++		err = -ENODEV;
++		return err;
 +	}
 +
++	mutex_lock(&tapdev->lock);
 +	if (bdev->bd_openers) {
 +		err = -EBUSY;
 +		goto out;
 +	}
 +
-+	/*
-+	 * This tap's queue may be been stopped. Remove ourselves from
-+	 * the list of pool waiters.
-+	 */
-+	spin_lock(&tap->pool->lock);
-+	list_del_init(&tap->node);
-+	spin_unlock(&tap->pool->lock);
-+
-+	/*
-+	 * Another tapdisk might have tried to wake us during teardown
-+	 * so try and wake another tapdisk.
-+	 */
-+	__page_pool_wake(tap->pool);
++	blk_mq_stop_hw_queues(gd->queue);
 +
 +	del_gendisk(gd);
 +	gd->private_data = NULL;
 +
-+	blk_cleanup_queue(gd->queue);
++	blk_cleanup_disk(gd);
 +
-+	put_disk(gd);
++	blk_mq_free_tag_set(&tapdev->tag_set);
++
 +	tapdev->gd = NULL;
 +
++	/* Prevent a race with schedule_delayed_work from another thread. */
 +	clear_bit(BLKTAP_DEVICE, &tap->dev_inuse);
++
++	cancel_delayed_work(&tap->destroy_work);
++
++	if (test_bit(BLKTAP_SHUTDOWN_REQUESTED, &tap->dev_inuse))
++		blktap_control_destroy_tap(tap);
++
 +	err = 0;
 +out:
-+	mutex_unlock(&bdev->bd_mutex);
-+out_nolock:
-+	bdput(bdev);
++	mutex_unlock(&tapdev->lock);
++	iput(bdev->bd_inode);
 +
 +	return err;
-+}
-+
-+int
-+blktap_device_destroy(struct blktap *tap)
-+{
-+	int ret;
-+
-+	mutex_lock(&tap->device_mutex);
-+	ret = __blktap_device_destroy(tap);
-+	mutex_unlock(&tap->device_mutex);
-+
-+	return ret;
 +}
 +
 +static void
 +blktap_device_fail_queue(struct blktap *tap)
 +{
 +	struct blktap_device *tapdev = &tap->device;
-+	struct request_queue *q = tapdev->gd->queue;
 +
-+	spin_lock_irq(&tapdev->lock);
-+	queue_flag_clear(QUEUE_FLAG_STOPPED, q);
++	mutex_lock(&tapdev->lock);
 +
-+	do {
-+		struct request *rq = __blktap_next_queued_rq(q);
-+		if (!rq)
-+			break;
++	blk_mq_stop_hw_queues(tapdev->gd->queue);
++	blk_mark_disk_dead(tapdev->gd);
++	set_capacity(tapdev->gd, 0);
 +
-+		__blktap_end_queued_rq(rq, BLK_STS_IOERR);
-+	} while (1);
-+
-+	spin_unlock_irq(&tapdev->lock);
++	mutex_unlock(&tapdev->lock);
 +}
 +
-+static int
++int
 +blktap_device_try_destroy(struct blktap *tap)
 +{
 +	int err;
 +
-+	mutex_lock(&tap->device_mutex);
-+
-+	err = __blktap_device_destroy(tap);
++	err = blktap_device_destroy(tap);
 +	if (err)
 +		blktap_device_fail_queue(tap);
-+
-+	mutex_unlock(&tap->device_mutex);
 +
 +	return err;
 +}
 +
-+void
-+blktap_device_destroy_sync(struct blktap *tap)
++static inline void flush_requests(struct blktap *tap)
 +{
-+	wait_event(tap->ring.poll_wait,
-+		   !blktap_device_try_destroy(tap));
++	struct blktap_ring *rinfo = &tap->ring;
++
++	RING_PUSH_REQUESTS(&rinfo->ring);
++
++	blktap_ring_kick_user(tap);
 +}
 +
-+int
-+__blktap_device_create(struct blktap *tap, struct blktap_device_info *info)
++static blk_status_t blktap_queue_rq(struct blk_mq_hw_ctx *hctx,
++				    const struct blk_mq_queue_data *qd)
 +{
-+	int minor;
++	struct blktap *tap = hctx->queue->queuedata;
++	struct blktap_device *tapdev = &tap->device;
++	struct blktap_ring *rinfo = &tap->ring;
++
++	blk_mq_start_request(qd->rq);
++	mutex_lock(&tapdev->lock);
++	if (RING_FULL(&rinfo->ring))
++		goto out_busy;
++
++	switch (blktap_device_make_request(tap, qd->rq)) {
++	case -EBUSY:
++		goto out_busy;
++		break;
++	case -EOPNOTSUPP:
++		goto out_err;
++		break;
++	case 0:
++		break;
++	}
++
++	if (qd->last)
++		flush_requests(tap);
++
++	mutex_unlock(&tapdev->lock);
++	return BLK_STS_OK;
++
++// EOPNOTSUPP
++out_err:
++	mutex_unlock(&tapdev->lock);
++	return BLK_STS_IOERR;
++
++out_busy:
++	blk_mq_stop_hw_queue(hctx);
++	mutex_unlock(&tapdev->lock);
++	return BLK_STS_DEV_RESOURCE;
++}
++
++static void blktap_complete_rq(struct request *rq)
++{
++	blk_mq_end_request(rq, blktap_req(rq)->error);
++}
++
++static void blktap_commit_rqs(struct blk_mq_hw_ctx *hctx)
++{
++	struct blktap *tap = hctx->queue->queuedata;
++
++	flush_requests(tap);
++}
++
++static const struct blk_mq_ops blktap_mq_ops = {
++	.queue_rq       = blktap_queue_rq,
++	.complete	= blktap_complete_rq,
++	.commit_rqs	= blktap_commit_rqs,
++};
++
++int
++blktap_device_create(struct blktap *tap, struct blktap_device_info *info)
++{
++	int minor, err;
 +	struct gendisk *gd;
 +	struct request_queue *rq;
 +	struct blktap_device *tapdev;
@@ -1112,9 +1196,23 @@ index 000000000000..4461f4acc5a2
 +	if (blktap_device_validate_info(tap, info))
 +		return -EINVAL;
 +
-+	gd = alloc_disk(1);
-+	if (!gd)
++	memset(&tapdev->tag_set, 0, sizeof(tapdev->tag_set));
++	tapdev->tag_set.ops = &blktap_mq_ops;
++	tapdev->tag_set.nr_hw_queues = 1;
++	tapdev->tag_set.queue_depth = BLKTAP_RING_SIZE / 2;
++	tapdev->tag_set.numa_node = NUMA_NO_NODE;
++	tapdev->tag_set.flags = BLK_MQ_F_SHOULD_MERGE | BLK_MQ_F_BLOCKING;
++	tapdev->tag_set.cmd_size = 0;
++	tapdev->tag_set.driver_data = tap;
++
++	if (blk_mq_alloc_tag_set(&tapdev->tag_set))
 +		return -ENOMEM;
++
++	gd = blk_mq_alloc_disk(&tapdev->tag_set, tapdev);
++	if (!gd) {
++		err = -ENOMEM;
++		goto fail;
++	}
 +
 +	if (minor < 26) {
 +		sprintf(gd->disk_name, "td%c", 'a' + minor % 26);
@@ -1128,48 +1226,30 @@ index 000000000000..4461f4acc5a2
 +		sprintf(gd->disk_name, "td%c%c%c",
 +			'a' + m1, 'a' + m2, 'a' + m3);
 +	}
-+
 +	gd->major = blktap_device_major;
++	gd->minors = 1;
 +	gd->first_minor = minor;
 +	gd->fops = &blktap_device_file_operations;
 +	gd->private_data = tapdev;
 +
-+	spin_lock_init(&tapdev->lock);
-+	rq = blk_init_queue(blktap_device_do_request, &tapdev->lock);
-+	if (!rq) {
-+		put_disk(gd);
-+		return -ENOMEM;
-+	}
-+
-+	gd->queue     = rq;
-+	rq->queuedata = tapdev;
-+	tapdev->gd    = gd;
++	gd->queue->queuedata = tap;
++	tapdev->gd = gd;
 +
 +	blktap_device_configure(tap, info);
 +	add_disk(gd);
 +
 +	set_bit(BLKTAP_DEVICE, &tap->dev_inuse);
 +
-+	dev_info(disk_to_dev(gd), "sector-size: %u/%u capacity: %llu\n",
-+		 queue_logical_block_size(rq),
-+		 queue_physical_block_size(rq),
-+		 (unsigned long long)get_capacity(gd));
-+
 +	return 0;
++
++fail:
++	if (gd)
++		del_gendisk(gd);
++	if (tapdev)
++		blk_mq_free_tag_set(&tapdev->tag_set);
++
++	return err;
 +}
-+
-+int
-+blktap_device_create(struct blktap *tap, struct blktap_device_info *info)
-+{
-+	int ret;
-+
-+	mutex_lock(&tap->device_mutex);
-+	ret = __blktap_device_create(tap, info);
-+	mutex_unlock(&tap->device_mutex);
-+
-+	return ret;
-+}
-+
 +
 +size_t
 +blktap_device_debug(struct blktap *tap, char *buf, size_t size)
@@ -1191,8 +1271,7 @@ index 000000000000..4461f4acc5a2
 +
 +	s += snprintf(s, end - s,
 +		      "queue flags:%#lx stopped:%d\n",
-+		      q->queue_flags,
-+		      blk_queue_stopped(q));
++		      q->queue_flags, blk_queue_stopped(q));
 +
 +	bdev = bdget_disk(disk, 0);
 +	if (bdev) {
@@ -1200,7 +1279,7 @@ index 000000000000..4461f4acc5a2
 +			      "bdev openers:%d closed:%d\n",
 +			      bdev->bd_openers,
 +			      test_bit(BLKTAP_DEVICE_CLOSED, &tap->dev_inuse));
-+		bdput(bdev);
++		iput(bdev->bd_inode);
 +	}
 +
 +	return s - buf;
@@ -1230,12 +1309,9 @@ index 000000000000..4461f4acc5a2
 +	if (blktap_device_major)
 +		unregister_blkdev(blktap_device_major, "tapdev");
 +}
-diff --git a/drivers/block/blktap2/request.c b/drivers/block/blktap2/request.c
-new file mode 100644
-index 000000000000..f38d5866bd68
 --- /dev/null
-+++ b/drivers/block/blktap2/request.c
-@@ -0,0 +1,472 @@
++++ b/drivers/block/blktap/request.c
+@@ -0,0 +1,427 @@
 +#include <linux/mempool.h>
 +#include <linux/spinlock.h>
 +#include <linux/mutex.h>
@@ -1259,21 +1335,18 @@ index 000000000000..f38d5866bd68
 +/* min request structs per pool. These grow dynamically. */
 +#define POOL_MIN_REQS            BLKTAP_RING_SIZE
 +
-+static struct kset *pool_set = NULL;
-+static DEFINE_MUTEX(pool_set_mutex);
++static struct kset *pool_set;
 +
 +#define kobj_to_pool(_kobj) \
 +	container_of(_kobj, struct blktap_page_pool, kobj)
 +
-+static struct kmem_cache *request_cache = NULL;
-+static mempool_t *request_pool = NULL;
++static struct kmem_cache *request_cache;
++static mempool_t *request_pool;
 +
-+void
++static void
 +__page_pool_wake(struct blktap_page_pool *pool)
 +{
-+	struct blktap *tap = NULL;
-+
-+	spin_lock(&pool->lock);
++	mempool_t *mem = pool->bufs;
 +
 +	/*
 +	  NB. slightly wasteful to always wait for a full segment
@@ -1282,32 +1355,8 @@ index 000000000000..f38d5866bd68
 +	  alloc/release cycles would otherwise keep everyone spinning.
 +	*/
 +
-+	if (pool->bufs->curr_nr >= POOL_MAX_REQUEST_PAGES
-+	    && !list_empty(&pool->waiters)) {
-+		tap = list_first_entry(&pool->waiters, struct blktap, node);
-+		list_del_init(&tap->node);
-+	}
-+
-+	spin_unlock(&pool->lock);
-+
-+	/*
-+	 * We have to drop the pool lock here or
-+	 * blktap_device_start_queue() will deadlock.
-+	 *
-+	 * tap is deleted from the pool waiters list above so a
-+	 * another __page_pool_wake() call will wake a different
-+	 * process.
-+	 *
-+	 * blktap_device_stop_queue() may also be called again, so
-+	 * blktap_device_start_queue() also deletes the tap from
-+	 * pool->waiters.
-+	 */
-+
-+	if (tap) {
-+		spin_lock_irq(&tap->device.lock);
-+		blktap_device_start_queue(tap);
-+		spin_unlock_irq(&tap->device.lock);
-+	}
++	if (mem->curr_nr >= POOL_MAX_REQUEST_PAGES)
++		wake_up(&pool->wait);
 +}
 +
 +int
@@ -1371,14 +1420,25 @@ index 000000000000..f38d5866bd68
 +	return s - buf;
 +}
 +
++static void
++blktap_request_ctor(void *obj)
++{
++	struct blktap_request *request = obj;
++
++	memset(request, 0, sizeof(*request));
++	sg_init_table(request->sg_table, ARRAY_SIZE(request->sg_table));
++}
++
 +struct blktap_request*
 +blktap_request_alloc(struct blktap *tap)
 +{
 +	struct blktap_request *request;
 +
 +	request = mempool_alloc(request_pool, GFP_NOWAIT);
-+	if (request)
++	if (request) {
++		blktap_request_ctor(request);
 +		request->tap = tap;
++	}
 +
 +	return request;
 +}
@@ -1402,24 +1462,21 @@ index 000000000000..f38d5866bd68
 +	struct scatterlist *sg = &request->sg_table[seg];
 +	void *s, *p;
 +
++	if (!sg || !request)
++		return;
++
 +	BUG_ON(seg >= request->nr_pages);
 +
 +	s = sg_virt(sg);
-+	p = page_address(request->pages[seg]) + sg->offset;
++	p = page_address(request->pages[seg]);
++	if (!s || !p)
++		return;
 +
++	p = (uint8_t*)p + sg->offset;
 +	if (write)
 +		memcpy(p, s, sg->length);
 +	else
 +		memcpy(s, p, sg->length);
-+}
-+
-+static void
-+blktap_request_ctor(void *obj)
-+{
-+	struct blktap_request *request = obj;
-+
-+	memset(request, 0, sizeof(*request));
-+	sg_init_table(request->sg_table, ARRAY_SIZE(request->sg_table));
 +}
 +
 +static int
@@ -1458,7 +1515,7 @@ index 000000000000..f38d5866bd68
 +			   char *buf)
 +{
 +	mempool_t *mem = pool->bufs;
-+	return sprintf(buf, "%d\n", mem->min_nr);
++	return sprintf(buf, "%d", mem->min_nr);
 +}
 +
 +static ssize_t
@@ -1490,7 +1547,7 @@ index 000000000000..f38d5866bd68
 +			   char *buf)
 +{
 +	mempool_t *mem = pool->bufs;
-+	return sprintf(buf, "%d\n", mem->curr_nr);
++	return sprintf(buf, "%d", mem->curr_nr);
 +}
 +
 +static struct pool_attribute blktap_page_pool_attr_free =
@@ -1571,7 +1628,7 @@ index 000000000000..f38d5866bd68
 +{
 +	struct page *page;
 +
-+	if (!(gfp_mask & __GFP_RECLAIM))
++	if (!gfpflags_allow_blocking(gfp_mask))
 +		return NULL;
 +
 +	page = alloc_page(gfp_mask);
@@ -1600,9 +1657,8 @@ index 000000000000..f38d5866bd68
 +	if (!pool)
 +		goto fail;
 +
-+	atomic_set(&pool->users, 1);
 +	spin_lock_init(&pool->lock);
-+	INIT_LIST_HEAD(&pool->waiters);
++	init_waitqueue_head(&pool->wait);
 +
 +	pool->bufs = mempool_create(nr_pages,
 +				    __mempool_page_alloc, __mempool_page_free,
@@ -1618,49 +1674,24 @@ index 000000000000..f38d5866bd68
 +
 +	return &pool->kobj;
 +
++	kobject_del(&pool->kobj);
 +fail_bufs:
-+	kobject_put(&pool->kobj);
-+	return NULL;
++	mempool_destroy(pool->bufs);
 +fail_pool:
 +	kfree(pool);
 +fail:
 +	return NULL;
 +}
 +
-+void blktap_page_pool_get(struct blktap_page_pool *pool)
-+{
-+	atomic_inc(&pool->users);
-+}
-+
-+void blktap_page_pool_put(struct blktap_page_pool *pool)
-+{
-+	mutex_lock(&pool_set_mutex);
-+	if (atomic_dec_and_test(&pool->users)) {
-+		kobject_del(&pool->kobj);
-+		kobject_put(&pool->kobj);
-+	}
-+	mutex_unlock(&pool_set_mutex);
-+}
-+
-+struct blktap_page_pool *blktap_page_pool_get_by_name(const char *name)
++struct blktap_page_pool*
++blktap_page_pool_get(const char *name)
 +{
 +	struct kobject *kobj;
-+
-+	mutex_lock(&pool_set_mutex);
 +
 +	kobj = __blktap_kset_find_obj(pool_set, name);
 +	if (!kobj)
 +		kobj = blktap_page_pool_create(name,
 +					       POOL_DEFAULT_PAGES);
-+	else {
-+		struct blktap_page_pool *pool = kobj_to_pool(kobj);
-+
-+		blktap_page_pool_get(pool);
-+		kobject_put(kobj); /* Put ref from __blktap_kset_find_obj(). */
-+	}
-+
-+	mutex_unlock(&pool_set_mutex);
-+
 +	if (!kobj)
 +		return ERR_PTR(-ENOMEM);
 +
@@ -1673,7 +1704,7 @@ index 000000000000..f38d5866bd68
 +	request_cache =
 +		kmem_cache_create("blktap-request",
 +				  sizeof(struct blktap_request), 0,
-+				  0, blktap_request_ctor);
++				  0, NULL);
 +	if (!request_cache)
 +		return -ENOMEM;
 +
@@ -1708,57 +1739,57 @@ index 000000000000..f38d5866bd68
 +		request_cache = NULL;
 +	}
 +}
-diff --git a/drivers/block/blktap2/ring.c b/drivers/block/blktap2/ring.c
-new file mode 100644
-index 000000000000..01500b6d915c
 --- /dev/null
-+++ b/drivers/block/blktap2/ring.c
-@@ -0,0 +1,585 @@
++++ b/drivers/block/blktap/ring.c
+@@ -0,0 +1,823 @@
 +
 +#include <linux/device.h>
 +#include <linux/signal.h>
 +#include <linux/sched.h>
 +#include <linux/poll.h>
 +#include <linux/blkdev.h>
-+#include <linux/module.h>
++#include <linux/export.h>
 +
 +#include "blktap.h"
 +
 +int blktap_ring_major;
 +static struct cdev blktap_ring_cdev;
 +
-+ /* 
++ /*
 +  * BLKTAP - immediately before the mmap area,
 +  * we have a bunch of pages reserved for shared memory rings.
 +  */
 +#define RING_PAGES 1
 +
++#define BLKTAP_INFO_SIZE_AT(_memb)			\
++	offsetof(struct blktap_device_info, _memb) +	\
++	sizeof(((struct blktap_device_info*)0)->_memb)
++
 +static void
 +blktap_ring_read_response(struct blktap *tap,
-+			  const blktap_ring_rsp_t *rsp)
++			  const struct blktap_ring_response *rsp)
 +{
 +	struct blktap_ring *ring = &tap->ring;
 +	struct blktap_request *request;
-+	int usr_idx;
-+	blk_status_t status;
++	int usr_idx, err;
 +
 +	request = NULL;
 +
 +	usr_idx = rsp->id;
 +	if (usr_idx < 0 || usr_idx >= BLKTAP_RING_SIZE) {
-+		status = BLK_STS_IOERR;
++		err = -ERANGE;
 +		goto invalid;
 +	}
 +
 +	request = ring->pending[usr_idx];
 +
 +	if (!request) {
-+		status = BLK_STS_IOERR;
++		err = -ESRCH;
 +		goto invalid;
 +	}
 +
 +	if (rsp->operation != request->operation) {
-+		status = BLK_STS_IOERR;
++		err = -EINVAL;
 +		goto invalid;
 +	}
 +
@@ -1766,17 +1797,17 @@ index 000000000000..01500b6d915c
 +		"request %d [%p] response: %d\n",
 +		request->usr_idx, request, rsp->status);
 +
-+	status = rsp->status == BLKTAP_RSP_OKAY ? BLK_STS_OK : BLK_STS_IOERR;
++	err = rsp->status == BLKTAP_RSP_OKAY ? BLK_STS_OK : BLK_STS_IOERR;
 +end_request:
-+	blktap_device_end_request(tap, request, status);
++	blktap_device_end_request(tap, request, err);
 +	return;
 +
 +invalid:
 +	dev_warn(ring->dev,
-+		 "invalid response, idx:%d status:%d op:%d/%d: status %u\n",
++		 "invalid response, idx:%d status:%d op:%d/%d: err %d\n",
 +		 usr_idx, rsp->status,
 +		 rsp->operation, request->operation,
-+		 status);
++		 err);
 +	if (request)
 +		goto end_request;
 +}
@@ -1785,8 +1816,12 @@ index 000000000000..01500b6d915c
 +blktap_read_ring(struct blktap *tap)
 +{
 +	struct blktap_ring *ring = &tap->ring;
-+	blktap_ring_rsp_t rsp;
++	struct blktap_ring_response rsp;
 +	RING_IDX rc, rp;
++
++	if (!ring->vma) {
++		return;
++	}
 +
 +	/* for each outstanding message on the ring  */
 +	rp = ring->ring.sring->rsp_prod;
@@ -1798,6 +1833,8 @@ index 000000000000..01500b6d915c
 +	}
 +
 +	ring->ring.rsp_cons = rc;
++
++	blktap_device_run_queues(tap);
 +}
 +
 +#define MMAP_VADDR(_start, _req, _seg)				\
@@ -1805,7 +1842,7 @@ index 000000000000..01500b6d915c
 +	 ((_req) * BLKTAP_SEGMENT_MAX * BLKTAP_PAGE_SIZE) +	\
 +	 ((_seg) * BLKTAP_PAGE_SIZE))
 +
-+static int blktap_ring_fault(struct vm_fault *vmf)
++static vm_fault_t blktap_ring_fault(struct vm_fault *vmf)
 +{
 +	return VM_FAULT_SIGBUS;
 +}
@@ -1822,6 +1859,7 @@ index 000000000000..01500b6d915c
 +		if (!request)
 +			continue;
 +
++		request->rq->cmd_flags |= RQF_QUIET;
 +		blktap_device_end_request(tap, request, BLK_STS_IOERR);
 +	}
 +}
@@ -1840,6 +1878,7 @@ index 000000000000..01500b6d915c
 +	__free_page(page);
 +
 +	ring->vma = NULL;
++	wake_up_interruptible(&tap->remove_wait);
 +
 +	if (test_bit(BLKTAP_SHUTDOWN_REQUESTED, &tap->dev_inuse))
 +		blktap_control_destroy_tap(tap);
@@ -1857,9 +1896,16 @@ index 000000000000..01500b6d915c
 +{
 +	struct blktap_ring *ring = &tap->ring;
 +	unsigned long uaddr;
++	int ret;
++
++	mmap_write_lock(ring->vma->vm_mm);
 +
 +	uaddr = MMAP_VADDR(ring->user_vstart, request->usr_idx, seg);
-+	return vm_insert_page(ring->vma, uaddr, request->pages[seg]);
++	ret = vm_insert_page(ring->vma, uaddr, request->pages[seg]);
++
++	mmap_write_unlock(ring->vma->vm_mm);
++
++	return ret;
 +}
 +
 +int
@@ -1913,7 +1959,8 @@ index 000000000000..01500b6d915c
 +	struct blktap_ring *ring = &tap->ring;
 +
 +	ring->pending[request->usr_idx] = NULL;
-+	ring->n_pending--;
++	atomic_dec(&ring->n_pending);
++	wake_up_interruptible(&tap->remove_wait);
 +
 +	blktap_request_free(tap, request);
 +}
@@ -1942,33 +1989,22 @@ index 000000000000..01500b6d915c
 +	request->usr_idx = usr_idx;
 +
 +	ring->pending[usr_idx] = request;
-+	ring->n_pending++;
++	atomic_inc(&ring->n_pending);
++	wake_up_interruptible(&tap->remove_wait);
 +
 +	return request;
 +}
 +
-+void
-+blktap_ring_submit_request(struct blktap *tap,
-+			   struct blktap_request *request)
++static int
++blktap_ring_make_rw_request(struct blktap *tap,
++			    struct blktap_request *request,
++			    struct blktap_ring_request *breq)
 +{
-+	struct blktap_ring *ring = &tap->ring;
-+	blktap_ring_req_t *breq;
 +	struct scatterlist *sg;
-+	int i, nsecs = 0;
-+
-+	dev_dbg(ring->dev,
-+		"request %d [%p] submit\n", request->usr_idx, request);
-+
-+	breq = RING_GET_REQUEST(&ring->ring, ring->ring.req_prod_pvt);
-+
-+	breq->id            = request->usr_idx;
-+	breq->sector_number = blk_rq_pos(request->rq);
-+	breq->__pad         = 0;
-+	breq->operation     = request->operation;
-+	breq->nr_segments   = request->nr_pages;
++	unsigned int i, nsecs = 0;
 +
 +	blktap_for_each_sg(sg, request, i) {
-+		struct blktap_segment *seg = &breq->seg[i];
++		struct blktap_segment *seg = &breq->u.rw.seg[i];
 +		int first, count;
 +
 +		count = sg->length >> 9;
@@ -1980,20 +2016,110 @@ index 000000000000..01500b6d915c
 +		nsecs += count;
 +	}
 +
-+	ring->ring.req_prod_pvt++;
++	breq->u.rw.sector_number = blk_rq_pos(request->rq);
 +
-+	do_gettimeofday(&request->time);
++	return nsecs;
++}
 +
++static int
++blktap_ring_make_tr_request(struct blktap *tap,
++			    struct blktap_request *request,
++			    struct blktap_ring_request *breq)
++{
++	struct bio *bio = request->rq->bio;
++	unsigned int nsecs;
 +
-+	if (request->operation == BLKTAP_OP_WRITE) {
-+		tap->stats.st_wr_sect += nsecs;
-+		tap->stats.st_wr_req++;
-+	}
++	breq->u.tr.nr_sectors    = nsecs = bio_sectors(bio);
++	breq->u.tr.sector_number = bio->bi_iter.bi_sector;
 +
-+	if (request->operation == BLKTAP_OP_READ) {
++	return nsecs;
++}
++
++void
++blktap_ring_submit_request(struct blktap *tap,
++			   struct blktap_request *request)
++{
++	struct blktap_ring *ring = &tap->ring;
++	struct blktap_ring_request *breq;
++	int nsecs;
++
++	dev_dbg(ring->dev,
++		"request %d [%p] submit\n", request->usr_idx, request);
++
++	breq = RING_GET_REQUEST(&ring->ring, ring->ring.req_prod_pvt);
++
++	breq->id            = request->usr_idx;
++	breq->__pad         = 0;
++	breq->operation     = request->operation;
++	breq->nr_segments   = request->nr_pages;
++
++	switch (breq->operation) {
++	case BLKTAP_OP_READ:
++		nsecs = blktap_ring_make_rw_request(tap, request, breq);
++
 +		tap->stats.st_rd_sect += nsecs;
 +		tap->stats.st_rd_req++;
++		break;
++
++	case BLKTAP_OP_WRITE:
++		nsecs = blktap_ring_make_rw_request(tap, request, breq);
++
++		tap->stats.st_wr_sect += nsecs;
++		tap->stats.st_wr_req++;
++		break;
++
++	case BLKTAP_OP_FLUSH:
++		breq->u.rw.sector_number = 0;
++		tap->stats.st_fl_req++;
++		break;
++
++	case BLKTAP_OP_TRIM:
++		nsecs = blktap_ring_make_tr_request(tap, request, breq);
++
++		tap->stats.st_tr_sect += nsecs;
++		tap->stats.st_tr_req++;
++		break;
++	default:
++		BUG();
 +	}
++
++	ring->ring.req_prod_pvt++;
++}
++
++static void
++blktap_destroy_work_common(struct blktap *tap)
++{
++	struct blktap_device *tapdev = &tap->device;
++
++	if (blktap_device_try_destroy(tap)) {
++		mutex_lock(&tapdev->lock);
++		if (test_bit(BLKTAP_DEVICE, &tap->dev_inuse)) {
++			schedule_delayed_work(&tap->destroy_work,
++					      msecs_to_jiffies(5000));
++		}
++		mutex_unlock(&tapdev->lock);
++	}
++}
++
++static void
++blktap_destroy_work(struct work_struct *work)
++{
++	struct blktap *tap
++		= container_of(work, struct blktap, destroy_work.work);
++
++	blktap_destroy_work_common(tap);
++}
++
++static int
++blktap_ring_release(struct inode *inode, struct file *filp)
++{
++	struct blktap *tap = filp->private_data;
++
++	tap->ring.task = NULL;
++
++	blktap_destroy_work_common(tap);
++
++	return 0;
 +}
 +
 +static int
@@ -2018,21 +2144,7 @@ index 000000000000..01500b6d915c
 +
 +	filp->private_data = tap;
 +	tap->ring.task = current;
-+
-+	return 0;
-+}
-+
-+static int
-+blktap_ring_release(struct inode *inode, struct file *filp)
-+{
-+	struct blktap *tap = filp->private_data;
-+
-+	blktap_device_destroy_sync(tap);
-+
-+	tap->ring.task = NULL;
-+
-+	if (test_bit(BLKTAP_SHUTDOWN_REQUESTED, &tap->dev_inuse))
-+		blktap_control_destroy_tap(tap);
++	INIT_DELAYED_WORK(&tap->destroy_work, blktap_destroy_work);
 +
 +	return 0;
 +}
@@ -2068,11 +2180,14 @@ index 000000000000..01500b6d915c
 +
 +	vma->vm_private_data = tap;
 +
-+	vma->vm_flags |= VM_DONTCOPY | VM_DONTEXPAND | VM_DONTDUMP;
++	vma->vm_flags |= VM_DONTCOPY;
++	vma->vm_flags |= VM_DONTEXPAND | VM_DONTDUMP;
 +
 +	vma->vm_ops = &blktap_ring_vm_operations;
 +
 +	ring->vma = vma;
++	wake_up_interruptible(&tap->remove_wait);
++
 +	return 0;
 +
 +fail:
@@ -2085,15 +2200,18 @@ index 000000000000..01500b6d915c
 +	return err;
 +}
 +
-+static bool
-+blktap_ring_vma_valid(struct blktap_ring *ring)
++static inline void
++blktap_ring_set_message(struct blktap *tap, int msg)
 +{
-+	/* Current process has mapped this ring? */
-+	return ring->vma && ring->vma->vm_mm == current->mm;
++        struct blktap_ring *ring = &tap->ring;
++
++        if (ring->ring.sring)
++                ring->ring.sring->__pad[0] = msg;
 +}
 +
 +static long
-+__blktap_ring_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
++blktap_ring_ioctl(struct file *filp,
++		  unsigned int cmd, unsigned long arg)
 +{
 +	struct blktap *tap = filp->private_data;
 +	struct blktap_ring *ring = &tap->ring;
@@ -2102,7 +2220,7 @@ index 000000000000..01500b6d915c
 +
 +	BTDBG("%d: cmd: %u, arg: %lu\n", tap->minor, cmd, arg);
 +
-+	if (!blktap_ring_vma_valid(ring))
++	if (!ring->vma || ring->vma->vm_mm != current->mm)
 +		return -EACCES;
 +
 +	switch(cmd) {
@@ -2120,23 +2238,48 @@ index 000000000000..01500b6d915c
 +
 +		info.capacity             = params.capacity;
 +		info.sector_size          = params.sector_size;
-+		info.physical_sector_size = params.sector_size;
 +		info.flags                = 0;
 +
 +		err = blktap_device_create(tap, &info);
 +		if (err)
 +			return err;
 +
-+		if (params.name[0])
-+			strlcpy(tap->name, params.name, sizeof(tap->name));
++		if (params.name[0]) {
++			strncpy(tap->name, params.name, sizeof(params.name));
++			tap->name[sizeof(tap->name)-1] = 0;
++		}
 +
 +		return 0;
 +	}
 +
 +	case BLKTAP_IOCTL_CREATE_DEVICE: {
++		struct blktap_device_info __user *ptr = (void *)arg;
 +		struct blktap_device_info info;
++		unsigned long mask;
++		size_t base_sz, sz;
 +
-+		if (copy_from_user(&info, ptr, sizeof(info)))
++		mask  = BLKTAP_DEVICE_FLAG_RO;
++		mask |= BLKTAP_DEVICE_FLAG_PSZ;
++		mask |= BLKTAP_DEVICE_FLAG_FLUSH;
++		mask |= BLKTAP_DEVICE_FLAG_TRIM;
++
++		memset(&info, 0, sizeof(info));
++		sz = base_sz = BLKTAP_INFO_SIZE_AT(flags);
++
++		if (copy_from_user(&info, ptr, sz))
++			return -EFAULT;
++
++		if ((info.flags & BLKTAP_DEVICE_FLAG_PSZ) != 0)
++			sz = BLKTAP_INFO_SIZE_AT(phys_block_offset);
++
++		if (info.flags & BLKTAP_DEVICE_FLAG_TRIM)
++			sz = BLKTAP_INFO_SIZE_AT(trim_block_offset);
++
++		if (sz > base_sz)
++			if (copy_from_user(&info, ptr, sz))
++				return -EFAULT;
++
++		if (put_user(info.flags & mask, &ptr->flags))
 +			return -EFAULT;
 +
 +		return blktap_device_create(tap, &info);
@@ -2145,41 +2288,102 @@ index 000000000000..01500b6d915c
 +	case BLKTAP_IOCTL_REMOVE_DEVICE:
 +
 +		return blktap_device_destroy(tap);
++
++	case BLKTAP2_IOCTL_SET_PARAMS: {
++		struct blktap2_params params;
++		struct blktap_device_info info;
++
++		if (!arg)
++			return -EINVAL;
++
++		if (!test_bit(BLKTAP_PAUSED, &tap->dev_inuse))
++			return -EINVAL;
++
++		if (copy_from_user(&params, (struct blktap_params __user *)arg,
++			           sizeof(params))) {
++			BTERR("failed to get params\n");
++			return -EFAULT;
++		}
++
++		info.capacity             = params.capacity;
++		info.sector_size          = params.sector_size;
++		info.flags                = 0;
++
++		blktap_device_configure(tap, &info);
++
++		if (params.name[0]) {
++			strncpy(tap->name, params.name, sizeof(params.name));
++			tap->name[sizeof(tap->name)-1] = 0;
++		}
++
++                return 0;
 +	}
 +
-+	return -ENOIOCTLCMD;
++        case BLKTAP2_IOCTL_PAUSE:
++		if (!test_bit(BLKTAP_PAUSE_REQUESTED, &tap->dev_inuse))
++			return -EINVAL;
++
++		set_bit(BLKTAP_PAUSED, &tap->dev_inuse);
++		clear_bit(BLKTAP_PAUSE_REQUESTED, &tap->dev_inuse);
++
++		blktap_ring_set_message(tap, 0);
++		wake_up_interruptible(&tap->remove_wait);
++
++		return 0;
++
++	case BLKTAP2_IOCTL_REOPEN:
++		if (!test_bit(BLKTAP_PAUSED, &tap->dev_inuse))
++			return -EINVAL;
++
++		if (!arg)
++			return -EINVAL;
++
++		if (copy_to_user((char __user *)arg,
++			         tap->name,
++			         strlen(tap->name) + 1))
++			return -EFAULT;
++
++		blktap_ring_set_message(tap, 0);
++		wake_up_interruptible(&tap->remove_wait);
++
++		return 0;
++
++	case BLKTAP2_IOCTL_RESUME:
++		if (!test_bit(BLKTAP_PAUSED, &tap->dev_inuse))
++			return -EINVAL;
++
++		tap->ring.response = (int)arg;
++		if (!tap->ring.response)
++			clear_bit(BLKTAP_PAUSED, &tap->dev_inuse);
++
++		blktap_ring_set_message(tap, 0);
++		wake_up_interruptible(&tap->remove_wait);
++
++		return 0;
++	}
++
++	return -ENOTTY;
 +}
-+
-+static long
-+blktap_ring_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
-+{
-+	int ret;
-+
-+	down_read(&current->mm->mmap_sem);
-+	ret = __blktap_ring_ioctl(filp, cmd, arg);
-+	up_read(&current->mm->mmap_sem);
-+
-+	return ret;
-+}
-+
 +
 +static unsigned int blktap_ring_poll(struct file *filp, poll_table *wait)
 +{
 +	struct blktap *tap = filp->private_data;
 +	struct blktap_ring *ring = &tap->ring;
++	struct blktap_device *tapdev = &tap->device;
 +	int work;
 +
++	poll_wait(filp, &tap->pool->wait, wait);
 +	poll_wait(filp, &ring->poll_wait, wait);
 +
-+	down_read(&current->mm->mmap_sem);
-+	if (blktap_ring_vma_valid(ring) && tap->device.gd)
-+		blktap_device_run_queue(tap);
-+	up_read(&current->mm->mmap_sem);
++	mutex_lock(&tapdev->lock);
++	if (ring->vma)
++		blktap_device_run_queues(tap);
 +
-+	work = ring->ring.req_prod_pvt - ring->ring.sring->req_prod;
-+	RING_PUSH_REQUESTS(&ring->ring);
++	work = ring->ring.sring->rsp_prod != ring->ring.sring->req_prod;
++	mutex_unlock(&tapdev->lock);
 +
 +	if (work ||
++	    *BLKTAP_RING_MESSAGE(ring->ring.sring) ||
 +	    test_and_clear_bit(BLKTAP_DEVICE_CLOSED, &tap->dev_inuse))
 +		return POLLIN | POLLRDNORM;
 +
@@ -2187,12 +2391,12 @@ index 000000000000..01500b6d915c
 +}
 +
 +static struct file_operations blktap_ring_file_operations = {
-+	.owner    = THIS_MODULE,
-+	.open     = blktap_ring_open,
-+	.release  = blktap_ring_release,
++	.owner          = THIS_MODULE,
++	.open           = blktap_ring_open,
++	.release        = blktap_ring_release,
 +	.unlocked_ioctl = blktap_ring_ioctl,
-+	.mmap     = blktap_ring_mmap,
-+	.poll     = blktap_ring_poll,
++	.mmap           = blktap_ring_mmap,
++	.poll           = blktap_ring_poll,
 +};
 +
 +void
@@ -2202,11 +2406,75 @@ index 000000000000..01500b6d915c
 +}
 +
 +int
++blktap_ring_resume(struct blktap *tap)
++{
++	int err;
++	struct blktap_ring *ring = &tap->ring;
++
++	if (!test_bit(BLKTAP_PAUSED, &tap->dev_inuse))
++		return -EINVAL;
++
++	/* set shared flag for resume */
++	ring->response = 0;
++
++	blktap_ring_set_message(tap, BLKTAP2_RING_MESSAGE_RESUME);
++	blktap_ring_kick_user(tap);
++
++	wait_event_interruptible(tap->remove_wait, ring->response ||
++                                 !test_bit(BLKTAP_PAUSED, &tap->dev_inuse));
++
++	err = ring->response;
++	ring->response = 0;
++
++	BTDBG("err: %d\n", err);
++
++	if (err)
++		return err;
++
++	if (test_bit(BLKTAP_PAUSED, &tap->dev_inuse))
++		return -EAGAIN;
++
++	return 0;
++}
++
++int
++blktap_ring_pause(struct blktap *tap)
++{
++	struct blktap_ring *ring = &tap->ring;
++
++	if (!test_bit(BLKTAP_PAUSE_REQUESTED, &tap->dev_inuse))
++		return -EINVAL;
++
++	BTDBG("draining queue\n");
++	for (;;) {
++		int r;
++
++		r = wait_event_interruptible_timeout(tap->remove_wait,
++						     atomic_read(&ring->n_pending) == 0,
++						     HZ / 10);
++		if (r == -ERESTARTSYS)
++			return -EAGAIN;
++		if (r > 0)
++			break;
++	}
++
++	blktap_ring_set_message(tap, BLKTAP2_RING_MESSAGE_PAUSE);
++	blktap_ring_kick_user(tap);
++
++	BTDBG("waiting for tapdisk response\n");
++	wait_event_interruptible(tap->remove_wait, test_bit(BLKTAP_PAUSED, &tap->dev_inuse));
++	if (!test_bit(BLKTAP_PAUSED, &tap->dev_inuse))
++		return -EAGAIN;
++
++	return 0;
++}
++
++int
 +blktap_ring_destroy(struct blktap *tap)
 +{
 +	struct blktap_ring *ring = &tap->ring;
 +
-+	if (ring->task || ring->vma)
++	if (ring->task || ring->vma || test_bit(BLKTAP_DEVICE, &tap->dev_inuse))
 +		return -EBUSY;
 +
 +	return 0;
@@ -2231,26 +2499,24 @@ index 000000000000..01500b6d915c
 +	int usr_idx;
 +
 +	s += snprintf(s, end - s,
-+		      "begin pending:%d\n", ring->n_pending);
++		      "begin pending:%d\n", atomic_read(&ring->n_pending));
 +
 +	for (usr_idx = 0; usr_idx < BLKTAP_RING_SIZE; usr_idx++) {
 +		struct blktap_request *request;
-+		struct timeval *time;
-+		int write;
++		struct timespec64 t;
 +
 +		request = ring->pending[usr_idx];
 +		if (!request)
 +			continue;
 +
-+		write = request->operation == BLKTAP_OP_WRITE;
-+		time  = &request->time;
++		jiffies_to_timespec64(jiffies, &t);
 +
 +		s += snprintf(s, end - s,
 +			      "%02d: usr_idx:%02d "
-+			      "op:%c nr_pages:%02d time:%lu.%09lu\n",
++			      "op:%x nr_pages:%02d time:%lld.%09lu\n",
 +			      usr_idx, request->usr_idx,
-+			      write ? 'W' : 'R', request->nr_pages,
-+			      time->tv_sec, time->tv_usec);
++			      request->operation, request->nr_pages,
++			      t.tv_sec, t.tv_nsec);
 +	}
 +
 +	s += snprintf(s, end - s, "end pending\n");
@@ -2299,12 +2565,9 @@ index 000000000000..01500b6d915c
 +
 +	blktap_ring_major = 0;
 +}
-diff --git a/drivers/block/blktap2/sysfs.c b/drivers/block/blktap2/sysfs.c
-new file mode 100644
-index 000000000000..bf5b0093eeee
 --- /dev/null
-+++ b/drivers/block/blktap2/sysfs.c
-@@ -0,0 +1,241 @@
++++ b/drivers/block/blktap/sysfs.c
+@@ -0,0 +1,359 @@
 +#include <linux/types.h>
 +#include <linux/device.h>
 +#include <linux/module.h>
@@ -2316,7 +2579,7 @@ index 000000000000..bf5b0093eeee
 +
 +int blktap_debug_level = 1;
 +
-+static struct class *class = NULL;
++static struct class *class;
 +
 +static ssize_t
 +blktap_sysfs_set_name(struct device *dev, struct device_attribute *attr, const char *buf, size_t size)
@@ -2358,7 +2621,109 @@ index 000000000000..bf5b0093eeee
 +static DEVICE_ATTR(name, S_IRUGO|S_IWUSR,
 +		   blktap_sysfs_get_name, blktap_sysfs_set_name);
 +
-+static ssize_t 
++static void
++blktap_sysfs_remove_work(struct work_struct *work)
++{
++	struct blktap *tap
++		= container_of(work, struct blktap, remove_work);
++	blktap_control_destroy_tap(tap);
++}
++
++static ssize_t
++blktap_sysfs_remove_device(struct device *dev,
++			   struct device_attribute *attr,
++			   const char *buf, size_t size)
++{
++	struct blktap *tap;
++	int err;
++
++	tap = dev_get_drvdata(dev);
++	if (!tap)
++		return size;
++
++	if (test_and_set_bit(BLKTAP_SHUTDOWN_REQUESTED, &tap->dev_inuse))
++		goto wait;
++
++	if (tap->ring.vma) {
++		struct blktap_sring *sring = tap->ring.ring.sring;
++		*BLKTAP_RING_MESSAGE(sring) = BLKTAP_RING_MESSAGE_CLOSE;
++		blktap_ring_kick_user(tap);
++	} else {
++		INIT_WORK(&tap->remove_work, blktap_sysfs_remove_work);
++		schedule_work(&tap->remove_work);
++	}
++wait:
++	err = wait_event_interruptible(tap->remove_wait,
++				       !dev_get_drvdata(dev));
++	if (err)
++		return err;
++
++	return size;
++}
++static DEVICE_ATTR(remove, S_IWUSR, NULL, blktap_sysfs_remove_device);
++
++static ssize_t
++blktap_sysfs_pause_device(struct device *dev, struct device_attribute *attr,
++                          const char *buf, size_t size)
++{
++        int err;
++        struct blktap *tap = dev_get_drvdata(dev);
++
++        BTDBG("pausing %u:%u: dev_inuse: %lu\n",
++              MAJOR(tap->ring.devno), MINOR(tap->ring.devno), tap->dev_inuse);
++
++        if (!tap->ring.dev ||
++            test_bit(BLKTAP_SHUTDOWN_REQUESTED, &tap->dev_inuse)) {
++                err = -ENODEV;
++                goto out;
++        }
++
++        if (test_bit(BLKTAP_PAUSE_REQUESTED, &tap->dev_inuse)) {
++                err = -EBUSY;
++                goto out;
++        }
++
++        if (test_bit(BLKTAP_PAUSED, &tap->dev_inuse)) {
++                err = 0;
++                goto out;
++        }
++
++        err = blktap_device_pause(tap);
++
++out:
++
++        return (err ? err : size);
++}
++static DEVICE_ATTR(pause, S_IWUSR, NULL, blktap_sysfs_pause_device);
++
++static ssize_t
++blktap_sysfs_resume_device(struct device *dev, struct device_attribute *attr,
++                           const char *buf, size_t size)
++{
++	int err;
++	struct blktap *tap = dev_get_drvdata(dev);
++
++	if (!tap->ring.dev ||
++            test_bit(BLKTAP_SHUTDOWN_REQUESTED, &tap->dev_inuse)) {
++		err = -ENODEV;
++		goto out;
++        }
++
++	if (!test_bit(BLKTAP_PAUSED, &tap->dev_inuse)) {
++		err = -EINVAL;
++		goto out;
++        }
++
++	err = blktap_device_resume(tap);
++
++out:
++
++	BTDBG("returning %d\n", (err ? err : (int)size));
++	return (err ? err : size);
++}
++static DEVICE_ATTR(resume, S_IWUSR, NULL, blktap_sysfs_resume_device);
++
++static ssize_t
 +blktap_sysfs_debug_device(struct device *dev, struct device_attribute *attr, char *buf)
 +{
 +	struct blktap *tap;
@@ -2403,7 +2768,7 @@ index 000000000000..bf5b0093eeee
 +		       char *buf)
 +{
 +	struct blktap *tap = dev_get_drvdata(dev);
-+	return sprintf(buf, "%s\n", kobject_name(&tap->pool->kobj));
++	return sprintf(buf, "%s", kobject_name(&tap->pool->kobj));
 +}
 +
 +static ssize_t
@@ -2417,12 +2782,12 @@ index 000000000000..bf5b0093eeee
 +	if (tap->device.gd)
 +		return -EBUSY;
 +
-+	pool = blktap_page_pool_get_by_name(buf);
++	pool = blktap_page_pool_get(buf);
 +	if (IS_ERR(pool))
 +		return PTR_ERR(pool);
 +
 +	tap->pool = pool;
-+	blktap_page_pool_put(tmp);
++	kobject_put(&tmp->kobj);
 +
 +	return size;
 +}
@@ -2436,12 +2801,20 @@ index 000000000000..bf5b0093eeee
 +	struct device *dev;
 +	int err = 0;
 +
++	init_waitqueue_head(&tap->remove_wait);
++
 +	dev = device_create(class, NULL, ring->devno,
-+			    tap, "blktap/blktap%d", tap->minor);
++			    tap, "blktap%d", tap->minor);
 +	if (IS_ERR(dev))
 +		err = PTR_ERR(dev);
 +	if (!err)
 +		err = device_create_file(dev, &dev_attr_name);
++	if (!err)
++		err = device_create_file(dev, &dev_attr_remove);
++	if (!err)
++		err = device_create_file(dev, &dev_attr_pause);
++	if (!err)
++		err = device_create_file(dev, &dev_attr_resume);
 +	if (!err)
 +		err = device_create_file(dev, &dev_attr_debug);
 +	if (!err)
@@ -2468,19 +2841,24 @@ index 000000000000..bf5b0093eeee
 +		return;
 +
 +	dev_set_drvdata(dev, NULL);
++	wake_up(&tap->remove_wait);
++
 +	device_unregister(dev);
 +	ring->dev = NULL;
 +}
 +
 +static ssize_t
-+verbosity_show(struct class *class, struct class_attribute *attr, char *buf)
++verbosity_show(struct class *class,
++			    struct class_attribute *attr,
++			    char *buf)
 +{
 +	return sprintf(buf, "%d\n", blktap_debug_level);
 +}
 +
 +static ssize_t
-+verbosity_store(struct class *class, struct class_attribute *attr,
-+		const char *buf, size_t size)
++verbosity_store(struct class *class,
++			   struct class_attribute *attr,
++			   const char *buf, size_t size)
 +{
 +	int level;
 +
@@ -2493,8 +2871,11 @@ index 000000000000..bf5b0093eeee
 +}
 +static CLASS_ATTR_RW(verbosity);
 +
++
 +static ssize_t
-+devices_show(struct class *class, struct class_attribute *attr, char *buf)
++devices_show(struct class *class,
++			  struct class_attribute *attr,
++			  char *buf)
 +{
 +	int i, ret;
 +	struct blktap *tap;
@@ -2546,12 +2927,9 @@ index 000000000000..bf5b0093eeee
 +
 +	return err;
 +}
-diff --git a/include/linux/blktap.h b/include/linux/blktap.h
-new file mode 100644
-index 000000000000..eeee457be017
 --- /dev/null
 +++ b/include/linux/blktap.h
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,120 @@
 +/*
 + * Copyright (c) 2011, XenSource Inc.
 + * All rights reserved.
@@ -2567,8 +2945,17 @@ index 000000000000..eeee457be017
 +#define BLKTAP_IOCTL_RESPOND        1
 +#define BLKTAP_IOCTL_ALLOC_TAP      200
 +#define BLKTAP_IOCTL_FREE_TAP       201
++#define BLKTAP2_IOCTL_SET_PARAMS    203
++#define BLKTAP2_IOCTL_PAUSE         204
++#define BLKTAP2_IOCTL_REOPEN        205
++#define BLKTAP2_IOCTL_RESUME        206
 +#define BLKTAP_IOCTL_CREATE_DEVICE  208
 +#define BLKTAP_IOCTL_REMOVE_DEVICE  207
++
++#define BLKTAP_DEVICE_FLAG_RO       0x00000001UL /* disk is R/O */
++#define BLKTAP_DEVICE_FLAG_PSZ      0x00000002UL /* physical sector size */
++#define BLKTAP_DEVICE_FLAG_FLUSH    0x00000004UL /* supports FLUSH */
++#define BLKTAP_DEVICE_FLAG_TRIM     0x00000008UL /* supports TRIM */
 +
 +struct blktap_info {
 +	unsigned int            ring_major;
@@ -2579,12 +2966,12 @@ index 000000000000..eeee457be017
 +struct blktap_device_info {
 +	unsigned long long      capacity;
 +	unsigned int            sector_size;
-+	unsigned int            physical_sector_size;
 +	unsigned long           flags;
-+	unsigned long           __rsvd[4];
++	unsigned int            phys_block_size;
++	unsigned int            phys_block_offset;
++	unsigned int            trim_block_size;
++	unsigned int            trim_block_offset;
 +};
-+
-+#define BLKTAP_DEVICE_RO        0x00000001UL
 +
 +/*
 + * I/O ring
@@ -2596,9 +2983,6 @@ index 000000000000..eeee457be017
 +
 +#include <xen/interface/io/ring.h>
 +
-+typedef struct blktap_ring_request  blktap_ring_req_t;
-+typedef struct blktap_ring_response blktap_ring_rsp_t;
-+
 +struct blktap_segment {
 +	uint32_t                __pad;
 +	uint8_t                 first_sect;
@@ -2607,16 +2991,30 @@ index 000000000000..eeee457be017
 +
 +#define BLKTAP_OP_READ          0
 +#define BLKTAP_OP_WRITE         1
++#define BLKTAP_OP_FLUSH         2
++#define BLKTAP_OP_TRIM          3
 +
 +#define BLKTAP_SEGMENT_MAX      11
++
++struct blktap_ring_rw_request {
++	uint64_t                sector_number;
++	struct blktap_segment   seg[BLKTAP_SEGMENT_MAX];
++};
++
++struct blktap_ring_tr_request {
++	uint64_t                sector_number;
++	uint64_t                nr_sectors;
++};
 +
 +struct blktap_ring_request {
 +	uint8_t                 operation;
 +	uint8_t                 nr_segments;
 +	uint16_t                __pad;
 +	uint64_t                id;
-+	uint64_t                sector_number;
-+	struct blktap_segment   seg[BLKTAP_SEGMENT_MAX];
++	union {
++		struct blktap_ring_rw_request   rw;
++		struct blktap_ring_tr_request   tr;
++	} u;
 +};
 +
 +#define BLKTAP_RSP_EOPNOTSUPP  -2
@@ -2629,13 +3027,18 @@ index 000000000000..eeee457be017
 +	int16_t                 status;
 +};
 +
-+DEFINE_RING_TYPES(blktap, struct blktap_ring_request, struct blktap_ring_response);
++DEFINE_RING_TYPES(blktap,
++		  struct blktap_ring_request,
++		  struct blktap_ring_response);
++
 +#define BLKTAP_RING_SIZE __CONST_RING_SIZE(blktap, BLKTAP_PAGE_SIZE)
 +
 +/*
 + * Ring messages + old ioctls (DEPRECATED)
 + */
 +
++#define BLKTAP_RING_MESSAGE(_sring) \
++	((uint8_t*)(&(_sring)->rsp_event + 1))
 +#define BLKTAP_RING_MESSAGE_CLOSE   3
 +#define BLKTAP_IOCTL_CREATE_DEVICE_COMPAT 202
 +#define BLKTAP_NAME_MAX 256
@@ -2647,15 +3050,3 @@ index 000000000000..eeee457be017
 +};
 +
 +#endif /* _LINUX_BLKTAP_H */
-diff --git a/include/linux/elevator.h b/include/linux/elevator.h
-index a02deea30185..6f3ca694e44a 100644
---- a/include/linux/elevator.h
-+++ b/include/linux/elevator.h
-@@ -218,6 +218,7 @@ extern void elv_unregister(struct elevator_type *);
- extern ssize_t elv_iosched_show(struct request_queue *, char *);
- extern ssize_t elv_iosched_store(struct request_queue *, const char *, size_t);
- 
-+extern int elevator_change(struct request_queue *, const char *);
- extern bool elv_bio_merge_ok(struct request *, struct bio *);
- extern struct elevator_queue *elevator_alloc(struct request_queue *,
- 					struct elevator_type *);
