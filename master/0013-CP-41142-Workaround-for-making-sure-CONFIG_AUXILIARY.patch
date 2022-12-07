@@ -1,0 +1,38 @@
+From 8cbeb61c8a2251d7cdd303924074e5234f9c2990 Mon Sep 17 00:00:00 2001
+From: Deli Zhang <deli.zhang@citrix.com>
+Date: Fri, 2 Dec 2022 11:01:03 -0500
+Subject: [PATCH 13/13] CP-41142: Workaround for making sure
+ CONFIG_AUXILIARY_BUS=y to work
+
+Without a description, the config option is not user-selectable. Only another config can select it. E.g. on upstream newer kernels
+    config ICE
+        tristate "Intel(R) Ethernet Connection E800 Series Support"
+        default n
+        depends on PCI_MSI
+        depends on PTP_1588_CLOCK_OPTIONAL
+        select AUXILIARY_BUS
+        select DIMLIB
+
+So just add the config description to let "CONFIG_AUXILIARY_BUS=y" work.
+
+Signed-off-by: Deli Zhang <deli.zhang@citrix.com>
+---
+ drivers/base/Kconfig | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/base/Kconfig b/drivers/base/Kconfig
+index d08d3170f1f5..77580387ff38 100644
+--- a/drivers/base/Kconfig
++++ b/drivers/base/Kconfig
+@@ -2,7 +2,7 @@
+ menu "Generic Driver Options"
+ 
+ config AUXILIARY_BUS
+-	bool
++	bool "Support auxiliary bus"
+ 
+ config UEVENT_HELPER
+ 	bool "Support for uevent helper"
+-- 
+2.18.4
+
