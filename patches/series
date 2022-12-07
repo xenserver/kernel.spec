@@ -646,6 +646,30 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 # 36a2e9bf242b49ac6be1e8d57d6da2099d93e405 (4.19.90)
 0007-pvcalls-front-don-t-return-error-when-the-ring-is-fu.patch
 
+# XSA-396
+# 8d521d960aef22781ff499e16899c30af899de8d (4.19.234)
+0001-xen-xenbus-don-t-let-xenbus_grant_ring-remove-grants.patch
+# 17659846fe336366b1663194f5669d10f5947f53 (4.19.234)
+0002-xen-grant-table-add-gnttab_try_end_foreign_access.patch
+# 423a3a50dce9a48d10d2d2a70cd2f78064c13703 (4.19.234)
+0003-xen-blkfront-don-t-use-gnttab_query_foreign_access-f.patch
+# 927e4eb8ddf4968b6a33be992b28063f84552c72 (4.19.234)
+0004-xen-netfront-don-t-use-gnttab_query_foreign_access-f.patch
+# 62a696c15cfcfd32527f81ca3d94f2bde57475dc (4.19.234)
+0005-xen-scsifront-don-t-use-gnttab_query_foreign_access-.patch
+# fbc57368ea527dcfa909908fc47a851a56e4e5ce (4.19.234)
+0006-xen-gntalloc-don-t-use-gnttab_query_foreign_access.patch
+# c900f34fc134cc75de431e16546f37bf7804a012 (4.19.234)
+0007-xen-remove-gnttab_query_foreign_access.patch
+# 2466bed361f3274e3e0ca9d8e539532481c06fea (4.19.234)
+0008-xen-9p-use-alloc-free_pages_exact.patch
+# f85d03f0f482cc28a2ee15a1fed2ae57ae359412 (4.19.234)
+0009-xen-pvcalls-use-alloc-free_pages_exact.patch
+# 92dc0e4a219602242407dedd987dc9c8263c959b (4.19.234)
+0010-xen-gnttab-fix-gnttab_end_foreign_access-without-pag.patch
+# c307029d811e03546d18d0e512fe295b3103b8e5 (4.19.234)
+0011-xen-netfront-react-properly-to-failing-gnttab_end_fo.patch
+
 #
 # Build system integration
 #
