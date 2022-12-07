@@ -780,6 +780,9 @@ xsa392-linux-2.patch # xen/netback: don't queue unlimited number of packages
 # XSA-423
 xsa423-linux.patch
 
+# XSA-424
+xsa424-linux.patch
+
 #
 # Debugging
 #
