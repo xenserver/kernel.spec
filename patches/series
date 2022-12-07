@@ -683,6 +683,9 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 # XSA-423
 xsa423-linux.patch
 
+# XSA-424
+xsa424-linux.patch
+
 #
 # Build system integration
 #
