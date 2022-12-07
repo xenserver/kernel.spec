@@ -777,6 +777,9 @@ xsa392-linux-2.patch # xen/netback: don't queue unlimited number of packages
 # 981de55fb6b5253fa7ae345827c6c3ca77912e5c (4.19.251)
 0004-xen-blkfront-force-data-bouncing-when-backend-is-unt.patch
 
+# XSA-423
+xsa423-linux.patch
+
 #
 # Debugging
 #
