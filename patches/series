@@ -670,6 +670,16 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 # c307029d811e03546d18d0e512fe295b3103b8e5 (4.19.234)
 0011-xen-netfront-react-properly-to-failing-gnttab_end_fo.patch
 
+# XSA-403
+# f4a1391185e30c977bfe1648435c152f806211c7 (4.19.251)
+0001-xen-blkfront-fix-leaking-data-in-shared-pages.patch
+# 3650ac3218c1640a3d597a8cee17d8e2fcf0ed4e (4.19.251)
+0002-xen-netfront-fix-leaking-data-in-shared-pages.patch
+# 4b67d8e42dbba42cfafe22ac3e4117d9573fdd74 (4.19.251)
+0003-xen-netfront-force-data-bouncing-when-backend-is-unt.patch
+# 981de55fb6b5253fa7ae345827c6c3ca77912e5c (4.19.251)
+0004-xen-blkfront-force-data-bouncing-when-backend-is-unt.patch
+
 #
 # Build system integration
 #
