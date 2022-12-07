@@ -586,6 +586,66 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0005-xen-xenbus-Count-pending-messages-for-each-watch.patch     # 85597c4369c9941dd38e47176ff8b540b2b583a3 (4.19.164)
 0006-xenbus-xenbus_backend-Disallow-pending-watch-message.patch # be19047894c3715a7ef974849f36cdb5083c4034 (4.19.164)
 
+# blkfront backports from 4.19 stable branch
+# 47eb291ba65bfade197e73ee13610d97809cb087 (4.19.144)
+0001-xen-xenbus-Fix-granting-of-vmalloc-d-memory.patch
+# b9b75a460076c84758d46cbd572027b37a6a3fcb (4.19.50)
+0001-xen-blkfront-switch-kcalloc-to-kvcalloc-for-large-ar.patch
+# 041497b65eb0f2a320ada2207b83c2a240d44728 (4.19.98)
+0002-xen-blkfront-Adjust-indentation-in-xlvbd_alloc_gendi.patch
+# 5f547e7cbd8435be3aa2a27e2ae594b4fd94865b (4.19.116)
+0003-xen-blkfront-fix-memory-allocation-flags-in-blkfront.patch
+# a4af550350cc917859aa2269b79cae025729e2b4 (4.19.173)
+0004-xen-blkfront-allow-discard-nodes-to-be-optional.patch
+# dcbfd3f13b1363a358e65b1800aac840d176eacc (4.19.219)
+0001-xen-sync-include-xen-interface-io-ring.h-with-Xen-s-.patch
+# b647c449f166a99fd5a011e4a2bc6f8b9fcd3222 (4.19.219)
+0005-xen-blkfront-read-response-from-backend-only-once.patch
+# 80baa77511eee363140b76265086f7f88f872877 (4.19.219)
+0006-xen-blkfront-don-t-take-local-copy-of-a-request-from.patch
+# f89a05402f7403b2b9e5ef588a16c29f0d5c72a1 (4.19.219)
+0007-xen-blkfront-don-t-trust-the-backend-response-data-b.patch
+# 269d7124bcfad2558d2329d0fe603ca20b20d3f4 (4.19.222)
+0008-xen-blkfront-harden-blkfront-against-event-channel-s.patch
+
+# netfront backports from 4.19 stable branch
+# 47288968eebd2fba3ee94a43d43934160cce1772 (4.19.75)
+0001-xen-netfront-do-not-assume-sk_buff_head-list-is-empt.patch
+# a1afd826e549e13f36d118a5b2200a5527b53651 (4.19.78)
+0002-xen-netfront-do-not-use-0U-as-error-return-value-for.patch
+# 4b635fc2b3491bdaa69fd80b376b216fae2d1461 (4.19.137)
+0003-xen-netfront-fix-potential-deadlock-in-xennet_remove.patch
+# 274c04221d91f0de0eb25287a80ac5146d1dcf96 (4.19.218)
+0004-xen-netfront-stop-tx-queues-during-live-migration.patch
+# e7d1024f5b19e76ae7ff6789998cefb91c2b6a61 (4.19.219)
+0005-xen-netfront-read-response-from-backend-only-once.patch
+# 26509bb5dd2fc9177fe612a778cc4b8f305ea89f (4.19.219)
+0006-xen-netfront-don-t-read-data-from-request-on-the-rin.patch
+# e52c0efbd23ca50e4afa76e6ec3c8c83b032c823 (4.19.219)
+0007-xen-netfront-disentangle-tx_skb_freelist.patch
+# e4e01b0e4b7fca40586639647f83eaa21a0a8203 (4.19.219)
+0008-xen-netfront-don-t-trust-the-backend-response-data-b.patch
+# 3559ca594f15fcd23ed10c0056d40d71e5dab8e5 (4.19.222)
+0009-xen-netfront-harden-netfront-against-event-channel-s.patch
+# 198cdc287769c717dafff5887c6125cb7a373bf3 (4.19.233)
+0010-xen-netfront-destroy-queues-before-real_num_tx_queue.patch
+
+# pvcalls-front backports from 4.19 stable branch
+# 9699f7a70eb8088f7b1f88b63f95dec78c45054e (4.19.26)
+0001-pvcalls-front-read-all-data-before-closing-the-conne.patch
+# 81b8519de1b4f94de7cf0227fae9591a98ad768c (4.19.26)
+0002-pvcalls-front-don-t-try-to-free-unallocated-rings.patch
+# 05ac8a683962e4249b1f8c8ab2912922225671ad (4.19.26)
+0003-pvcalls-front-properly-allocate-sk.patch
+# 06b919a5177220d7bbaa061fa0f89f1fe73b997a (4.19.26)
+0004-pvcalls-front-Avoid-get_free_pages-GFP_KERNEL-under-.patch
+# 642e26628cf979d258c269cabc4484a520797301 (4.19.26)
+0005-pvcalls-front-fix-potential-null-dereference.patch
+# 66f33b2bd2d86a75e10f401f3caeecd439257e17 (4.19.54)
+0006-xen-pvcalls-Remove-set-but-not-used-variable.patch
+# 36a2e9bf242b49ac6be1e8d57d6da2099d93e405 (4.19.90)
+0007-pvcalls-front-don-t-return-error-when-the-ring-is-fu.patch
+
 #
 # Build system integration
 #
