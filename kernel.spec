@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.21}
+%{!?xsrel: %global xsrel 8.0.22}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -403,6 +403,14 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Dec 09 2022 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.22
+- Fix booting PVH dom0 with UEFI
+- Fix nvmefc-boot-connections.service.
+- CA-364458 / XSA-396: PV frontends vulnerable to attack by backends
+- CA-368126 / XSA-403: Linux disk/nic frontends data leaks
+- CA-369758 / XSA-423: Guest triggerable NIC reset/abort/crash via netback
+- CA-373544 / XSA-424: Guests can trigger deadlock in netback
+
 * Fri Apr 29 2022 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.21
 - CA-366138: Backport a patch to fix a CIFS oops
 - CA-366517: Fix Linux's ability to use 64bit linear framebuffers
