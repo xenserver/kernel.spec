@@ -677,32 +677,6 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 xsa392-linux-1.patch # xen/netback: fix rx queue stall detection
 xsa392-linux-2.patch # xen/netback: don't queue unlimited number of packages
 
-# 7de3697e9cbd4bd3d62bafa249d57990e1b8f294 (5.11)
-0001-Add-auxiliary-bus-support.patch
-# 7bbb79ff5f7499e0c5d65987458410e8099207d8 (5.11)
-0002-driver-core-auxiliary-bus-move-slab.h-from-include-f.patch
-# 8142a46c50d2dd8160c42284e1044eed3bec0d18 (5.11)
-0003-driver-core-auxiliary-bus-make-remove-function-retur.patch
-# 0d2bf11a6b3e275a526b8d42d8d4a3a6067cf953 (5.11)
-0004-driver-core-auxiliary-bus-minor-coding-style-tweaks.patch
-# 784b2c48ac12dcee27db001fb1a3c58c39380cb6 (5.11)
-0005-driver-core-auxiliary-bus-Fix-auxiliary-bus-shutdown.patch
-# 471b12c43f376d5203dbff0e91316eea11f6f4df (5.12)
-0006-driver-core-auxiliary-bus-Fix-calling-stage-for-auxi.patch
-# bbf44abeeabfe05a124535e6c3a9fd7d682d42bf (5.13)
-0007-driver-core-auxiliary-bus-Remove-unneeded-module-bit.patch
-# 4afa0c22eed33cfe0c590742387f0d16f32412f3 (5.14)
-0008-driver-core-auxiliary-bus-Fix-memory-leak-when-drive.patch
-# b247703873c4d5088eee52d7902495b24967ce8e (5.17)
-0009-Documentation-auxiliary_bus-Clarify-auxiliary_device.patch
-# 05021dca787be566886875dc0c683552e1c67e5e (5.17)
-0010-Documentation-auxiliary_bus-Clarify-__auxiliary_driv.patch
-# 8a2d6ffe7740cb8c944968aa9b0705e20afeef87 (5.17)
-0011-Documentation-auxiliary_bus-Clarify-the-release-of-d.patch
-# e1b5186810cc7d4ec60447032636b8e6772dbbc6 (5.17)
-0012-Documentation-auxiliary_bus-Move-the-text-into-the-c.patch
-0013-CP-41142-Workaround-for-making-sure-CONFIG_AUXILIARY.patch
-
 #
 # Debugging
 #
