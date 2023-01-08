@@ -20,6 +20,7 @@ expose-xsversion.patch
 blktap2.patch
 blkback-kthread-pid.patch
 fixup_sysfs_name.patch
+upgrade_to_6_1.patch
 #
 # Local patches.
 #
