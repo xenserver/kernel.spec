@@ -1,8 +1,8 @@
-%global package_srccommit refs/tags/v4.19.19
+%global package_srccommit refs/tags/v6.1.4
 %{!?package_speccommit: %global package_speccommit unknown}
 %{!?xsrel: %global xsrel 8.0.26}
-%define uname 4.19.0+1
-%define short_uname 4.19
+%define uname 6.1.4+1
+%define short_uname 6.1
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
 
 # Control whether we perform a compat. check against published ABI.
@@ -34,7 +34,7 @@
 
 Name: kernel
 License: GPLv2
-Version: 4.19.19
+Version: 6.1.4
 Release: %{?xsrel}%{?dist}
 ExclusiveArch: x86_64
 ExclusiveOS: Linux
