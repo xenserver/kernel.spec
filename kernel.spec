@@ -22,6 +22,10 @@
 # This reduces the size of debuginfo.
 %define _find_debuginfo_opts -r
 
+# Turn off Python bytecode compilation as they are from upstream
+# The upstream contains both python2 and python3 scripts,  fail one or the other
+%global __brp_python_bytecompile %{nil}
+
 # RPM tries to bytecompile Python sources files it finds in /usr/src and fails
 # since some of them are for Python 3 only. Just ignore the errors.
 %global _python_bytecompile_errors_terminate_build 0
@@ -53,6 +57,10 @@ BuildRequires: elfutils-devel, binutils-devel, xz-devel
 BuildRequires: libunwind-devel
 BuildRequires: python2-devel
 BuildRequires: asciidoc xmlto
+BuildRequires: python3
+BuildRequires: rsync
+# For perf
+BuildRequires: python2-setuptools
 %{?_cov_buildrequires}
 AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
@@ -151,7 +159,7 @@ cp -f %{SOURCE1} .config
 echo XS_VERSION=%{version}-%{release} > .xsversion
 echo XS_BASE_COMMIT=%{package_srccommit} >> .xsversion
 echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
-%{?_cov_wrap} make silentoldconfig
+%{?_cov_wrap} make olddefconfig
 
 cp -r `pwd` ../prepared-source
 
@@ -284,8 +292,8 @@ cp -a include %{buildroot}%{srcpath}/include
 
 # files for 'make prepare' to succeed with kernel-devel
 cp -a --parents arch/x86/entry/syscalls/syscall_32.tbl %{buildroot}%{srcpath}
-cp -a --parents arch/x86/entry/syscalls/syscalltbl.sh %{buildroot}%{srcpath}
-cp -a --parents arch/x86/entry/syscalls/syscallhdr.sh %{buildroot}%{srcpath}
+#cp -a --parents arch/x86/entry/syscalls/syscalltbl.sh %{buildroot}%{srcpath}
+#cp -a --parents arch/x86/entry/syscalls/syscallhdr.sh %{buildroot}%{srcpath}
 cp -a --parents arch/x86/entry/syscalls/syscall_64.tbl %{buildroot}%{srcpath}
 cp -a --parents arch/x86/tools/relocs_32.c %{buildroot}%{srcpath}
 cp -a --parents arch/x86/tools/relocs_64.c %{buildroot}%{srcpath}
@@ -295,7 +303,7 @@ cp -a --parents arch/x86/tools/relocs.h %{buildroot}%{srcpath}
 cp -a --parents tools/include/tools/le_byteshift.h %{buildroot}%{srcpath}
 cp -a --parents arch/x86/purgatory/purgatory.c %{buildroot}%{srcpath}
 cp -a --parents arch/x86/purgatory/stack.S %{buildroot}%{srcpath}
-cp -a --parents arch/x86/purgatory/string.c %{buildroot}%{srcpath}
+#cp -a --parents arch/x86/purgatory/string.c %{buildroot}%{srcpath}
 cp -a --parents arch/x86/purgatory/setup-x86_64.S %{buildroot}%{srcpath}
 cp -a --parents arch/x86/purgatory/entry64.S %{buildroot}%{srcpath}
 cp -a --parents arch/x86/boot/string.h %{buildroot}%{srcpath}
@@ -349,6 +357,7 @@ fi
 %ghost /lib/modules/%{uname}/modules.alias
 %ghost /lib/modules/%{uname}/modules.alias.bin
 %ghost /lib/modules/%{uname}/modules.builtin.bin
+%ghost /lib/modules/%{uname}/modules.builtin.modinfo
 %ghost /lib/modules/%{uname}/modules.dep
 %ghost /lib/modules/%{uname}/modules.dep.bin
 %ghost /lib/modules/%{uname}/modules.devname
