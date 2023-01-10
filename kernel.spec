@@ -43,6 +43,7 @@ BuildRequires: kmod
 BuildRequires: bc
 BuildRequires: hostname
 BuildRequires: elfutils-libelf-devel
+BuildRequires: devtoolset-11-gcc devtoolset-11-binutils
 BuildRequires: bison
 BuildRequires: flex
 %if %{do_kabichk}
@@ -136,6 +137,8 @@ Provides: python2-perf
 
 %build
 
+source /opt/rh/devtoolset-11/enable
+
 # This override tweaks the kernel makefiles so that we run debugedit on an
 # object before embedding it.  When we later run find-debuginfo.sh, it will
 # run debugedit again.  The edits it does change the build ID bits embedded
@@ -203,6 +206,8 @@ popd
 
 %install
 # Install kernel
+source /opt/rh/devtoolset-11/enable
+
 install -d -m 755 %{buildroot}/boot
 install -m 644 .config %{buildroot}/boot/config-%{uname}
 install -m 644 System.map %{buildroot}/boot/System.map-%{uname}
