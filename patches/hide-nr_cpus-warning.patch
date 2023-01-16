@@ -9,28 +9,45 @@ Example warning:
 [ 0.000000] ACPI: NR_CPUS/possible_cpus limit of 24 reached. Processor 27/0x3c ignored.
 
 diff --git a/arch/x86/kernel/apic/apic.c b/arch/x86/kernel/apic/apic.c
-index 2e64178..cebaa2d 100644
+index 20d9a604da7c..fc2a49a26dea 100644
 --- a/arch/x86/kernel/apic/apic.c
 +++ b/arch/x86/kernel/apic/apic.c
-@@ -2198,9 +2198,10 @@ int generic_processor_info(int apicid, int version)
+@@ -63,6 +63,8 @@
+ #include <asm/irq_regs.h>
+ #include <asm/cpu.h>
+ 
++#include <xen/xen.h>
++
+ unsigned int num_processors;
+ 
+ unsigned disabled_cpus;
+@@ -2487,9 +2489,9 @@ int generic_processor_info(int apicid, int version)
+ 
  	if (num_processors >= nr_cpu_ids) {
  		int thiscpu = max + disabled_cpus;
- 
--		pr_warning("APIC: NR_CPUS/possible_cpus limit of %i "
--			   "reached. Processor %d/0x%x ignored.\n",
--			   max, thiscpu, apicid);
+-
+-		pr_warn("APIC: NR_CPUS/possible_cpus limit of %i reached. "
+-			"Processor %d/0x%x ignored.\n", max, thiscpu, apicid);
 +		if (!xen_initial_domain())
-+			pr_warning("APIC: NR_CPUS/possible_cpus limit of %i "
-+				   "reached. Processor %d/0x%x ignored.\n",
-+				   max, thiscpu, apicid);
++			pr_warn("APIC: NR_CPUS/possible_cpus limit of %i reached. "
++				"Processor %d/0x%x ignored.\n", max, thiscpu, apicid);
  
  		disabled_cpus++;
  		return -EINVAL;
 diff --git a/arch/x86/kernel/smpboot.c b/arch/x86/kernel/smpboot.c
-index 5ebb0db..21ac2d3 100644
+index 3f3ea0287f69..abcf381009e2 100644
 --- a/arch/x86/kernel/smpboot.c
 +++ b/arch/x86/kernel/smpboot.c
-@@ -1467,8 +1467,9 @@ __init void prefill_possible_map(void)
+@@ -83,6 +83,8 @@
+ #include <asm/stackprotector.h>
+ #include <asm/sev.h>
+ 
++#include <xen/xen.h>
++
+ /* representing HT siblings of each logical CPU */
+ DEFINE_PER_CPU_READ_MOSTLY(cpumask_var_t, cpu_sibling_map);
+ EXPORT_PER_CPU_SYMBOL(cpu_sibling_map);
+@@ -1555,8 +1557,9 @@ __init void prefill_possible_map(void)
  
  	/* nr_cpu_ids could be reduced via nr_cpus= */
  	if (possible > nr_cpu_ids) {
