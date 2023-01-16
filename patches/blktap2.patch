@@ -41,9 +41,11 @@ Guest block devices handling.
 ################################################################################
 PATCHES 
 ################################################################################
+diff --git a/drivers/block/Kconfig b/drivers/block/Kconfig
+index a41145d52de9..505bb2460906 100644
 --- a/drivers/block/Kconfig
 +++ b/drivers/block/Kconfig
-@@ -427,4 +427,13 @@ config BLK_DEV_RSXX
+@@ -416,4 +416,13 @@ config BLK_DEV_UBLK
  
  source "drivers/block/rnbd/Kconfig"
  
@@ -57,22 +59,30 @@ PATCHES
 +         as files, in memory, or on other hosts across the network.
 +
  endif # BLK_DEV
+diff --git a/drivers/block/Makefile b/drivers/block/Makefile
+index 101612cba303..3deb5a01cc36 100644
 --- a/drivers/block/Makefile
 +++ b/drivers/block/Makefile
-@@ -26,6 +26,7 @@ obj-$(CONFIG_SUNVDC)		+= sunvdc.o
+@@ -25,6 +25,7 @@ obj-$(CONFIG_SUNVDC)		+= sunvdc.o
+ 
  obj-$(CONFIG_BLK_DEV_NBD)	+= nbd.o
- obj-$(CONFIG_BLK_DEV_CRYPTOLOOP) += cryptoloop.o
  obj-$(CONFIG_VIRTIO_BLK)	+= virtio_blk.o
 +obj-$(CONFIG_BLK_DEV_TAP)	+= blktap/
  
- obj-$(CONFIG_BLK_DEV_SX8)	+= sx8.o
- 
+ obj-$(CONFIG_XEN_BLKDEV_FRONTEND)	+= xen-blkfront.o
+ obj-$(CONFIG_XEN_BLKDEV_BACKEND)	+= xen-blkback/
+diff --git a/drivers/block/blktap/Makefile b/drivers/block/blktap/Makefile
+new file mode 100644
+index 000000000000..923a7c58da76
 --- /dev/null
 +++ b/drivers/block/blktap/Makefile
 @@ -0,0 +1,3 @@
 +obj-$(CONFIG_BLK_DEV_TAP) := blktap.o
 +
 +blktap-objs := control.o ring.o device.o request.o sysfs.o
+diff --git a/drivers/block/blktap/blktap.h b/drivers/block/blktap/blktap.h
+new file mode 100644
+index 000000000000..2c60602ab790
 --- /dev/null
 +++ b/drivers/block/blktap/blktap.h
 @@ -0,0 +1,184 @@
@@ -260,6 +270,9 @@ PATCHES
 +
 +
 +#endif
+diff --git a/drivers/block/blktap/control.c b/drivers/block/blktap/control.c
+new file mode 100644
+index 000000000000..2f8584a7bab4
 --- /dev/null
 +++ b/drivers/block/blktap/control.c
 @@ -0,0 +1,360 @@
@@ -623,9 +636,12 @@ PATCHES
 +module_init(blktap_init);
 +module_exit(blktap_exit);
 +MODULE_LICENSE("Dual BSD/GPL");
+diff --git a/drivers/block/blktap/device.c b/drivers/block/blktap/device.c
+new file mode 100644
+index 000000000000..6aa1fb0d0574
 --- /dev/null
 +++ b/drivers/block/blktap/device.c
-@@ -0,0 +1,683 @@
+@@ -0,0 +1,684 @@
 +#include <linux/fs.h>
 +#include <linux/blkdev.h>
 +#include <linux/blk-mq.h>
@@ -1231,6 +1247,7 @@ PATCHES
 +	gd->first_minor = minor;
 +	gd->fops = &blktap_device_file_operations;
 +	gd->private_data = tapdev;
++	gd->flags |= GENHD_FL_NO_PART;
 +
 +	gd->queue->queuedata = tap;
 +	tapdev->gd = gd;
@@ -1309,6 +1326,9 @@ PATCHES
 +	if (blktap_device_major)
 +		unregister_blkdev(blktap_device_major, "tapdev");
 +}
+diff --git a/drivers/block/blktap/request.c b/drivers/block/blktap/request.c
+new file mode 100644
+index 000000000000..09bfb0756696
 --- /dev/null
 +++ b/drivers/block/blktap/request.c
 @@ -0,0 +1,427 @@
@@ -1739,6 +1759,9 @@ PATCHES
 +		request_cache = NULL;
 +	}
 +}
+diff --git a/drivers/block/blktap/ring.c b/drivers/block/blktap/ring.c
+new file mode 100644
+index 000000000000..8e24354ed504
 --- /dev/null
 +++ b/drivers/block/blktap/ring.c
 @@ -0,0 +1,823 @@
@@ -2565,6 +2588,9 @@ PATCHES
 +
 +	blktap_ring_major = 0;
 +}
+diff --git a/drivers/block/blktap/sysfs.c b/drivers/block/blktap/sysfs.c
+new file mode 100644
+index 000000000000..7992d00f0634
 --- /dev/null
 +++ b/drivers/block/blktap/sysfs.c
 @@ -0,0 +1,359 @@
@@ -2927,6 +2953,9 @@ PATCHES
 +
 +	return err;
 +}
+diff --git a/include/linux/blktap.h b/include/linux/blktap.h
+new file mode 100644
+index 000000000000..0b1496145227
 --- /dev/null
 +++ b/include/linux/blktap.h
 @@ -0,0 +1,120 @@
