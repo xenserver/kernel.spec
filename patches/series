@@ -73,65 +73,6 @@ kexec-reserve-crashkernel-region.patch
 # 0001-xen-swiotlb-rework-early-repeat-code.patch
 
 #
-# Intel GVT-g Support
-#
-# 0001-arch-x86-xen-add-infrastruction-in-xen-to-support-gv.patch
-# 0002-drm-i915-gvt-write-guest-ppgtt-entry-for-xengt-suppo.patch
-# 0003-drm-i915-xengt-xengt-moudule-initial-files.patch
-# 0004-drm-i915-xengt-check-on_destroy-on-pfn_to_mfn.patch
-# 0005-arch-x86-xen-Import-x4.9-interface-for-ioreq.patch
-# 0006-i915-gvt-xengt.c-Use-new-dm_op-instead-of-hvm_op.patch
-# 0007-i915-gvt-xengt.c-New-interface-to-write-protect-PPGT.patch
-# 0008-i915-gvt-xengt.c-Select-vgpu-type-according-to-low_g.patch
-# 0009-drm-i915-gvt-Don-t-output-error-message-when-DomU-ma.patch
-# 0010-drm-i915-gvt-xengt-Correctly-get-low-mem-max-gfn.patch
-# 0011-drm-i915-gvt-Fix-dom0-call-trace-at-shutdown-or-rebo.patch
-# 0012-hvm-dm_op.h-Sync-dm_op-interface-to-xen-4.9-release.patch
-# 0013-drm-i915-gvt-Apply-g2h-adjust-for-GTT-mmio-access.patch
-# 0014-drm-i915-gvt-Apply-g2h-adjustment-during-fence-mmio-.patch
-# 0015-drm-i915-gvt-Patch-the-gma-in-gpu-commands-during-co.patch
-# 0016-drm-i915-gvt-Retrieve-the-guest-gm-base-address-from.patch
-# 0017-drm-i915-gvt-Align-the-guest-gm-aperture-start-offse.patch
-# 0018-drm-i915-gvt-Add-support-to-new-VFIO-subregion-VFIO_.patch
-# 0019-drm-i915-gvt-Implement-vGPU-status-save-and-restore-.patch
-# 0020-vfio-Implement-new-Ioctl-VFIO_IOMMU_GET_DIRTY_BITMAP.patch
-# 0021-drm-i915-gvt-Add-dev-node-for-vGPU-state-save-restor.patch
-# 0022-drm-i915-gvt-Add-interface-to-control-the-vGPU-runni.patch
-# 0023-drm-i915-gvt-Modify-the-vGPU-save-restore-logic-for-.patch
-# 0024-drm-i915-gvt-Add-log-dirty-support-for-XENGT-migrati.patch
-# 0025-drm-i915-gvt-xengt-Add-iosrv_enabled-to-track-iosrv-.patch
-# 0026-drm-i915-gvt-Add-xengt-ppgtt-write-handler.patch
-# 0027-drm-i915-gvt-xengt-Impliment-mpt-dma_map-unmap_guest.patch
-# 0028-drm-i915-gvt-introduce-a-new-VFIO-region-for-vfio-de.patch
-# 0029-drm-i915-gvt-change-the-return-value-of-opregion-acc.patch
-# 0030-drm-i915-gvt-Rebase-the-code-to-gvt-staging-for-live.patch
-# 0031-drm-i915-gvt-Apply-g2h-adjustment-to-buffer-start-gm.patch
-# 0032-drm-i915-gvt-Fix-xengt-opregion-handling-in-migratio.patch
-# 0033-drm-i915-gvt-XenGT-migration-optimize.patch
-# 0034-drm-i915-gvt-Add-vgpu-execlist-info-into-migration-d.patch
-# 0035-drm-i915-gvt-Emulate-ring-mode-register-restore-for-.patch
-# 0036-drm-i915-gvt-Use-copy_to_user-to-return-opregion.patch
-# 0037-drm-i915-gvt-Expose-opregion-in-vgpu-open.patch
-# 0038-drm-i915-gvt-xengt-Don-t-shutdown-vm-at-ioreq-failur.patch
-# 0039-drm-i915-gvt-Emulate-hw-status-page-address-register.patch
-# 0040-drm-i915-gvt-migration-copy-vregs-on-vreg-load.patch
-# 0041-drm-i915-gvt-Fix-a-command-corruption-caused-by-live.patch
-# 0042-drm-i915-gvt-update-force-to-nonpriv-register-whitel.patch
-# 0043-drm-i915-gvt-xengt-Fix-xengt-instance-destroy-error.patch
-# 0044-drm-i915-gvt-invalidate-old-ggtt-page-when-update-gg.patch
-# 0045-drm-i915-gvt-support-inconsecutive-partial-gtt-entry.patch
-# Local GVT-g patches
-#set-XENMEM_get_mfn_from_pfn-hypercall-number.patch
-#gvt-enforce-primary-class-id.patch
-#gvt-use-xs-vgpu-type.patch
-#xengt-pviommu-basic.patch
-#xengt-pviommu-unmap.patch
-#get_domctl_interface_version.patch
-#xengt-fix-shutdown-failures.patch
-#xengt-i915-gem-vgtbuffer.patch
-#xengt-gtt-2m-alignment.patch
-
-#
 # Performance optimizations
 #
 # net-core__order-3_frag_allocator_causes_swiotlb_bouncing_under_xen.patch
