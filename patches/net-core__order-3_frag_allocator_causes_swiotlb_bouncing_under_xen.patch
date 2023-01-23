@@ -20,16 +20,16 @@ driver domains, and there are lots of situations where this is not possible.
 
 Signed-off-by: Zoltan Kiss <zoltan.kiss@citrix.com>
 
-diff --git a/net/core/sock.c b/net/core/sock.c
-index 68d08ed5521e..05160c26ea3d 100644
---- a/net/core/sock.c
-+++ b/net/core/sock.c
-@@ -2168,7 +2168,7 @@ static void sk_leave_memory_pressure(struct sock *sk)
- }
+diff --git a/include/net/sock.h b/include/net/sock.h
+index e0517ecc6531..43407c704a68 100644
+--- a/include/net/sock.h
++++ b/include/net/sock.h
+@@ -2894,7 +2894,7 @@ extern int sysctl_optmem_max;
+ extern __u32 sysctl_wmem_default;
+ extern __u32 sysctl_rmem_default;
  
- /* On 32bit arches, an skb frag is limited to 2^15 */
 -#define SKB_FRAG_PAGE_ORDER	get_order(32768)
 +#define SKB_FRAG_PAGE_ORDER	get_order(4096)
+ DECLARE_STATIC_KEY_FALSE(net_high_order_alloc_disable_key);
  
- /**
-  * skb_page_frag_refill - check that a page_frag contains enough room
+ static inline int sk_get_wmem0(const struct sock *sk, const struct proto *proto)
