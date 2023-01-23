@@ -9,10 +9,10 @@ A solution to this problem would be to make idle_cpu return 0 when the CPU is ru
 Instead, the following patch is a partial solution, only handling the case when the currently-executing CPU is in softirq context. This was sufficient to solve the problem I observed.
 
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index c628ce1..9f6c8cd 100644
+index 535af9fbea7b..cad0f79501ed 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -3798,6 +3798,10 @@ int idle_cpu(int cpu)
+@@ -7158,6 +7158,10 @@ int idle_cpu(int cpu)
  	if (rq->nr_running)
  		return 0;
  
@@ -21,5 +21,5 @@ index c628ce1..9f6c8cd 100644
 +		return 0;
 +
  #ifdef CONFIG_SMP
- 	if (!llist_empty(&rq->wake_list))
+ 	if (rq->ttwu_pending)
  		return 0;
