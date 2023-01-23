@@ -76,7 +76,6 @@ kexec-reserve-crashkernel-region.patch
 #
 net-core__order-3_frag_allocator_causes_swiotlb_bouncing_under_xen.patch
 idle_cpu-return-0-during-softirq.patch
-# default-xen-swiotlb-size-128MiB.patch
 
 # DLM fixes
 # dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
