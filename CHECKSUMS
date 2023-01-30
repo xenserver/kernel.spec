@@ -1,4 +1,3 @@
 ## Remote Source Checksums
 ## <size-in-bytes> <sha256sum> <filename>
-22674 a0d3870f5bdba541968d2a7377088ba28b610dd55f43155f598f24d74fa14fd4 Citrix_Logo_Black.png
-161046676 22332af61c9e051306239e9f0dde4ddc686ec5d9d8bd8747d842735d757318f0 kernel-4.19.19.tar.gz
+220649638 f5f4cc3fba0e719836095bfdaa7c0407cb4c8716f897321c2bf5fb2f1f588c20 kernel-6.1.8.tar.gz
