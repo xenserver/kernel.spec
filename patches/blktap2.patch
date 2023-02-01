@@ -638,7 +638,7 @@ index 000000000000..2f8584a7bab4
 +MODULE_LICENSE("Dual BSD/GPL");
 diff --git a/drivers/block/blktap/device.c b/drivers/block/blktap/device.c
 new file mode 100644
-index 000000000000..6aa1fb0d0574
+index 000000000000..9c8213ed7210
 --- /dev/null
 +++ b/drivers/block/blktap/device.c
 @@ -0,0 +1,684 @@
@@ -708,7 +708,7 @@ index 000000000000..6aa1fb0d0574
 +
 +	iput(bdev->bd_inode);
 +
-+	if (!bdev->bd_openers) {
++    if (!atomic_read(&bdev->bd_openers)) {
 +		set_bit(BLKTAP_DEVICE_CLOSED, &tap->dev_inuse);
 +		blktap_ring_kick_user(tap);
 +	}
@@ -746,7 +746,7 @@ index 000000000000..6aa1fb0d0574
 +		return 0;
 +
 +	case SCSI_IOCTL_GET_IDLUN:
-+		if (!access_ok(argument, sizeof(struct scsi_idlun)))
++        if (!access_ok((const void __user*)argument, sizeof(struct scsi_idlun)))
 +			return -EFAULT;
 +
 +		/* return 0 for now. */
@@ -945,7 +945,7 @@ index 000000000000..6aa1fb0d0574
 +		limits->discard_granularity = info->trim_block_size;
 +		limits->discard_alignment   = info->trim_block_offset;
 +
-+		blk_queue_flag_set(QUEUE_FLAG_DISCARD, rq);
++		/* blk_queue_flag_set(QUEUE_FLAG_DISCARD, rq); */
 +	}
 +}
 +
@@ -1068,7 +1068,7 @@ index 000000000000..6aa1fb0d0574
 +	}
 +
 +	mutex_lock(&tapdev->lock);
-+	if (bdev->bd_openers) {
++    if (atomic_read(&bdev->bd_openers)) {
 +		err = -EBUSY;
 +		goto out;
 +	}
@@ -1078,7 +1078,7 @@ index 000000000000..6aa1fb0d0574
 +	del_gendisk(gd);
 +	gd->private_data = NULL;
 +
-+	blk_cleanup_disk(gd);
++    put_disk(gd);
 +
 +	blk_mq_free_tag_set(&tapdev->tag_set);
 +
@@ -1294,7 +1294,7 @@ index 000000000000..6aa1fb0d0574
 +	if (bdev) {
 +		s += snprintf(s, end - s,
 +			      "bdev openers:%d closed:%d\n",
-+			      bdev->bd_openers,
++                  atomic_read(&bdev->bd_openers),
 +			      test_bit(BLKTAP_DEVICE_CLOSED, &tap->dev_inuse));
 +		iput(bdev->bd_inode);
 +	}
@@ -1328,10 +1328,10 @@ index 000000000000..6aa1fb0d0574
 +}
 diff --git a/drivers/block/blktap/request.c b/drivers/block/blktap/request.c
 new file mode 100644
-index 000000000000..09bfb0756696
+index 000000000000..18feb6a19d19
 --- /dev/null
 +++ b/drivers/block/blktap/request.c
-@@ -0,0 +1,427 @@
+@@ -0,0 +1,428 @@
 +#include <linux/mempool.h>
 +#include <linux/spinlock.h>
 +#include <linux/mutex.h>
@@ -1637,10 +1637,11 @@ index 000000000000..09bfb0756696
 +	kfree(pool);
 +}
 +
++ATTRIBUTE_GROUPS(blktap_page_pool);
 +struct kobj_type blktap_page_pool_ktype = {
 +	.release       = blktap_page_pool_release,
 +	.sysfs_ops     = &blktap_page_pool_sysfs_ops,
-+	.default_attrs = blktap_page_pool_attrs,
++    .default_groups = blktap_page_pool_groups,
 +};
 +
 +static void*
@@ -2590,7 +2591,7 @@ index 000000000000..8e24354ed504
 +}
 diff --git a/drivers/block/blktap/sysfs.c b/drivers/block/blktap/sysfs.c
 new file mode 100644
-index 000000000000..7992d00f0634
+index 000000000000..e1b509c7fb81
 --- /dev/null
 +++ b/drivers/block/blktap/sysfs.c
 @@ -0,0 +1,359 @@
@@ -2598,7 +2599,7 @@ index 000000000000..7992d00f0634
 +#include <linux/device.h>
 +#include <linux/module.h>
 +#include <linux/sched.h>
-+#include <linux/genhd.h>
++/* #include <linux/genhd.h> */
 +#include <linux/blkdev.h>
 +
 +#include "blktap.h"
@@ -2829,8 +2830,8 @@ index 000000000000..7992d00f0634
 +
 +	init_waitqueue_head(&tap->remove_wait);
 +
-+	dev = device_create(class, NULL, ring->devno,
-+			    tap, "blktap%d", tap->minor);
++    dev = device_create(class, NULL, ring->devno,
++                tap, "blktap/blktap%d", tap->minor);
 +	if (IS_ERR(dev))
 +		err = PTR_ERR(dev);
 +	if (!err)
