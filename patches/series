@@ -301,6 +301,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-gfs2-clear-buf_in_tr-when-ending-a-transaction-in-sw.patch
 # df359f0d09dc029829b66322707a2f558cb720f7 (5.4-rc2)
 0001-xen-efi-Set-nonblocking-callbacks.patch
+# 20eb4f29b60286e0d6dc01d9c260b4bd383c58fb (5.4-rc6)
+0001-net-fix-sk_page_frag-recursion-from-memory-reclaim.patch
 # ba0a64bcf8fc491f73e4646069d97abb4374beb3 (5.0-rc3)
 0001-drm-i915-gvt-Allow-F_CMD_ACCESS-on-mmio-0x21f0.patch
 # 8d0980704842e8a68df2c3164c1c165e5c7ebc08 (5.5-rc1)
@@ -449,6 +451,28 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-gfs2-change-from-write-to-read-lock-for-sd_log_flush.patch
 # 75b46c437f6b0f8e37032a407c7373f85f5c26a8 (5.7-rc1)
 0001-gfs2-Fix-oversight-in-gfs2_ail1_flush.patch
+# 0774dc7643db525f0bb9d0aa212cbfad3a412fc6 (5.8-rc1)
+0001-dlm-use-the-tcp-version-of-accept_from_sock-for-sctp.patch
+# b58f0e8f38c0a44afa59601a115bd231f23471e1 (5.8-rc1)
+0002-net-add-sock_set_reuseaddr.patch
+# 76ee0785f42afbc0418072b7179d95f450d3c9a8 (5.8-rc1)
+0003-net-add-sock_set_sndtimeo.patch
+# ce3d9544cecacd40389c399d2b7ca31acc533b70 (5.8-rc1)
+0004-net-add-sock_set_keepalive.patch
+# 26cfabf9cdd273650126d84a48a7f8dedbcded48 (5.8-rc1)
+0005-net-add-sock_set_rcvbuf.patch
+# 12abc5ee7873a085cc280240822b8ac53c86fecd (5.8-rc1)
+0006-tcp-add-tcp_sock_set_nodelay.patch
+# 40ef92c6ec09bd8aaffccfa41a715d1df5625f95 (5.8-rc1)
+0007-sctp-add-sctp_sock_set_nodelay.patch
+# a4e439a6f628a52f7074c9d73ec7eb4f6c1a4dfc (5.8-rc1)
+0009-dlm-dlm_internal-Replace-zero-length-array-with-flex.patch
+# 3c80d3794dac5b0f50132846113a120d881462ec (5.8-rc1)
+0010-dlm-user-Replace-zero-length-array-with-flexible-arr.patch
+# 90db4f8be38629bd09183b78079d582221523e25 (5.8-rc1)
+0011-fs-dlm-remove-unneeded-semicolon-in-rcom.c.patch
+# fe204591cc9480347af7d2d6029b24a62e449486 (5.8-rc1)
+0012-dlm-remove-BUG-before-panic.patch
 # ac9155842829a811c12d3e1868a133fdb8300df0 (linux-gfs2/for-rc5)
 0001-gfs2-fix-withdraw-sequence-deadlock.patch
 # a8b7528b69d4dc7e94d0338851ff8c929231fc4b (linux-gfs2/for-rc5)
@@ -463,6 +487,222 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-scsi-libfc-free-response-frame-from-GPN_ID.patch
 # 6b51fd3f65a22e3d1471b18a1d56247e246edd46 (linux-next)
 0001-xen-xenbus-ensure-xenbus_map_ring_valloc-returns-pro.patch
+# 3f649ab728cda8038259d8f14492fe400fbab911 (5.9-rc1)
+0013-treewide-Remove-uninitialized_var-usage.patch
+# 0ffddafc3a3970ef7013696e7f36b3d378bc4c16 (5.9-rc1)
+0014-dlm-Fix-kobject-memleak.patch
+# 84d1c617402e7e67fc95ab2384da8dae7d1b0efe (5.9-rc1)
+0001-net-sock-add-sock_set_mark.patch
+# a5b7ab6352bfaab6eec4df6618a135341d72c247 (5.9-rc1)
+0015-fs-dlm-set-skb-mark-for-listen-socket.patch
+# 9c9f168f5b145986535f727d259ef75f6ea26990 (5.9-rc1)
+0016-fs-dlm-set-skb-mark-per-peer-socket.patch
+# 0ea47e4d2109efd61e9949d014b37ea835f20861 (5.9-rc1)
+0017-fs-dlm-don-t-close-socket-on-invalid-message.patch
+# ba3ab3ca68caafb7700c4abae357b7fb7538df11 (5.9-rc1)
+0018-fs-dlm-change-handling-of-reconnects.patch
+# 055923bf6b48659755b5f0169e34107ee2cb9b68 (5.9-rc1)
+0019-fs-dlm-implement-tcp-graceful-shutdown.patch
+# aa7ab1e20882b04fc3e45da77a9dad5cbbefba99 (5.10-rc1)
+0021-fs-dlm-synchronize-dlm-before-shutdown.patch
+# a47666eb763cc1b8b48bd88185ca56676f40ca89 (5.10-rc1)
+0022-fs-dlm-make-connection-hash-lockless.patch
+# 043697f030c5c7889682c82f08e05adeb613939a (5.10-rc1)
+0023-fs-dlm-fix-dlm_local_addr-memory-leak.patch
+# 3d2825c8c6105b0f36f3ff72760799fa2e71420e (5.10-rc1)
+0024-fs-dlm-fix-configfs-memory-leak.patch
+# 0de984323ac56aa420e6f28d7ce205a293fdb649 (5.10-rc1)
+0025-fs-dlm-move-free-writequeue-into-con-free.patch
+# 948c47e9bcb6a42229cb1da1cc350c887a33ebb8 (5.10-rc1)
+0026-fs-dlm-handle-possible-othercon-writequeues.patch
+# 7ae0451e2e6c29ff9fc17754b1129d9491177634 (5.10-rc1)
+0027-fs-dlm-use-free_con-to-free-connection.patch
+# 0461e0db941f8f49dcfd0576c4449f2e5beda2f6 (5.10-rc1)
+0028-fs-dlm-remove-lock-dependency-warning.patch
+# 3f78cd7d2449a07904b3a23751758cbdeaaa20f3 (5.10-rc1)
+0029-fs-dlm-fix-mark-per-nodeid-setting.patch
+# e1a0ec30a571f176e9b324daba4c0e3f200fe882 (5.10-rc1)
+0030-fs-dlm-handle-range-check-as-callback.patch
+# 4e192ee68e5af301470a925b76700d788db35d96 (5.10-rc1)
+0031-fs-dlm-disallow-buffer-size-below-default.patch
+# 4798cbbfbd00c498339bdcf4cc2429f53eb374ec (5.10-rc1)
+0032-fs-dlm-rework-receive-handling.patch
+# 4f2b30fd9b4bd6e3620fe55786df7fc5f89ad526 (5.10-rc1)
+0033-fs-dlm-fix-race-in-nodeid2con.patch
+# 5cbec208dc994de860ae72d3340bc54f14e71b39 (5.11-rc1)
+0034-fs-dlm-fix-proper-srcu-api-call.patch
+# 9f8f9c774ad10aa1c15952c36f580d7e3711a100 (5.11-rc1)
+0035-fs-dlm-define-max-send-buffer.patch
+# 692f51c8cbe752cb16ea2a75016ea0a497d00b1c (5.11-rc1)
+0036-fs-dlm-add-get-buffer-error-handling.patch
+# 53a5edaa05c1073e47668f167ec9788383c780e1 (5.11-rc1)
+0037-fs-dlm-flush-othercon-at-close.patch
+# 19633c7e204b99fe9b952c70b712778b24a8d137 (5.11-rc1)
+0038-fs-dlm-handle-non-blocked-connect-event.patch
+# 6cde210a975879a6da74b5755065c7ea3ccbcb90 (5.11-rc1)
+0039-fs-dlm-add-helper-for-init-connection.patch
+# 0672c3c280efd33b8037863fc2bbc3510670a7d3 (5.11-rc1)
+0040-fs-dlm-move-connect-callback-in-node-creation.patch
+# 42873c903bd712b40d827c2bed100ccefa66fce8 (5.11-rc1)
+0041-fs-dlm-move-shutdown-action-to-node-creation.patch
+# 13004e8afedcaab5a2e4c1fac4fbeafa629bca07 (5.11-rc1)
+0042-fs-dlm-refactor-sctp-sock-parameter.patch
+# d11ccd451b655617388ace167ab2440b4b4cc95b (5.11-rc1)
+0043-fs-dlm-listen-socket-out-of-connection-hash.patch
+# 1a26bfafbce0f2ec8cfe04d9cdcaead0e6dd58ec (5.11-rc1)
+0044-fs-dlm-fix-check-for-multi-homed-hosts.patch
+# 40c6b83e5a07d1dc3952a5ad040eb1c7c966c4fe (5.11-rc1)
+0045-fs-dlm-constify-addr_compare.patch
+# 4f19d071f9bee1bb2040ae73436314a5ec9ede44 (5.11-rc1)
+0046-fs-dlm-check-on-existing-node-address.patch
+# 92c48950b43f4a767388cf87709d8687151a641f (5.13-rc1)
+0047-fs-dlm-fix-debugfs-dump.patch
+# e125fbeb538e5e35a00c6c8150a5361bef34814c (5.13-rc1)
+0048-fs-dlm-fix-mark-setting-deadlock.patch
+# b30a624f50d9b637ffe9ef3cf4c53abd5bc607d1 (5.13-rc1)
+0049-fs-dlm-set-connected-bit-after-accept.patch
+# e9a470acd930574be812663708dfad6f6f94d80a (5.13-rc1)
+0050-fs-dlm-set-subclass-for-othercon-sock_mutex.patch
+# 8aa9540b49e0833feba75dbf4f45babadd0ed215 (5.13-rc1)
+0051-fs-dlm-add-errno-handling-to-check-callback.patch
+# 517461630d1c25ee4dfc1dee80973a64189d6ccf (5.13-rc1)
+0052-fs-dlm-add-check-if-dlm-is-currently-running.patch
+# c45674fbdda138814ca21138475219c96fa5aa1f (5.13-rc1)
+0053-fs-dlm-change-allocation-limits.patch
+# e1a7cbce53f6524e28421b980464a36f0fa9631c (5.13-rc1)
+0054-fs-dlm-use-GFP_ZERO-for-page-buffer.patch
+# f0747ebf48f362ebfc93bc383d6be2b8c8f05b5a (5.13-rc1)
+0055-fs-dlm-simplify-writequeue-handling.patch
+# 710176e8363f269c6ecd73d203973b31ace119d3 (5.13-rc1)
+0056-fs-dlm-check-on-minimum-msglen-size.patch
+# df9e06b800ed025411ce9ab348299b3ef258cf8b (5.13-rc1)
+0057-fs-dlm-remove-unaligned-memory-access-handling.patch
+# eec054b5a7cfe6d1f1598a323b05771ee99857b5 (5.13-rc1)
+0058-fs-dlm-flush-swork-on-shutdown.patch
+# 9d232469bcd772dbedb9e75a165c681b920524ee (5.13-rc1)
+0059-fs-dlm-add-shutdown-hook.patch
+# 2fd8db2dd05d895961c7c7b9fa02d72f385560e4 (5.13-rc1)
+0060-fs-dlm-fix-missing-unlock-on-error-in-accept_from_so.patch
+# c937aabbd7f46fa3b283744169a6b48dafbd6cc7 (5.14-rc1)
+0061-fs-dlm-always-run-complete-for-possible-waiters.patch
+# 2df6b7627a81b1407378125246eacdb1d8c90036 (5.14-rc1)
+0062-fs-dlm-add-dlm-macros-for-ratelimit-log.patch
+# b38bc9c2b3171f4411d80015ecb876bc6f9bcd26 (5.14-rc1)
+0063-fs-dlm-fix-srcu-read-lock-usage.patch
+# 7443bc962509912c70c587db71449daff26b9678 (5.14-rc1)
+0064-fs-dlm-set-is-othercon-flag.patch
+# ba868d9deaab2bb1c09e50650127823925154802 (5.14-rc1)
+0065-fs-dlm-reconnect-if-socket-error-report-occurs.patch
+# c6aa00e3d20c2767ba3f57b64eb862572b9744b3 (5.14-rc1)
+0066-fs-dlm-cancel-work-sync-othercon.patch
+# 8aa31cbf20ad168c35dd83476629402aacbf5a44 (5.14-rc1)
+0067-fs-dlm-fix-connection-tcp-EOF-handling.patch
+# 6fb5cf9d4206f2cdccb05be1bf2307dab4e5babe (5.14-rc1)
+0068-fs-dlm-public-header-in-out-utility.patch
+# a070a91cf1402b5328d3517d1fccbdeec58d3f2d (5.14-rc1)
+0069-fs-dlm-add-more-midcomms-hooks.patch
+# 8f2dc78dbc2010b497bb58e0460cb44c678a3c5b (5.14-rc1)
+0070-fs-dlm-make-buffer-handling-per-msg.patch
+# 2874d1a68c4ec5623a05c8118f5dbaefb30b37ff (5.14-rc1)
+0071-fs-dlm-add-functionality-to-re-transmit-a-message.patch
+# 37a247da517f4315eed21585be8aa516e0b9cec9 (5.14-rc1)
+0072-fs-dlm-move-out-some-hash-functionality.patch
+# 8e2e40860c7f67c0b19b13d92cfea03a19232ce2 (5.14-rc1)
+0073-fs-dlm-add-union-in-dlm-header-for-lockspace-id.patch
+# 489d8e559c6596eb08e16447d9830bc39afbe54e (5.14-rc1)
+0074-fs-dlm-add-reliable-connection-if-reconnect.patch
+# 5b2f981fde8b0dbf0bfa117bb4322342fcfb7174 (5.14-rc1)
+0075-fs-dlm-add-midcomms-debugfs-functionality.patch
+# 706474fbc5fedd7799b488962aad3541b235165b (5.14-rc1)
+0076-fs-dlm-don-t-allow-half-transmitted-messages.patch
+# f6089981d07e6e1cc053f4c239e458eed122c092 (5.14-rc1)
+0077-fs-dlm-Fix-memory-leak-of-object-mh.patch
+# 7d3848c03e09ea9cdfde8bb2b82282d252943ee6 (5.14-rc1)
+0078-fs-dlm-Fix-spelling-mistake-stucked-stuck.patch
+# fcef0e6c27ce109d2c617aa12f0bfd9f7ff47d38 (5.14-rc1)
+0079-fs-dlm-fix-lowcomms_start-error-case.patch
+# 700ab1c363c7b54c9ea3222379b33fc00ab02f7b (5.14-rc1)
+0080-fs-dlm-fix-memory-leak-when-fenced.patch
+# 6c6a1cc666956cbb3ac6db79ed401ee027e6f950 (5.14-rc1)
+0081-fs-dlm-use-alloc_ordered_workqueue.patch
+# 9a4139a79403161f190cf30be7d89ac877ae3b12 (5.14-rc1)
+0082-fs-dlm-move-dlm-allow-conn.patch
+# ac7d5d036dc93710971f532ed57f9a6858a2b262 (5.14-rc1)
+0083-fs-dlm-introduce-proto-values.patch
+# d10a0b88751a0954c14e11fd988da00d3b0d5445 (5.14-rc1)
+0084-fs-dlm-rename-socket-and-app-buffer-defines.patch
+# f5fe8d5107ad68279528f39ceae64ab0d68deb3c (5.14-rc1)
+0085-fs-dlm-fix-race-in-mhandle-deletion.patch
+# 957adb68b3f7df8421a05f1647d3027f2acad310 (5.14-rc1)
+0086-fs-dlm-invalid-buffer-access-in-lookup-error.patch
+# feb704bd17786c8ff52a49d7759b8ee4f3a5aaac (5.15-rc1)
+0087-fs-dlm-use-sk-sk_socket-instead-of-con-sock.patch
+# d921a23f3e1a703875db436cc7cdb4404cf1565f (5.15-rc1)
+0088-fs-dlm-use-READ_ONCE-for-config-var.patch
+# b892e4792c992a0d5a272c3bdd6155bf772acfa7 (5.15-rc1)
+0089-fs-dlm-fix-typo-in-tlv-prefix.patch
+# 052849beeab02306d1420d03da959e7db883b375 (5.15-rc1)
+0090-fs-dlm-clear-CF_APP_LIMITED-on-close.patch
+# 88aa023a2556aae92664f135eae794be9449e4f3 (5.15-rc1)
+0091-fs-dlm-cleanup-and-remove-_send_rcom.patch
+# 66d5955a098d504b5a34c35d56a967c536264673 (5.15-rc1)
+0092-fs-dlm-introduce-con_next_wq-helper.patch
+# a66c008cd16a122e340d48f01ddf8cd768368717 (5.15-rc1)
+0093-fs-dlm-move-to-static-proto-ops.patch
+# 2dc6b1158c28c3a5e86d162628810312f98d5e97 (5.15-rc1)
+0094-fs-dlm-introduce-generic-listen.patch
+# 90d21fc0479dc0b5d338d664ddb55e5017b44f3e (5.15-rc1)
+0095-fs-dlm-auto-load-sctp-module.patch
+# 8728a455d20ddadecd767337475fc1371e031d79 (5.15-rc1)
+0096-fs-dlm-generic-connect-func.patch
+# c51b0221798b695ac1beac6597d3a0acf039384b (5.15-rc1)
+0097-fs-dlm-fix-multiple-empty-writequeue-alloc.patch
+# 62699b3f0a62435fceb8debf295e90a5ea259e04 (5.15-rc1)
+0098-fs-dlm-move-receive-loop-into-receive-handler.patch
+# b97f85259fca5accc2cd5f7c4f42fa0dd8efda48 (5.15-rc1)
+0099-fs-dlm-implement-delayed-ack-handling.patch
+# aee742c9928ab4f5f4e0b00f41fb2d2cffae179e (5.15-rc1)
+0100-fs-dlm-fix-return-EINTR-on-recovery-stopped.patch
+# ecd95673142ef80169a6c003b569b8a86d1e6329 (5.15-rc1)
+0101-fs-dlm-avoid-comms-shutdown-delay-in-release_lockspa.patch
+# fe93367541bcedaba1dd5cb9cf138eec0267ea56 (5.17-rc1)
+0001-fs-dlm-remove-check-SCTP-is-loaded-message.patch
+# 5c16febbc19bb463bfb8e80cb5b24ec6ff1a439f (5.17-rc1)
+0001-fs-dlm-let-handle-callback-data-as-void.patch
+# b87b1883efe385e56384ff48e6f3108a33fde508 (5.17-rc1)
+0001-fs-dlm-remove-double-list_first_entry-call.patch
+# 4c3d90570bcc2b338f70f61f01110268e281ca3c (5.17-rc1)
+0001-fs-dlm-don-t-call-kernel_getpeername-in-error_report.patch
+# 92c44605381418b01af44c63fd27185cac368866 (5.17-rc1)
+0001-fs-dlm-replace-use-of-socket-sk_callback_lock-with-s.patch
+# 1b9beda83e27a0c2cd75d1cb743c297c7b36c844 (5.17-rc1)
+0001-fs-dlm-fix-build-with-CONFIG_IPV6-disabled.patch
+# bcbfea41e1f9d516faed1faf0f2d390c000bf0d9 (5.17-rc1)
+0001-fs-dlm-check-for-pending-users-filling-buffers.patch
+# be3b0400edbf68556cd390125e2c868988616391 (5.17-rc1)
+0001-fs-dlm-remove-wq_alloc-mutex.patch
+# 3af2326ca0a13cf84aeb75e001e757ff3cefeae9 (5.17-rc1)
+0001-fs-dlm-memory-cache-for-writequeue_entry.patch
+# e4dc81ed5a8069b8ae56116058ebbad77ff559ec (5.17-rc1)
+0001-fs-dlm-memory-cache-for-lowcomms-hotpath.patch
+# feae43f8aa88309224b27bbe3a59fcb9aefab6f5 (5.17-rc1)
+0001-fs-dlm-print-cluster-addr-if-non-cluster-node-connec.patch
+# 1f4f10845e14690b02410de50d9ea9684625a4ae (5.19-rc1)
+0001-dlm-uninitialized-variable-on-error-in-dlm_listen_fo.patch
+# a8449f232ee316208185ef7fbedc4a2c48da2a34 (5.19-rc1)
+0001-dlm-add-__CHECKER__-for-false-positives.patch
+# dfc020f334f8daa36bf44417b3066c78ffa5d083 (6.0-rc1)
+0001-fs-dlm-fix-grammar-in-lowcomms-output.patch
+# 30ea3257e8766027c4d8d609dcbd256ff9a76073 (6.1-rc1)
+0001-fs-dlm-fix-race-in-lowcomms.patch
+# 194a3fb488f2760eda67c3ab0ce3a095e8006d72 (6.2-rc1)
+0001-fs-dlm-relax-sending-to-allow-receiving.patch
+# 08ae0547e75ec3d062b6b6b9cf4830c730df68df (6.2-rc1)
+0001-fs-dlm-fix-sock-release-if-listen-fails.patch
+# f0f4bb431bd543ed7bebbaea3ce326cfcd5388bc (6.2-rc1)
+0002-fs-dlm-retry-accept-until-EAGAIN-or-error-returns.patch
+# 57a5724ef0b332eb6e78250157910a006b01bf6e (6.2-rc1)
+0003-fs-dlm-remove-send-repeat-remove-handling.patch
 
 #
 # Build system integration
