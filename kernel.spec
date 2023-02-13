@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.22}
+%{!?xsrel: %global xsrel 8.0.23}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -385,6 +385,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Mon Feb 13 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.23
+- CP-41370: Remove Citrix logo
+- Strip stale config.ini metadata
+
 * Fri Dec 09 2022 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.22
 - Fix booting PVH dom0 with UEFI
 - Fix nvmefc-boot-connections.service.
