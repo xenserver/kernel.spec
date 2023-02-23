@@ -53,8 +53,8 @@ no-flr-quirk.patch
 # revert-PCI-Probe-for-device-reset-support-during-enumeration.patch
 
 # NFS
-# CA-135938-nfs-disconnect-on-rpc-retry.patch
-# sunrpc-force-disconnect-on-connection-timeout.patch
+CA-135938-nfs-disconnect-on-rpc-retry.patch
+sunrpc-force-disconnect-on-connection-timeout.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
