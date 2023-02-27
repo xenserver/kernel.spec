@@ -310,12 +310,11 @@ cp -a --parents arch/x86/boot/string.h %{buildroot}%{srcpath}
 cp -a --parents arch/x86/boot/string.c %{buildroot}%{srcpath}
 cp -a --parents arch/x86/boot/ctype.h %{buildroot}%{srcpath}
 
-# Copy .config to include/config/auto.conf so "make prepare" is unnecessary.
-cp -a %{buildroot}%{srcpath}/.config %{buildroot}%{srcpath}/include/config/auto.conf
-
 # Make sure the Makefile and version.h have a matching timestamp so that
 # external modules can be built
-touch -r %{buildroot}%{srcpath}/Makefile %{buildroot}%{srcpath}/include/generated/uapi/linux/version.h
+touch -r %{buildroot}%{srcpath}/Makefile \
+	%{buildroot}%{srcpath}/include/generated/uapi/linux/version.h \
+	%{buildroot}%{srcpath}/include/config/auto.conf
 
 find %{buildroot} -name '.*.cmd' -type f -delete
 
