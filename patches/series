@@ -227,6 +227,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-gfs2-Inode-dirtying-fix.patch
 # a27a0c9b6a208722016c8ec5ad31ec96082b91ec (5.3-rc4)
 0001-gfs2-gfs2_walk_metadata-fix.patch
+# 887e975c4172d0d5670c39ead2f18ba1e4ec8133 (5.4-rc1)
+0001-nbd-add-missing-config-put.patch
 # a4098bc6eed5e31e0391bcc068e61804c98138df (for-linus-5.4)
 0001-xen-pci-reserve-MCFG-areas-earlier.patch
 # 6e6de3dee51a439f76eb73c22ae2ffd2c9384712 (modules-next)
@@ -674,6 +676,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-x86-timer-Force-PIT-initialization-when-X86_FEATURE_.patch
 # 979923871f69a4dc926658f9f9a1a4c1bde57552 (5.6-rc1)
 0001-x86-timer-Don-t-skip-PIT-setup-when-APIC-is-disabled.patch
+# 0c98057be9efa32de78dbc4685fc73da9d71faa1 (5.16-rc1)
+0001-nbd-Fix-use-after-free-in-pid_show.patch
 # 335e4dd67b480c8fa571ea7e71af0d22047fcfb7 (5.17-rc1)
 0001-xen-x86-obtain-upper-32-bits-of-video-frame-buffer-a.patch
 # f34c4f2dd2445ab89e5373fff2990fab36578bd3 (5.17-rc4)
