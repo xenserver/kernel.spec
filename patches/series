@@ -30,7 +30,6 @@ enable-fragmention-gre-packets.patch
 CA-285778-emulex-nic-ip-hdr-len.patch
 # cifs-Change-the-default-value-SecFlags-to-0x83.patch
 call-kexec-before-offlining-noncrashing-cpus.patch
-#hide-hung-task-for-idle-class.patch
 
 # x86
 #0001-dma-add-dma_get_required_mask_from_max_pfn.patch
