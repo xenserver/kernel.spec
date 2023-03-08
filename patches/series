@@ -1,6 +1,8 @@
 #
 # Backports from upstream
 #
+# a9a3629592ab7442a2e9d40281420b51c453ea9b (6.3-rc1)
+0001-scsi-megaraid_sas-Add-flexible-array-member-for-SGLs.patch
 
 # XSA-423 followup fixes
 # ccf8f7d71424ce37394c8333482853dba4f33978 (6.3-rc1)
