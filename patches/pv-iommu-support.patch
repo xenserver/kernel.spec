@@ -305,6 +305,17 @@ index 37c6056a7bba..447d7bb733f0 100644
  		  pci_xen_swiotlb_init,
 -		  NULL);
 +		  pci_xen_pv_iommu_late_init);
+diff --git a/arch/x86/xen/xen-head.S b/arch/x86/xen/xen-head.S
+index 5077ead5e59c..4bd40dac7ca2 100644
+--- a/arch/x86/xen/xen-head.S
++++ b/arch/x86/xen/xen-head.S
+@@ -100,5 +100,6 @@ END(hypercall_page)
+ 	ELFNOTE(Xen, XEN_ELFNOTE_MOD_START_PFN,  .long 1)
+ 	ELFNOTE(Xen, XEN_ELFNOTE_HV_START_LOW,   _ASM_PTR __HYPERVISOR_VIRT_START)
+ 	ELFNOTE(Xen, XEN_ELFNOTE_PADDR_OFFSET,   _ASM_PTR 0)
++	ELFNOTE(XS, XS_ELFNOTE_PV_IOMMU, .long 1)
+ 
+ #endif /*CONFIG_XEN */
 diff --git a/drivers/xen/Makefile b/drivers/xen/Makefile
 index 5d58370d81ac..6db17a6d3196 100644
 --- a/drivers/xen/Makefile
@@ -630,6 +641,29 @@ index 000000000000..23f84baa518f
 +
 +}
 +EXPORT_SYMBOL_GPL(xen_pv_iommu_map_sg_attrs);
+diff --git a/include/xen/interface/elfnote.h b/include/xen/interface/elfnote.h
+index 9e9f9bf7c66d..9f4ceba7cefe 100644
+--- a/include/xen/interface/elfnote.h
++++ b/include/xen/interface/elfnote.h
+@@ -207,6 +207,18 @@
+  */
+ #define XEN_ELFNOTE_MAX XEN_ELFNOTE_PHYS32_ENTRY
+ 
++
++/* XenServer specific ELF notes */
++
++/*
++ * If this note is present, Dom0 can use PV-IOMMU.
++ * Xen should initialise PV-IOMMU only if Dom0 supports it. Otherwise it leads
++ * to DMA errors.
++ */
++#define XS_ELFNOTE_PV_IOMMU               0
++
++#define XS_ELFNOTE_MAX XS_ELFNOTE_PV_IOMMU
++
+ #endif /* __XEN_PUBLIC_ELFNOTE_H__ */
+ 
+ /*
 diff --git a/include/xen/interface/pv-iommu.h b/include/xen/interface/pv-iommu.h
 new file mode 100644
 index 000000000000..8b765445f229
