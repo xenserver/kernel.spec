@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.24}
+%{!?xsrel: %global xsrel 8.0.25}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -385,6 +385,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Mar 16 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.25
+- CP-42067: add an ELFNOTE about PV-IOMMU support
+
 * Mon Mar 06 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.24
 - CA-375558: Fix nbd ref counting bug
 - CA-375244: Ensure DLM reconnects after network outage
