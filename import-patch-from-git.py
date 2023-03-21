@@ -162,7 +162,7 @@ repo = options.repo + "/.git"
 current_branch = call(["git", "--git-dir", repo, "rev-parse", "--abbrev-ref", "HEAD"]).strip().replace("guilt/", "", 1)
 patch_dir = os.path.realpath(".git/patches/" + current_branch)
 patch_base = patch_dir + "/../"
-# planex symlinks .git/patches/planex/v4.19.19 to ../linux.pg/master
+# planex symlinks .git/patches/planex/v4.19.19 to ../linux.pg/patches
 patch_repo = os.path.realpath(patch_base + "/.git")
 
 if not os.path.isdir(repo):
@@ -209,8 +209,8 @@ for commit in commits:
 #
 
 for p in patches:
-    call(["git", "--git-dir", patch_repo, "--work-tree", patch_base,
-          "add", "master/" + p.patch_file])
+    call(["git", "--git-dir", patch_repo, "-C", patch_base,
+          "add", "patches/" + p.patch_file])
 
 #
 # Add patch files to series file in approximately the right places.
@@ -239,5 +239,5 @@ if state < 2:
 series.close()
 
 os.rename(patch_dir + "/series.new", patch_dir + "/series")
-call(["git", "--git-dir", patch_repo, "--work-tree", patch_base,
-      "add", "master/series"])
+call(["git", "--git-dir", patch_repo, "-C", patch_base,
+      "add", "patches/series"])
