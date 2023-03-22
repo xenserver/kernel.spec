@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 7.0.15}
+%{!?xsrel: %global xsrel 7.0.16}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -374,6 +374,13 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Mar 22 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-7.0.16
+- CP-42482: Convert to koji
+- CA-375558: Fix nbd ref counting bug
+- CA-375244: Ensure DLM reconnects after network outage
+- CA-371727: Fix evaluation of _PDC ACPI method on dom0
+- CA-376418: Backport fixes to XSA-423
+
 * Wed Dec 07 2022 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-7.0.15
 - CA-366138: Backport a patch to fix a CIFS oops
 - CA-366517: Fix Linux's ability to use 64bit linear framebuffers
