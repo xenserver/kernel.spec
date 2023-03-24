@@ -65,7 +65,7 @@ xen-ioemu-inject-msi.patch
 kexec-reserve-crashkernel-region.patch
 
 # SWIOTLB
-# 0001-xen-swiotlb-rework-early-repeat-code.patch
+0001-xen-swiotlb-size-128MiB.patch
 
 #
 # Performance optimizations
