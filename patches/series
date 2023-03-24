@@ -13,7 +13,7 @@
 #
 # Build system integration
 #
-# kbuild-AFTER_LINK.patch
+kbuild-AFTER_LINK.patch
 expose-xsversion.patch
 
 #
