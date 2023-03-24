@@ -65,6 +65,7 @@ kexec-reserve-crashkernel-region.patch
 
 # SWIOTLB
 0001-xen-swiotlb-size-128MiB.patch
+0002-xen-swiotlb-rework-early-repeat-code.patch
 
 #
 # Performance optimizations
