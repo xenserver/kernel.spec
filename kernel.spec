@@ -60,7 +60,7 @@ BuildRequires: asciidoc xmlto
 BuildRequires: python3
 BuildRequires: rsync
 # For perf
-BuildRequires: python3-setuptools
+BuildRequires: python3-setuptools devtoolset-11-elfutils
 %{?_cov_buildrequires}
 AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
