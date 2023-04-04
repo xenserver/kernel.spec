@@ -70,7 +70,6 @@ kexec-reserve-crashkernel-region.patch
 #
 # Performance optimizations
 #
-net-core__order-3_frag_allocator_causes_swiotlb_bouncing_under_xen.patch
 idle_cpu-return-0-during-softirq.patch
 
 # DLM fixes
