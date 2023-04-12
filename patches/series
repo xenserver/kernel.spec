@@ -821,6 +821,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-xen-pvh-correctly-setup-the-PV-EFI-interface-for-dom.patch
 # 97faec531460c (4.20-rc1)
 0001-nvme_fc-add-nvme_discovery-sysfs-attribute-to-fc-tra.patch
+# 073828e954459b883f23e53999d31e4c55ab9654 (linux-pm 6.4)
+0001-ACPI-processor-Fix-evaluating-_PDC-method-when-runni.patch
 
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
