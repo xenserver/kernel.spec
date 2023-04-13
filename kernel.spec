@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.25}
+%{!?xsrel: %global xsrel 8.0.26}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -385,6 +385,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Apr 13 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.26
+- CA-371727: Fix evaluation of _PDC ACPI method on dom0
+- CA-376418: Backport fixes to XSA-423
+
 * Thu Mar 16 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.25
 - CP-42067: add an ELFNOTE about PV-IOMMU support
 
