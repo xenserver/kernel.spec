@@ -32,6 +32,9 @@ Dec 21 01:49:00 localhost kernel: [ 2285.794690]  [<ffffffff815a31ae>] entry_SYS
 Although the join hanging forever like that is still a bug, if the SYN cookies
 consistently trigger it lets try to avoid the bug by avoiding the SYN cookies.
 
+This patch is trying to be merged into upstream with discussion
+https://lore.kernel.org/lkml/6b008b94e3b295f572502abec8ae15da46133a64.1675351367.git.edwin.torok@cloud.com/T/
+
 Signed-off-by: Edwin Török <edvin.torok@citrix.com>
 
 diff --git a/fs/dlm/lowcomms.c b/fs/dlm/lowcomms.c
