@@ -69,7 +69,6 @@ kexec-reserve-crashkernel-region.patch
 #
 # Performance optimizations
 #
-idle_cpu-return-0-during-softirq.patch
 
 # DLM fixes
 dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
