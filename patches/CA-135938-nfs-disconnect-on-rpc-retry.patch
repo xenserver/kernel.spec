@@ -11,7 +11,7 @@ index f50e025ae406..9a74269edfe0 100644
  	/* Allocate or find a client reference we can use */
  	clp = nfs_get_client(&cl_init);
 diff --git a/net/sunrpc/clnt.c b/net/sunrpc/clnt.c
-index 0b0b9f1eed46..6d5e9abc7a63 100644
+index fd7e1c630493..2020c642db67 100644
 --- a/net/sunrpc/clnt.c
 +++ b/net/sunrpc/clnt.c
 @@ -2437,6 +2437,10 @@ call_status(struct rpc_task *task)
@@ -26,16 +26,15 @@ index 0b0b9f1eed46..6d5e9abc7a63 100644
  	case -ECONNREFUSED:
  	case -ECONNRESET:
 diff --git a/net/sunrpc/xprtsock.c b/net/sunrpc/xprtsock.c
-index 915b9902f673..fe316063508d 100644
+index 05aa32696e7c..201aa9f86268 100644
 --- a/net/sunrpc/xprtsock.c
 +++ b/net/sunrpc/xprtsock.c
-@@ -2151,9 +2151,6 @@ static void xs_tcp_shutdown(struct rpc_xprt *xprt)
+@@ -2151,8 +2151,6 @@ static void xs_tcp_shutdown(struct rpc_xprt *xprt)
  		return;
  	}
  	switch (skst) {
 -	case TCP_FIN_WAIT1:
 -	case TCP_FIN_WAIT2:
--		break;
+ 	case TCP_LAST_ACK:
+ 		break;
  	case TCP_ESTABLISHED:
- 	case TCP_CLOSE_WAIT:
- 		kernel_sock_shutdown(sock, SHUT_RDWR);

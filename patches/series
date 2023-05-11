@@ -23,7 +23,6 @@ expose-xsversion.patch
 #
 blktap2.patch
 blkback-kthread-pid.patch
-nvme-fc-fix-initialization-order.patch
 #
 # Local patches.
 #
