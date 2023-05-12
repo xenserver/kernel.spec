@@ -1328,10 +1328,10 @@ index 000000000000..9c8213ed7210
 +}
 diff --git a/drivers/block/blktap/request.c b/drivers/block/blktap/request.c
 new file mode 100644
-index 000000000000..18feb6a19d19
+index 000000000000..6b8fd38e1fde
 --- /dev/null
 +++ b/drivers/block/blktap/request.c
-@@ -0,0 +1,428 @@
+@@ -0,0 +1,437 @@
 +#include <linux/mempool.h>
 +#include <linux/spinlock.h>
 +#include <linux/mutex.h>
@@ -1356,6 +1356,9 @@ index 000000000000..18feb6a19d19
 +#define POOL_MIN_REQS            BLKTAP_RING_SIZE
 +
 +static struct kset *pool_set;
++
++/* Protect concurrent calls to blktap_page_pool_create */
++static DEFINE_MUTEX(pool_create_lock);
 +
 +#define kobj_to_pool(_kobj) \
 +	container_of(_kobj, struct blktap_page_pool, kobj)
@@ -1668,6 +1671,7 @@ index 000000000000..18feb6a19d19
 +	put_page(page);
 +}
 +
++/* Must be holding pool_create_lock */
 +static struct kobject*
 +blktap_page_pool_create(const char *name, int nr_pages)
 +{
@@ -1710,9 +1714,14 @@ index 000000000000..18feb6a19d19
 +	struct kobject *kobj;
 +
 +	kobj = __blktap_kset_find_obj(pool_set, name);
-+	if (!kobj)
-+		kobj = blktap_page_pool_create(name,
-+					       POOL_DEFAULT_PAGES);
++	if (!kobj) {
++		mutex_lock(&pool_create_lock);
++		kobj = __blktap_kset_find_obj(pool_set, name);
++		if (!kobj)
++			kobj = blktap_page_pool_create(name,
++						       POOL_DEFAULT_PAGES);
++		mutex_unlock(&pool_create_lock);
++	}
 +	if (!kobj)
 +		return ERR_PTR(-ENOMEM);
 +
