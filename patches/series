@@ -48,6 +48,9 @@ no-flr-quirk.patch
 CA-135938-nfs-disconnect-on-rpc-retry.patch
 sunrpc-force-disconnect-on-connection-timeout.patch
 
+# CIFS
+0001-cifs-Close-deferred-files-that-may-be-open-via-hard-.patch
+
 # Local bonding and bridging patches
 bonding-balance-slb.patch
 bridge-lock-fdb-after-garp.patch
