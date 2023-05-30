@@ -37,7 +37,6 @@ lpfc-fallback-to-sli-2.patch
 
 # x86
 0002-x86-xen-correct-dma_get_required_mask-for-Xen-PV-gue.patch
-map-1MiB-1-1.patch
 hide-nr_cpus-warning.patch
 disable-pm-timer.patch
 increase-nr-irqs.patch
@@ -69,6 +68,9 @@ kexec-reserve-crashkernel-region.patch
 # SWIOTLB
 0001-xen-swiotlb-size-128MiB.patch
 0002-xen-swiotlb-rework-early-repeat-code.patch
+
+# iSCSI
+0001-iscsi_ibft-Fix-finding-the-iBFT-under-Xen-Dom-0.patch
 
 #
 # Performance optimizations
