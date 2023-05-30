@@ -48,6 +48,7 @@ increase-nr-irqs.patch
 pciback-disable-root-port-aer.patch
 pciback-mask-root-port-comp-timeout.patch
 no-flr-quirk.patch
+0001-PCI-Release-coalesced-resource.patch
 
 # NFS
 CA-135938-nfs-disconnect-on-rpc-retry.patch
