@@ -61,6 +61,7 @@ BuildRequires: python3
 BuildRequires: rsync
 # For perf
 BuildRequires: python3-setuptools devtoolset-11-elfutils
+BuildRequires: openssl-devel
 %{?_cov_buildrequires}
 AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
