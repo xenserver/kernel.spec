@@ -1,5 +1,5 @@
 diff --git a/net/bridge/br_fdb.c b/net/bridge/br_fdb.c
-index 0b67a5c90067..3ab81458e967 100644
+index e7f4fccb6adb..3ab81458e967 100644
 --- a/net/bridge/br_fdb.c
 +++ b/net/bridge/br_fdb.c
 @@ -8,6 +8,7 @@
@@ -58,19 +58,84 @@ index 0b67a5c90067..3ab81458e967 100644
  	if (!fdb)
  		return -ENOMEM;
  
-@@ -908,8 +918,9 @@ static int is_physical_port(struct net_bridge *br, struct net_bridge_port *port)
- 	return phys_port && phys_port == port;
+@@ -843,8 +853,74 @@ static bool __fdb_mark_active(struct net_bridge_fdb_entry *fdb)
+ 		  test_and_clear_bit(BR_FDB_NOTIFY_INACTIVE, &fdb->flags));
  }
  
 -void br_fdb_update(struct net_bridge *br, struct net_bridge_port *source,
 -		   const unsigned char *addr, u16 vid, unsigned long flags)
++static int is_gratuitous_arp(struct sk_buff *skb)
++{
++	static const u8 bcast[ETH_ALEN] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
++#pragma pack(1)
++	struct arp_pkt {
++		u16     hw_addr_space;
++		u16     prot_addr_space;
++		u8      hw_addr_len;
++		u8      prot_addr_len;
++		u16     op_code;
++		u8      mac_src[ETH_ALEN];	/* sender hardware address */
++		u32     ip_src;			/* sender IP address */
++		u8      mac_dst[ETH_ALEN];	/* target hardware address */
++		u32     ip_dst;			/* target IP address */
++	};
++#pragma pack()
++	struct arp_pkt *arp = (struct arp_pkt *)skb->data;
++
++	if (!ether_addr_equal(bcast, eth_hdr(skb)->h_dest))
++		return 0;
++
++	if (!arp)
++		return 0;
++
++	if (skb->len < sizeof(struct arp_pkt))
++		return 0;
++
++	if (eth_hdr(skb)->h_proto != htons(ETH_P_ARP))
++		return 0;
++
++	if (arp->hw_addr_space != htons(ARPHRD_ETHER)
++	    || arp->hw_addr_len != ETH_ALEN)
++		return 0;
++
++	if (arp->prot_addr_space != htons(ETH_P_IP)
++	    || arp->prot_addr_len != 4)
++		return 0;
++
++
++	switch (arp->op_code) {
++	case htons(ARPOP_REQUEST):
++		if (arp->ip_src != arp->ip_dst)
++			return 0;
++
++		break;
++
++	case htons(ARPOP_REPLY):
++		break;
++
++	default:
++		return 0;
++	}
++
++	return 1;
++}
++
++static int is_physical_port(struct net_bridge *br, struct net_bridge_port *port)
++{
++	extern struct net_bridge_port *br_locate_physical_port(struct net_bridge *br);
++
++	struct net_bridge_port *phys_port = br_locate_physical_port(br);
++
++	return phys_port && phys_port == port;
++}
++
 +static
 +void __br_fdb_update(struct net_bridge *br, struct net_bridge_port *source,
 +		     const unsigned char *addr, u16 vid, unsigned long flags)
  {
  	struct net_bridge_fdb_entry *fdb;
  
-@@ -955,7 +966,7 @@ void br_fdb_update(struct net_bridge *br, struct net_bridge_port *source,
+@@ -890,7 +966,7 @@ void br_fdb_update(struct net_bridge *br, struct net_bridge_port *source,
  		}
  	} else {
  		spin_lock(&br->hash_lock);
@@ -79,7 +144,7 @@ index 0b67a5c90067..3ab81458e967 100644
  		if (fdb) {
  			trace_br_fdb_update(br, source, addr, vid, flags);
  			fdb_notify(br, fdb, RTM_NEWNEIGH, true);
-@@ -967,6 +978,75 @@ void br_fdb_update(struct net_bridge *br, struct net_bridge_port *source,
+@@ -902,6 +978,75 @@ void br_fdb_update(struct net_bridge *br, struct net_bridge_port *source,
  	}
  }
  
@@ -155,7 +220,7 @@ index 0b67a5c90067..3ab81458e967 100644
  /* Dump information about entries, in response to GETNEIGH */
  int br_fdb_dump(struct sk_buff *skb,
  		struct netlink_callback *cb,
-@@ -1109,7 +1189,7 @@ static int fdb_add_entry(struct net_bridge *br, struct net_bridge_port *source,
+@@ -1044,7 +1189,7 @@ static int fdb_add_entry(struct net_bridge *br, struct net_bridge_port *source,
  		if (!(flags & NLM_F_CREATE))
  			return -ENOENT;
  
@@ -164,7 +229,7 @@ index 0b67a5c90067..3ab81458e967 100644
  		if (!fdb)
  			return -ENOMEM;
  
-@@ -1180,7 +1260,7 @@ static int __br_fdb_add(struct ndmsg *ndm, struct net_bridge *br,
+@@ -1115,7 +1260,7 @@ static int __br_fdb_add(struct ndmsg *ndm, struct net_bridge *br,
  
  		local_bh_disable();
  		rcu_read_lock();
@@ -173,7 +238,7 @@ index 0b67a5c90067..3ab81458e967 100644
  		rcu_read_unlock();
  		local_bh_enable();
  	} else if (ndm->ndm_flags & NTF_EXT_LEARNED) {
-@@ -1439,7 +1519,7 @@ int br_fdb_external_learn_add(struct net_bridge *br, struct net_bridge_port *p,
+@@ -1374,7 +1519,7 @@ int br_fdb_external_learn_add(struct net_bridge *br, struct net_bridge_port *p,
  		if (!p)
  			flags |= BIT(BR_FDB_LOCAL);
  
