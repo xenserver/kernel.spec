@@ -244,7 +244,7 @@ index b9dbad3a8af8..15593f77350b 100644
  
  	swap_slave = bond_slave_has_mac(bond, bond_dev->dev_addr);
 diff --git a/drivers/net/bonding/bond_main.c b/drivers/net/bonding/bond_main.c
-index b108f2f4adc2..62cf8adca6a4 100644
+index 9f44c86a591d..70ee77bcce31 100644
 --- a/drivers/net/bonding/bond_main.c
 +++ b/drivers/net/bonding/bond_main.c
 @@ -145,7 +145,7 @@ module_param(mode, charp, 0);
@@ -311,7 +311,7 @@ index b108f2f4adc2..62cf8adca6a4 100644
  		    skb->pkt_type != PACKET_BROADCAST &&
  		    skb->pkt_type != PACKET_MULTICAST)
  			return false;
-@@ -2090,6 +2096,7 @@ int bond_enslave(struct net_device *bond_dev, struct net_device *slave_dev,
+@@ -2102,6 +2108,7 @@ int bond_enslave(struct net_device *bond_dev, struct net_device *slave_dev,
  		break;
  	case BOND_MODE_TLB:
  	case BOND_MODE_ALB:
@@ -319,7 +319,7 @@ index b108f2f4adc2..62cf8adca6a4 100644
  		bond_set_active_slave(new_slave);
  		bond_set_slave_inactive_flags(new_slave, BOND_SLAVE_NOTIFY_NOW);
  		break;
-@@ -4228,7 +4235,7 @@ static int bond_open(struct net_device *bond_dev)
+@@ -4241,7 +4248,7 @@ static int bond_open(struct net_device *bond_dev)
  		/* bond_alb_initialize must be called before the timer
  		 * is started.
  		 */
@@ -328,7 +328,7 @@ index b108f2f4adc2..62cf8adca6a4 100644
  			return -ENOMEM;
  		if (bond->params.tlb_dynamic_lb || BOND_MODE(bond) == BOND_MODE_ALB)
  			queue_delayed_work(bond->wq, &bond->alb_work, 0);
-@@ -5427,6 +5434,7 @@ static netdev_tx_t __bond_start_xmit(struct sk_buff *skb, struct net_device *dev
+@@ -5440,6 +5447,7 @@ static netdev_tx_t __bond_start_xmit(struct sk_buff *skb, struct net_device *dev
  	case BOND_MODE_BROADCAST:
  		return bond_xmit_broadcast(skb, dev);
  	case BOND_MODE_ALB:
@@ -336,7 +336,7 @@ index b108f2f4adc2..62cf8adca6a4 100644
  		return bond_alb_xmit(skb, dev);
  	case BOND_MODE_TLB:
  		return bond_tlb_xmit(skb, dev);
-@@ -5880,7 +5888,7 @@ static int bond_check_params(struct bond_params *params)
+@@ -5893,7 +5901,7 @@ static int bond_check_params(struct bond_params *params)
  	u16 ad_user_port_key = 0;
  	__be32 arp_target[BOND_MAX_ARP_TARGETS] = { 0 };
  	int arp_ip_count;
@@ -417,7 +417,7 @@ index 191c36afa1f4..c0089413fe2c 100644
  int bond_alb_init_slave(struct bonding *bond, struct slave *slave);
  void bond_alb_deinit_slave(struct bonding *bond, struct slave *slave);
 diff --git a/include/net/bonding.h b/include/net/bonding.h
-index e999f851738b..d71048dfe73d 100644
+index 768348008d0c..d7bf15337a38 100644
 --- a/include/net/bonding.h
 +++ b/include/net/bonding.h
 @@ -307,7 +307,8 @@ static inline bool bond_should_override_tx_queue(struct bonding *bond)
@@ -535,7 +535,7 @@ index e7f4fccb6adb..0b67a5c90067 100644
  		   const unsigned char *addr, u16 vid, unsigned long flags)
  {
 diff --git a/net/bridge/br_if.c b/net/bridge/br_if.c
-index 228fd5b20f10..80af7a343e07 100644
+index 228fd5b20f10..24917a8ed648 100644
 --- a/net/bridge/br_if.c
 +++ b/net/bridge/br_if.c
 @@ -9,6 +9,7 @@
@@ -581,7 +581,7 @@ index 228fd5b20f10..80af7a343e07 100644
 +
 +static struct sk_buff *create_switch_learning_packet(struct net_device *dev, unsigned char *src_hw)
 +{
-+	const char *signature = "Citrix XenServer Failover";
++	const char signature[] = "Citrix XenServer Failover";
 +#pragma pack(1)
 +	struct learning_pkt {
 +		/* 802.2 header */
@@ -599,7 +599,7 @@ index 228fd5b20f10..80af7a343e07 100644
 +		u16 snap_type;
 +
 +		/* Payload */
-+		u8 payload[strlen(signature) + 1 + 2*ETH_ALEN]; /* Sig + NULL + VIF MAC + Host MAC */
++		u8 payload[sizeof(signature) + 2*ETH_ALEN]; /* Sig + NUL + VIF MAC + Host MAC */
 +	};
 +#pragma pack()
 +	struct sk_buff *skb;
