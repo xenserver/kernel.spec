@@ -54,7 +54,7 @@ sunrpc-force-disconnect-on-connection-timeout.patch
 
 # Local bonding and bridging patches
 bonding-balance-slb.patch
-# bridge-lock-fdb-after-garp.patch
+bridge-lock-fdb-after-garp.patch
 CP-13181-net-openvswitch-add-dropping-of-fip-and-lldp.patch
 
 # In-kernel device emulator support
