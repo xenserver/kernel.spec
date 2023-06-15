@@ -1,13 +1,13 @@
 diff --git a/Makefile b/Makefile
-index a5cfcd0a85a9..21f241e2c573 100644
+index bc7cc17b0e75..314d62d9465b 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -2,7 +2,7 @@
  VERSION = 6
  PATCHLEVEL = 1
- SUBLEVEL = 27
+ SUBLEVEL = 34
 -EXTRAVERSION =
 +EXTRAVERSION = +0
- NAME = Hurr durr I'ma ninja sloth
+ NAME = Curry Ramen
  
  # *DOCUMENTATION*

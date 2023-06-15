@@ -1,7 +1,7 @@
-%global package_srccommit refs/tags/v6.1.27
+%global package_srccommit refs/tags/v6.1.34
 %{!?package_speccommit: %global package_speccommit unknown}
 %{!?xsrel: %global xsrel 8.0.26}
-%define uname 6.1.27+0
+%define uname 6.1.34+0
 %define short_uname 6.1
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
 
@@ -38,7 +38,7 @@
 
 Name: kernel
 License: GPLv2
-Version: 6.1.27
+Version: 6.1.34
 Release: %{?xsrel}%{?dist}
 ExclusiveArch: x86_64
 ExclusiveOS: Linux
