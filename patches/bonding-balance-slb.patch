@@ -535,7 +535,7 @@ index e7f4fccb6adb..0b67a5c90067 100644
  		   const unsigned char *addr, u16 vid, unsigned long flags)
  {
 diff --git a/net/bridge/br_if.c b/net/bridge/br_if.c
-index 228fd5b20f10..24917a8ed648 100644
+index 228fd5b20f10..72b4ce51ce3c 100644
 --- a/net/bridge/br_if.c
 +++ b/net/bridge/br_if.c
 @@ -9,6 +9,7 @@
@@ -546,7 +546,7 @@ index 228fd5b20f10..24917a8ed648 100644
  #include <linux/etherdevice.h>
  #include <linux/netpoll.h>
  #include <linux/ethtool.h>
-@@ -451,6 +452,148 @@ static struct net_bridge_port *new_nbp(struct net_bridge *br,
+@@ -451,6 +452,149 @@ static struct net_bridge_port *new_nbp(struct net_bridge *br,
  	return p;
  }
  
@@ -579,7 +579,8 @@ index 228fd5b20f10..24917a8ed648 100644
 +}
 +EXPORT_SYMBOL(br_locate_physical_device);
 +
-+static struct sk_buff *create_switch_learning_packet(struct net_device *dev, unsigned char *src_hw)
++static struct sk_buff *create_switch_learning_packet(struct net_device *dev,
++						     const unsigned char *src_hw)
 +{
 +	const char signature[] = "Citrix XenServer Failover";
 +#pragma pack(1)
@@ -695,7 +696,7 @@ index 228fd5b20f10..24917a8ed648 100644
  int br_add_bridge(struct net *net, const char *name)
  {
  	struct net_device *dev;
-@@ -731,6 +874,9 @@ int br_del_if(struct net_bridge *br, struct net_device *dev)
+@@ -731,6 +875,9 @@ int br_del_if(struct net_bridge *br, struct net_device *dev)
  	if (!p || p->br != br)
  		return -EINVAL;
  
