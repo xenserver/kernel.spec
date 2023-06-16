@@ -23,7 +23,6 @@ blkback-kthread-pid.patch
 # Local patches.
 #
 tg3-alloc-repeat.patch
-disable-EFI-Properties-table-for-Xen.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
 CA-285778-emulex-nic-ip-hdr-len.patch
