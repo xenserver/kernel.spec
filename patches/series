@@ -59,7 +59,7 @@ CP-13181-net-openvswitch-add-dropping-of-fip-and-lldp.patch
 xen-ioemu-inject-msi.patch
 
 # PV-IOMMU support
-# pv-iommu-support.patch
+pv-iommu-support.patch
 kexec-reserve-crashkernel-region.patch
 
 # SWIOTLB
