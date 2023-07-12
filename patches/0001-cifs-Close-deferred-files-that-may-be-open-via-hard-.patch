@@ -38,10 +38,10 @@ other hard links if we haven't successfully reused a cached handle.
 
 Fixes: c3f207ab29f7 ("cifs: Deferred close for files")
 Signed-off-by: Ross Lagerwall <ross.lagerwall@citrix.com>
-diff --git a/fs/cifs/file.c b/fs/cifs/file.c
+diff --git a/fs/smb/client/file.c b/fs/smb/client/file.c
 index c5fcefdfd797..723cbc060f57 100644
---- a/fs/cifs/file.c
-+++ b/fs/cifs/file.c
+--- a/fs/smb/client/file.c
++++ b/fs/smb/client/file.c
 @@ -749,6 +749,7 @@ int cifs_open(struct inode *inode, struct file *file)
  			_cifsFileInfo_put(cfile, true, false);
  		}

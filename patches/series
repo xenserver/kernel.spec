@@ -25,7 +25,6 @@ blkback-kthread-pid.patch
 tg3-alloc-repeat.patch
 net-Do-not-scrub-ignore_df-within-the-same-name-spac.patch
 enable-fragmention-gre-packets.patch
-CA-285778-emulex-nic-ip-hdr-len.patch
 call-kexec-before-offlining-noncrashing-cpus.patch
 lpfc-fallback-to-sli-2.patch
 
