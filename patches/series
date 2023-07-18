@@ -824,6 +824,10 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 # 073828e954459b883f23e53999d31e4c55ab9654 (linux-pm 6.4)
 0001-ACPI-processor-Fix-evaluating-_PDC-method-when-runni.patch
 
+# NVMe/FC patches
+# 8c4dfea97f15b80097b3f882ca428fb2751ec30c (5.11-rc1)
+0001-nvme-fabrics-reject-I-O-to-offline-device.patch
+
 # A custom version of XSA-349 patches to preserve kABI
 0001-Add-shadow-variables-support-from-kpatch.patch
 0002-xen-xenbus-Allow-watches-discard-events-before-queue.patch # 9039eb22f99545fa80a5897496452cf9962e3289 (4.19.164)
