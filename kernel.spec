@@ -50,9 +50,6 @@ BuildRequires: devtoolset-11-elfutils-libelf-devel
 BuildRequires: devtoolset-11-gcc devtoolset-11-binutils
 BuildRequires: bison
 BuildRequires: flex
-%if %{do_kabichk}
-BuildRequires: python
-%endif
 BuildRequires: devtoolset-11-elfutils-devel, devtoolset-11-binutils-devel, xz-devel
 BuildRequires: libunwind-devel
 BuildRequires: python3-devel
