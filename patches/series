@@ -942,6 +942,9 @@ xsa424-linux.patch
 # 2eca98e5b24d01c02b46c67be05a5f98cc9789b1 (6.3-rc5)
 0005-xen-netback-use-same-error-messages-for-same-errors.patch
 
+# XSA-432
+xsa432-linux.patch
+
 #
 # Build system integration
 #
