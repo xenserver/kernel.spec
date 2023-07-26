@@ -30,6 +30,9 @@
 # since some of them are for Python 3 only. Just ignore the errors.
 %global _python_bytecompile_errors_terminate_build 0
 
+# Make sure bytecode compilation is using python3
+%global __python %{__python3}
+
 %define lp_devel_dir %{_usrsrc}/kernel-%{version}-%{release}
 
 # Prevent RPM adding Provides/Requires to lp-devel package
