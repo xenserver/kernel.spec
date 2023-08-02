@@ -127,10 +127,10 @@ index 03134bf3cec1..366da0c43808 100644
  /*
 diff --git a/include/xen/ioemu.h b/include/xen/ioemu.h
 new file mode 100644
-index 000000000000..95eb4e7c5060
+index 000000000000..bf01c51dc973
 --- /dev/null
 +++ b/include/xen/ioemu.h
-@@ -0,0 +1,35 @@
+@@ -0,0 +1,37 @@
 +/*
 + * Helpers for in-kernel device emulators.
 + *
@@ -162,6 +162,8 @@ index 000000000000..95eb4e7c5060
 + */
 +#ifndef _XEN_IOEMU_H
 +#define _XEN_IOEMU_H
++
++#include <xen/interface/xen.h>
 +
 +int xen_ioemu_inject_msi(domid_t domid, uint64_t addr, uint32_t data);
 +

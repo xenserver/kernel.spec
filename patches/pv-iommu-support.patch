@@ -728,15 +728,15 @@ index 0ca23eca2a9c..6a1b56f70b22 100644
   * VIRTUAL INTERRUPTS
   *
 diff --git a/include/xen/ioemu.h b/include/xen/ioemu.h
-index 95eb4e7c5060..298e65760ddc 100644
+index bf01c51dc973..f0c8f1794d77 100644
 --- a/include/xen/ioemu.h
 +++ b/include/xen/ioemu.h
-@@ -30,6 +30,10 @@
- #ifndef _XEN_IOEMU_H
+@@ -31,7 +31,10 @@
  #define _XEN_IOEMU_H
  
+ #include <xen/interface/xen.h>
 +#include <xen/interface/pv-iommu.h>
-+
+ 
  int xen_ioemu_inject_msi(domid_t domid, uint64_t addr, uint32_t data);
 +int xen_ioemu_map_foreign_gfn_to_bfn(struct pv_iommu_op *ops, int count);
 +int xen_ioemu_unmap_foreign_gfn_to_bfn(struct pv_iommu_op *ops, int count);
