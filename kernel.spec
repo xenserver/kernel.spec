@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.29}
+%{!?xsrel: %global xsrel 8.0.30}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -385,6 +385,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Sep 07 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.30
+- CA-381221: Make NFS timeouts more consistent
+
 * Fri Aug 11 2023 Stephen Cheng <stephen.cheng@citrix.com> - 4.19.19-8.0.29
 - CP-41018: Backport auxiliary bus support
 
