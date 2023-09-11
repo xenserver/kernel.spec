@@ -1,23 +1,53 @@
-From 1dda6cd2bebd384d4cf87a8e7494a120ff446e53 Mon Sep 17 00:00:00 2001
+From 9338c2233b97f97aa68bc42f53b06e90def129d7 Mon Sep 17 00:00:00 2001
 From: Ross Lagerwall <ross.lagerwall@citrix.com>
-Date: Wed, 24 May 2023 16:40:54 +0100
-Subject: [PATCH] iscsi_ibft: Fix finding the iBFT under Xen Dom 0
+Date: Mon, 5 Jun 2023 11:28:40 +0100
+Subject: [PATCH 1/1] iscsi_ibft: Fix finding the iBFT under Xen Dom 0
 
-Since firmware doesn't indicate the iBFT in the E820, add a reserved
-region so that it gets identity mapped when running as Dom 0 so that it
-is possible to search for it. Move the call to reserve_ibft_region()
-later so that it is called after the Xen identity mapping adjustments
-are applied.
+To facilitate diskless iSCSI boot, the firmware can place a table of
+configuration details in memory called the iBFT. The presence of this
+table is not specified, nor is the precise location (and it's not in the
+E820) so the kernel has to search for a magic marker to find it.
 
-Finally, instead of using isa_bus_to_virt() which doesn't do the right
-thing under Xen, use early_memremap() like the dmi_scan code does.
+When running under Xen, Dom 0 does not have access to the entire host's
+memory, only certain regions which are identity-mapped which means that
+the pseudo-physical address in Dom0 == real host physical address.
+Add the iBFT search bounds as a reserved region which causes it to be
+identity-mapped in xen_set_identity_and_remap_chunk() which allows Dom0
+access to the specific physical memory to correctly search for the iBFT
+magic marker (and later access the full table).
+
+This necessitates moving the call to reserve_ibft_region() somewhat
+later so that it is called after e820__memory_setup() which is when the
+Xen identity mapping adjustments are applied. The precise location of
+the call is not too important so I've put it alongside dmi_setup() which
+does similar scanning of memory for configuration tables.
+
+Finally in the iBFT find code, instead of using isa_bus_to_virt() which
+doesn't do the right thing under Xen, use early_memremap() like the
+dmi_setup() code does.
+
+The result of these changes is that it is possible to boot a diskless
+Xen + Dom0 running off an iSCSI disk whereas previously it would fail to
+find the iBFT and consequently, the iSCSI root disk.
 
 Signed-off-by: Ross Lagerwall <ross.lagerwall@citrix.com>
+Reviewed-by: Juergen Gross <jgross@suse.com>
+Acked-by: Konrad Rzeszutek Wilk <konrad@darnok.org>
+Acked-by: Dave Hansen <dave.hansen@linux.intel.com> # for x86
+Link: https://lore.kernel.org/r/20230605102840.1521549-1-ross.lagerwall@citrix.com
+Signed-off-by: Juergen Gross <jgross@suse.com>
+---
+ arch/x86/kernel/setup.c            |  2 +-
+ arch/x86/xen/setup.c               | 28 +++++++++++++++++++---------
+ drivers/firmware/iscsi_ibft_find.c | 26 +++++++++++++++++---------
+ include/linux/iscsi_ibft.h         | 10 +++++++++-
+ 4 files changed, 46 insertions(+), 20 deletions(-)
+
 diff --git a/arch/x86/kernel/setup.c b/arch/x86/kernel/setup.c
-index 892609cde4a2..308b0ae2f05e 100644
+index 16babff771bd..616b80507abd 100644
 --- a/arch/x86/kernel/setup.c
 +++ b/arch/x86/kernel/setup.c
-@@ -800,7 +800,6 @@ static void __init early_reserve_memory(void)
+@@ -796,7 +796,6 @@ static void __init early_reserve_memory(void)
  
  	memblock_x86_reserve_range_setup_data();
  
@@ -25,7 +55,7 @@ index 892609cde4a2..308b0ae2f05e 100644
  	reserve_bios_regions();
  	trim_snb_memory();
  }
-@@ -1036,6 +1035,7 @@ void __init setup_arch(char **cmdline_p)
+@@ -1032,6 +1031,7 @@ void __init setup_arch(char **cmdline_p)
  	if (efi_enabled(EFI_BOOT))
  		efi_init();
  
@@ -34,10 +64,18 @@ index 892609cde4a2..308b0ae2f05e 100644
  
  	/*
 diff --git a/arch/x86/xen/setup.c b/arch/x86/xen/setup.c
-index 71f18e697537..d69c4b8d0886 100644
+index c2be3efb2ba0..8b5cf7bb1f47 100644
 --- a/arch/x86/xen/setup.c
 +++ b/arch/x86/xen/setup.c
-@@ -765,17 +765,17 @@ char * __init xen_memory_setup(void)
+@@ -6,6 +6,7 @@
+  */
+ 
+ #include <linux/init.h>
++#include <linux/iscsi_ibft.h>
+ #include <linux/sched.h>
+ #include <linux/kstrtox.h>
+ #include <linux/mm.h>
+@@ -764,17 +765,26 @@ char * __init xen_memory_setup(void)
  	BUG_ON(memmap.nr_entries == 0);
  	xen_e820_table.nr_entries = memmap.nr_entries;
  
@@ -49,9 +87,8 @@ index 71f18e697537..d69c4b8d0886 100644
 -	 * UNUSABLE regions in domUs are not handled and will need
 -	 * a patch in the future.
 -	 */
- 	if (xen_initial_domain()) {
- 		xen_kexec_range_t range = { KEXEC_RANGE_MA_CRASH, 0 };
- 
+-	if (xen_initial_domain())
++	if (xen_initial_domain()) {
 +		/*
 +		 * Xen won't allow a 1:1 mapping to be created to UNUSABLE
 +		 * regions, so if we're using the machine memory map leave the
@@ -62,27 +99,32 @@ index 71f18e697537..d69c4b8d0886 100644
 +		 */
  		xen_ignore_unusable();
  
- 		/*
-@@ -790,6 +790,14 @@ char * __init xen_memory_setup(void)
- 			xen_e820_table.entries[xen_e820_table.nr_entries].type = E820_TYPE_RESERVED;
- 			xen_e820_table.nr_entries++;
- 		}
-+
 +#ifdef CONFIG_ISCSI_IBFT_FIND
 +		/* Reserve 0.5 MiB to 1 MiB region so iBFT can be found */
-+		xen_e820_table.entries[xen_e820_table.nr_entries].addr = 0x80000;
-+		xen_e820_table.entries[xen_e820_table.nr_entries].size = 0x80000;
++		xen_e820_table.entries[xen_e820_table.nr_entries].addr = IBFT_START;
++		xen_e820_table.entries[xen_e820_table.nr_entries].size = IBFT_END - IBFT_START;
 +		xen_e820_table.entries[xen_e820_table.nr_entries].type = E820_TYPE_RESERVED;
 +		xen_e820_table.nr_entries++;
 +#endif
- 	}
- 
++	}
++
  	/* Make sure the Xen-supplied memory map is well-ordered. */
+ 	e820__update_table(&xen_e820_table);
+ 
 diff --git a/drivers/firmware/iscsi_ibft_find.c b/drivers/firmware/iscsi_ibft_find.c
-index 94b49ccd23ac..e3c1449987dd 100644
+index 94b49ccd23ac..71f51303c2ba 100644
 --- a/drivers/firmware/iscsi_ibft_find.c
 +++ b/drivers/firmware/iscsi_ibft_find.c
-@@ -52,9 +52,9 @@ static const struct {
+@@ -42,8 +42,6 @@ static const struct {
+ };
+ 
+ #define IBFT_SIGN_LEN 4
+-#define IBFT_START 0x80000 /* 512kB */
+-#define IBFT_END 0x100000 /* 1MB */
+ #define VGA_MEM 0xA0000 /* VGA buffer */
+ #define VGA_SIZE 0x20000 /* 128kB */
+ 
+@@ -52,9 +50,9 @@ static const struct {
   */
  void __init reserve_ibft_region(void)
  {
@@ -94,7 +136,7 @@ index 94b49ccd23ac..e3c1449987dd 100644
  	int i;
  
  	ibft_phys_addr = 0;
-@@ -70,13 +70,20 @@ void __init reserve_ibft_region(void)
+@@ -70,13 +68,20 @@ void __init reserve_ibft_region(void)
  		 * so skip that area */
  		if (pos == VGA_MEM)
  			pos += VGA_SIZE;
@@ -119,7 +161,7 @@ index 94b49ccd23ac..e3c1449987dd 100644
  				len = *addr;
  				/* if the length of the table extends past 1M,
  				 * the table cannot be valid. */
-@@ -84,9 +91,12 @@ void __init reserve_ibft_region(void)
+@@ -84,9 +89,12 @@ void __init reserve_ibft_region(void)
  					ibft_phys_addr = pos;
  					memblock_reserve(ibft_phys_addr, PAGE_ALIGN(len));
  					pr_info("iBFT found at %pa.\n", &ibft_phys_addr);
@@ -133,3 +175,32 @@ index 94b49ccd23ac..e3c1449987dd 100644
 +out:
 +	early_memunmap(virt, PAGE_SIZE);
  }
+diff --git a/include/linux/iscsi_ibft.h b/include/linux/iscsi_ibft.h
+index 790e7fcfc1a6..e2742748104d 100644
+--- a/include/linux/iscsi_ibft.h
++++ b/include/linux/iscsi_ibft.h
+@@ -21,12 +21,20 @@
+  */
+ extern phys_addr_t ibft_phys_addr;
+ 
++#ifdef CONFIG_ISCSI_IBFT_FIND
++
+ /*
+  * Routine used to find and reserve the iSCSI Boot Format Table. The
+  * physical address is set in the ibft_phys_addr variable.
+  */
+-#ifdef CONFIG_ISCSI_IBFT_FIND
+ void reserve_ibft_region(void);
++
++/*
++ * Physical bounds to search for the iSCSI Boot Format Table.
++ */
++#define IBFT_START 0x80000 /* 512kB */
++#define IBFT_END 0x100000 /* 1MB */
++
+ #else
+ static inline void reserve_ibft_region(void) {}
+ #endif
+-- 
+2.41.0
+

@@ -1,6 +1,8 @@
 #
 # Backports from upstream
 #
+# 9338c2233b97f97aa68bc42f53b06e90def129d7 (6.5-rc1)
+0001-iscsi_ibft-Fix-finding-the-iBFT-under-Xen-Dom-0.patch
 # 8ec9c1d5d0a5a4744516adb483b97a238892f9d5 (6.6-rc1)
 0001-PCI-Free-released-resource-after-coalescing.patch
 
@@ -64,9 +66,6 @@ kexec-reserve-crashkernel-region.patch
 # SWIOTLB
 0001-xen-swiotlb-size-128MiB.patch
 0002-xen-swiotlb-rework-early-repeat-code.patch
-
-# iSCSI
-0001-iscsi_ibft-Fix-finding-the-iBFT-under-Xen-Dom-0.patch
 
 #
 # Performance optimizations
