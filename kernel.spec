@@ -40,15 +40,32 @@ ExclusiveArch: x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel
 BuildRequires: kmod
-BuildRequires: bc
-BuildRequires: hostname
-BuildRequires: elfutils-libelf-devel
-BuildRequires: bison
-BuildRequires: flex
+
+# These build dependencies are needed for building the main kernel and
+# modules as well live patches.
+%define core_builddeps() %{lua:
+    deps = {
+        'bc',
+        'bison',
+        'gcc',
+        'elfutils-libelf-devel',
+        'elfutils-devel',
+        'binutils-devel',
+        'flex',
+        'hostname',
+        'openssl-devel'
+    }
+    for _, dep in ipairs(deps) do
+        print(rpm.expand("%1") .. ': ' .. dep .. '\\n')
+    end
+}
+
+%{core_builddeps BuildRequires}
 %if %{do_kabichk}
 BuildRequires: python
 %endif
-BuildRequires: elfutils-devel, binutils-devel, xz-devel
+
+BuildRequires: xz-devel
 BuildRequires: libunwind-devel
 BuildRequires: python2-devel
 BuildRequires: asciidoc xmlto
@@ -67,6 +84,7 @@ Source2: macros.kernel
 Source3: check-kabi
 Source4: Module.kabi
 %endif
+Source5: prepare-build
 
 %description
 The kernel package contains the Linux kernel (vmlinuz), the core of any
@@ -107,6 +125,7 @@ against the %{uname} kernel.
 License: GPLv2
 Summary: Development package for building livepatches
 Group: Development/System
+%{core_builddeps Requires}
 
 %description lp-devel_%{version}_%{release}
 Contains the prepared source files, config, and vmlinux for building live
@@ -135,6 +154,7 @@ Provides: python2-perf
 %{?_cov_prepare}
 
 %build
+source %{SOURCE5}
 
 # This override tweaks the kernel makefiles so that we run debugedit on an
 # object before embedding it.  When we later run find-debuginfo.sh, it will
@@ -151,6 +171,7 @@ echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
 %{?_cov_wrap} make silentoldconfig
 
 cp -r `pwd` ../prepared-source
+install -m 644 %{SOURCE5} ../prepared-source
 
 %{?_cov_wrap} make %{?_smp_mflags} bzImage
 %{?_cov_wrap} make %{?_smp_mflags} modules
@@ -203,6 +224,8 @@ popd
 
 %install
 # Install kernel
+source %{SOURCE5}
+
 install -d -m 755 %{buildroot}/boot
 install -m 644 .config %{buildroot}/boot/config-%{uname}
 install -m 644 System.map %{buildroot}/boot/System.map-%{uname}
