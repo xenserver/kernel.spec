@@ -1,6 +1,8 @@
 #
 # Backports from upstream
 #
+# 8ec9c1d5d0a5a4744516adb483b97a238892f9d5 (6.6-rc1)
+0001-PCI-Free-released-resource-after-coalescing.patch
 
 # XSA-423 followup fixes
 # ccf8f7d71424ce37394c8333482853dba4f33978 (6.3-rc1)
