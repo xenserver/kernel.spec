@@ -47,13 +47,29 @@ ExclusiveArch: x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel
 BuildRequires: kmod
-BuildRequires: bc
-BuildRequires: hostname
-BuildRequires: devtoolset-11-elfutils-libelf-devel
-BuildRequires: devtoolset-11-gcc devtoolset-11-binutils
-BuildRequires: bison
-BuildRequires: flex
-BuildRequires: devtoolset-11-elfutils-devel, devtoolset-11-binutils-devel, xz-devel
+
+# These build dependencies are needed for building the main kernel and
+# modules as well live patches.
+%define core_builddeps() %{lua:
+    deps = {
+        'bc',
+        'bison',
+        'devtoolset-11-binutils',
+        'devtoolset-11-binutils-devel',
+        'devtoolset-11-elfutils-devel',
+        'devtoolset-11-elfutils-libelf-devel',
+        'devtoolset-11-gcc',
+        'flex',
+        'hostname',
+        'openssl-devel'
+    }
+    for _, dep in ipairs(deps) do
+        print(rpm.expand("%1") .. ': ' .. dep .. '\\n')
+    end
+}
+
+%{core_builddeps BuildRequires}
+BuildRequires: xz-devel
 BuildRequires: libunwind-devel
 BuildRequires: python3-devel
 BuildRequires: asciidoc xmlto
@@ -61,7 +77,6 @@ BuildRequires: python3
 BuildRequires: rsync
 # For perf
 BuildRequires: python3-setuptools devtoolset-11-elfutils
-BuildRequires: openssl-devel
 %{?_cov_buildrequires}
 AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
@@ -77,6 +92,7 @@ Source2: macros.kernel
 Source3: check-kabi
 Source4: Module.kabi
 %endif
+Source5: prepare-build
 
 %description
 The kernel package contains the Linux kernel (vmlinuz), the core of any
@@ -117,6 +133,7 @@ against the %{uname} kernel.
 License: GPLv2
 Summary: Development package for building livepatches
 Group: Development/System
+%{core_builddeps Requires}
 
 %description lp-devel_%{version}_%{release}
 Contains the prepared source files, config, and vmlinux for building live
@@ -146,7 +163,7 @@ Provides: python3-perf
 
 %build
 
-source /opt/rh/devtoolset-11/enable
+source %{SOURCE5}
 
 # This override tweaks the kernel makefiles so that we run debugedit on an
 # object before embedding it.  When we later run find-debuginfo.sh, it will
@@ -163,6 +180,7 @@ echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
 %{?_cov_wrap} make olddefconfig
 
 cp -r `pwd` ../prepared-source
+install -m 644 %{SOURCE5} ../prepared-source
 
 %{?_cov_wrap} make %{?_smp_mflags} bzImage
 %{?_cov_wrap} make %{?_smp_mflags} modules
@@ -215,7 +233,7 @@ popd
 
 %install
 # Install kernel
-source /opt/rh/devtoolset-11/enable
+source %{SOURCE5}
 
 install -d -m 755 %{buildroot}/boot
 install -m 644 .config %{buildroot}/boot/config-%{uname}
