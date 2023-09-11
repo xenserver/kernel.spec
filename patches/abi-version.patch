@@ -1,11 +1,11 @@
 diff --git a/Makefile b/Makefile
-index bc7cc17b0e75..314d62d9465b 100644
+index 82aaa3ae7395..de5bf1f5ce2d 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -2,7 +2,7 @@
  VERSION = 6
  PATCHLEVEL = 1
- SUBLEVEL = 38
+ SUBLEVEL = 52
 -EXTRAVERSION =
 +EXTRAVERSION = +0
  NAME = Curry Ramen

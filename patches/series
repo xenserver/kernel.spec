@@ -9,8 +9,6 @@
 0004-xen-netback-remove-not-needed-test-in-xenvif_tx_buil.patch
 # f7ba52f302fdc392e0047f38e50841483d997144 (6.4-rc4)
 0001-vmlinux.lds.h-Discard-.note.gnu.property-section.patch
-# 70904263512a74a3b8941dd9e6e515ca6fc57821 (6.5-rc3)
-0001-blk-mq-Fix-stall-due-to-recursive-flush-plug.patch
 
 #
 # Build system integration
@@ -41,7 +39,6 @@ lpfc-fallback-to-sli-2.patch
 pciback-disable-root-port-aer.patch
 pciback-mask-root-port-comp-timeout.patch
 no-flr-quirk.patch
-0001-PCI-Release-coalesced-resource.patch
 
 # NFS
 CA-135938-nfs-disconnect-on-rpc-retry.patch
