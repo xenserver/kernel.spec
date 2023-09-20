@@ -827,6 +827,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-nvme_fc-add-nvme_discovery-sysfs-attribute-to-fc-tra.patch
 # 073828e954459b883f23e53999d31e4c55ab9654 (linux-pm 6.4)
 0001-ACPI-processor-Fix-evaluating-_PDC-method-when-runni.patch
+# 2440f3cebcb086b0f7ac8305ea9ec2e1199f9e5e (4.19.22)
+0001-SUNRPC-Always-drop-the-XPRT_LOCK-on-XPRT_CLOSE_WAIT.patch
 
 # NVMe/FC patches
 # 8c4dfea97f15b80097b3f882ca428fb2751ec30c (5.11-rc1)
