@@ -1041,6 +1041,9 @@ xsa424-linux.patch
 # XSA-432
 xsa432-linux.patch
 
+# XSA-441
+xsa441-linux.patch
+
 #
 # Debugging
 #
