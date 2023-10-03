@@ -1,6 +1,10 @@
 #
 # Backports from upstream
 #
+# 6887fc6495f2dfd55e088c982e983815278ee453 (6.2-rc1)
+0001-nvme-introduce-nvme_start_request.patch
+# d4d957b53d91eebc8c681c480edfdc697e55231e (6.2-rc1)
+0001-nvme-multipath-support-io-stats-on-the-mpath-device.patch
 # 9338c2233b97f97aa68bc42f53b06e90def129d7 (6.5-rc1)
 0001-iscsi_ibft-Fix-finding-the-iBFT-under-Xen-Dom-0.patch
 # 8ec9c1d5d0a5a4744516adb483b97a238892f9d5 (6.6-rc1)
