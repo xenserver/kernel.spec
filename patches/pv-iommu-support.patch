@@ -227,7 +227,7 @@ index 000000000000..ee9e65049752
 +	return 1;
 +}
 diff --git a/arch/x86/kernel/pci-dma.c b/arch/x86/kernel/pci-dma.c
-index 30bbe4abb5d6..3c7a00483221 100644
+index 30bbe4abb5d6..f9820c12db5d 100644
 --- a/arch/x86/kernel/pci-dma.c
 +++ b/arch/x86/kernel/pci-dma.c
 @@ -18,6 +18,9 @@
@@ -240,14 +240,30 @@ index 30bbe4abb5d6..3c7a00483221 100644
  static bool disable_dac_quirk __read_mostly;
  
  const struct dma_map_ops *dma_ops;
-@@ -114,13 +117,20 @@ void __init pci_iommu_alloc(void)
+@@ -77,9 +80,13 @@ static void __init pci_xen_swiotlb_init(void)
+ 	if (!xen_initial_domain() && !x86_swiotlb_enable)
+ 		return;
+ 	x86_swiotlb_enable = true;
+-	x86_swiotlb_flags |= SWIOTLB_ANY;
++	if (!pv_iommu_1_to_1_offset)
++		x86_swiotlb_flags |= SWIOTLB_ANY;
++
+ 	swiotlb_init_remap(true, x86_swiotlb_flags, xen_swiotlb_fixup);
+-	dma_ops = &xen_swiotlb_dma_ops;
++
++	if (!pv_iommu_1_to_1_offset)
++		dma_ops = &xen_swiotlb_dma_ops;
+ 	if (IS_ENABLED(CONFIG_PCI))
+ 		pci_request_acs();
+ }
+@@ -113,14 +120,20 @@ static inline void __init pci_xen_swiotlb_init(void)
+ void __init pci_iommu_alloc(void)
  {
  	if (xen_pv_domain()) {
++		bool pviommu = pci_xen_swiotlb_pviommu_detect();
  		pci_xen_swiotlb_init();
 -		return;
-+		if (pci_xen_swiotlb_pviommu_detect())
-+			dma_ops = NULL;
-+		else
++		if (!pviommu)
 +			return;
  	}
  	pci_swiotlb_detect();
@@ -262,7 +278,7 @@ index 30bbe4abb5d6..3c7a00483221 100644
  }
  
  /*
-@@ -195,6 +205,9 @@ static int __init pci_iommu_init(void)
+@@ -195,6 +208,9 @@ static int __init pci_iommu_init(void)
  #ifdef CONFIG_SWIOTLB
  	/* An IOMMU turned us off. */
  	if (x86_swiotlb_enable) {
