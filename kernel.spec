@@ -11,17 +11,30 @@
 # Default disabled: (to override: --with kabichk)
 %define do_kabichk  %{?_with_kabichk: 1} %{?!_with_kabichk: 0}
 
+# Enabling LTO causes build errors
+# Below patches are for gcc-LTO support
+# https://lore.kernel.org/lkml/87a64qo4th.ffs@tglx/T/
+# But these patches are not merged to upstream
+# Keep lto disabled
+%if 0%{?xenserver} >= 9
+%global _lto_cflags %nil
+# Some python shebang like drivers/staging/greybus/tools/lbtest
+%global __brp_mangle_shebangs %nil
+%endif
+
 #
 # Adjust debuginfo generation to suit building a kernel:
 #
+
 # Don't run dwz.
-%undefine _find_debuginfo_dwz_opts
+%global _find_debuginfo_dwz_opts %{nil}
 # Don't try to generate minidebuginfo.
-%undefine _include_minidebuginfo
+%global _include_minidebuginfo %{nil}
+%global _debuginfo_subpackages %{nil}
+
 # Resolve trivial relocations in debug sections.
 # This reduces the size of debuginfo.
 %define _find_debuginfo_opts -r
-
 # Turn off Python bytecode compilation as they are from upstream
 # The upstream contains both python2 and python3 scripts,  fail one or the other
 %global __brp_python_bytecompile %{nil}
@@ -51,18 +64,36 @@ BuildRequires: kmod
 # These build dependencies are needed for building the main kernel and
 # modules as well live patches.
 %define core_builddeps() %{lua:
-    deps = {
+    if tonumber(rpm.expand("0%{?xenserver}")) < 9 then
+        deps = {
+            'devtoolset-11-binutils',
+            'devtoolset-11-binutils-devel',
+            'devtoolset-11-elfutils',
+            'devtoolset-11-elfutils-devel',
+            'devtoolset-11-elfutils-libelf-devel',
+            'devtoolset-11-gcc'
+        }
+    else
+        deps = {
+            'binutils',
+            'binutils-devel',
+            'elfutils-devel',
+            'elfutils',
+            'elfutils-libelf-devel',
+            'gcc'
+    }
+    end
+    com_deps = {
         'bc',
         'bison',
-        'devtoolset-11-binutils',
-        'devtoolset-11-binutils-devel',
-        'devtoolset-11-elfutils-devel',
-        'devtoolset-11-elfutils-libelf-devel',
-        'devtoolset-11-gcc',
         'flex',
         'hostname',
         'openssl-devel'
     }
+    for _, dep in ipairs(com_deps) do
+        table.insert(deps, dep)
+    end
+
     for _, dep in ipairs(deps) do
         print(rpm.expand("%1") .. ': ' .. dep .. '\\n')
     end
@@ -72,11 +103,16 @@ BuildRequires: kmod
 BuildRequires: xz-devel
 BuildRequires: libunwind-devel
 BuildRequires: python3-devel
-BuildRequires: asciidoc xmlto
+%if 0%{?xenserver} < 9
+BuildRequires: xmlto
+BuildRequires: asciidoc
+%else
+BuildRequires: debugedit >= 5.0-2
+%endif
 BuildRequires: python3
 BuildRequires: rsync
 # For perf
-BuildRequires: python3-setuptools devtoolset-11-elfutils
+BuildRequires: python3-setuptools
 %{?_cov_buildrequires}
 AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
@@ -163,8 +199,14 @@ Provides: python3-perf
 
 %build
 
+%if 0%{?xenserver} < 9
 source %{SOURCE5}
+%endif
 
+# For new RPM tools, rpm has improved debuginfo support, so this is no need.
+# See https://lists.fedoraproject.org/archives/list/kernel@lists.fedoraproject.org/thread/AQCGOOC76BAEAARE3MYA677FIKZXMQYO/
+# Also need to remove kbuild-AFTER_LINK.patch in the future for xs9
+%if 0%{?xenserver} < 9
 # This override tweaks the kernel makefiles so that we run debugedit on an
 # object before embedding it.  When we later run find-debuginfo.sh, it will
 # run debugedit again.  The edits it does change the build ID bits embedded
@@ -172,6 +214,7 @@ source %{SOURCE5}
 # beforehand to get the proper final build ID bits into the embedded image.
 # This affects the vDSO images in vmlinux, and the vmlinux image in bzImage.
 export AFTER_LINK='sh -xc "/usr/lib/rpm/debugedit -b %{buildroot} -d /usr/src/debug -i $@ > $@.id"'
+%endif
 
 cp -f %{SOURCE1} .config
 echo XS_VERSION=%{version}-%{release} > .xsversion
@@ -180,7 +223,9 @@ echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
 %{?_cov_wrap} make olddefconfig
 
 cp -r `pwd` ../prepared-source
+%if 0%{?xenserver} < 9
 install -m 644 %{SOURCE5} ../prepared-source
+%endif
 
 %{?_cov_wrap} make %{?_smp_mflags} bzImage
 %{?_cov_wrap} make %{?_smp_mflags} modules
@@ -227,13 +272,17 @@ install -m 644 %{SOURCE5} ../prepared-source
 chmod +x tools/perf/check-headers.sh
 %{perf_make} %{perf_python3} all
 
+%if 0%{?xenserver} < 9
 pushd tools/perf/Documentation/
 make %{?_smp_mflags} man
 popd
+%endif
 
 %install
 # Install kernel
+%if 0%{?xenserver} < 9
 source %{SOURCE5}
+%endif
 
 install -d -m 755 %{buildroot}/boot
 install -m 644 .config %{buildroot}/boot/config-%{uname}
@@ -281,9 +330,11 @@ rm -rf %{buildroot}/usr/lib/perf/include/bpf/
 # python-perf extension
 %{perf_make} %{perf_python3} DESTDIR=%{buildroot} install-python_ext
 
+%if 0%{?xenserver} < 9
 # perf man pages (note: implicit rpm magic compresses them later)
 install -d %{buildroot}/%{_mandir}/man1
 install -pm0644 tools/perf/Documentation/*.1 %{buildroot}/%{_mandir}/man1/
+%endif
 
 # Install -devel files
 install -d -m 755 %{buildroot}%{_usrsrc}/kernels/%{uname}-%{_arch}
@@ -375,6 +426,7 @@ fi
 %ghost /lib/modules/%{uname}/modules.alias
 %ghost /lib/modules/%{uname}/modules.alias.bin
 %ghost /lib/modules/%{uname}/modules.builtin.bin
+%ghost /lib/modules/%{uname}/modules.builtin.alias.bin
 %ghost /lib/modules/%{uname}/modules.builtin.modinfo
 %ghost /lib/modules/%{uname}/modules.dep
 %ghost /lib/modules/%{uname}/modules.dep.bin
@@ -402,9 +454,11 @@ fi
 %{_libdir}/traceevent/plugins/
 %{_libexecdir}/perf-core
 %{_datadir}/perf-core/
-%{_mandir}/man[1-8]/perf*
 %{_sysconfdir}/bash_completion.d/perf
+%if 0%{?xenserver} < 9
+%{_mandir}/man[1-8]/perf*
 %doc tools/perf/Documentation/examples.txt
+%endif
 %license COPYING
 
 %files -n python3-perf
