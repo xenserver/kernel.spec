@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 7.0.20}
+%{!?xsrel: %global xsrel 7.0.21}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -374,6 +374,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Jan 11 2024 Alejandro Vallejo <alejandro.vallejo@cloud.com> - 4.19.19-7.0.21
+- CA-384066: fix netback vifs queue length
+
 * Thu Jan 11 2024 Alejandro Vallejo <alejandro.vallejo@cloud.com> - 4.19.19-7.0.20
 - CA-387401: Fix for XSA-448
 
