@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 7.0.19}
+%{!?xsrel: %global xsrel 7.0.20}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -374,6 +374,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Jan 11 2024 Alejandro Vallejo <alejandro.vallejo@cloud.com> - 4.19.19-7.0.20
+- CA-387401: Fix for XSA-448
+
 * Fri Oct 20 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-7.0.19
 - CA-381221: Make NFS timeouts more consistent
 - CA-383077 / XSI-1502: Backport SUNRPC-Always-drop-the-XPRT_LOCK-on-XPRT_CLOSE_WAIT
