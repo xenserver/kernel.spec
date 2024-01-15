@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 7.0.22}
+%{!?xsrel: %global xsrel 7.0.23}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -374,6 +374,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Mon Jan 15 2024 Alejandro Vallejo <alejandro.vallejo@cloud.com> - 4.19.19-7.0.23
+- Rebuild on release environment
+
 * Mon Jan 15 2024 Alejandro Vallejo <alejandro.vallejo@cloud.com> - 4.19.19-7.0.22
 - CA-387589: Refresh patch for XSA-441 so it works in livepatch environments
 
