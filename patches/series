@@ -831,6 +831,10 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-SUNRPC-Always-drop-the-XPRT_LOCK-on-XPRT_CLOSE_WAIT.patch
 # 66cf7435a26917c0c4d6245ad9137e7606e84fdf (netdev net-6.6-rc6)
 0001-xen-netback-use-default-TX-queue-size-for-vifs.patch
+# a892b12393afb74c397dc752eaba1e96e2702303 (5.18-rc1)
+0001-gfs2-Expect-EBUSY-after-canceling-dlm-locking-reques.patch
+# eef6ec9bf390e836a6c4029f3620fe49528aa1fe (6.1-rc1)
+0002-fs-dlm-fix-race-between-test_bit-and-queue_work.patch
 
 # NVMe/FC patches
 # 8c4dfea97f15b80097b3f882ca428fb2751ec30c (5.11-rc1)
