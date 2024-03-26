@@ -42,10 +42,10 @@ Guest block devices handling.
 PATCHES 
 ################################################################################
 diff --git a/drivers/block/Kconfig b/drivers/block/Kconfig
-index a41145d52de9..505bb2460906 100644
+index 5b9d4aaebb81..e6c5e3b336ed 100644
 --- a/drivers/block/Kconfig
 +++ b/drivers/block/Kconfig
-@@ -416,4 +416,13 @@ config BLK_DEV_UBLK
+@@ -404,4 +404,13 @@ config BLKDEV_UBLK_LEGACY_OPCODES
  
  source "drivers/block/rnbd/Kconfig"
  
@@ -638,10 +638,10 @@ index 000000000000..2f8584a7bab4
 +MODULE_LICENSE("Dual BSD/GPL");
 diff --git a/drivers/block/blktap/device.c b/drivers/block/blktap/device.c
 new file mode 100644
-index 000000000000..9c8213ed7210
+index 000000000000..cf72b332b83e
 --- /dev/null
 +++ b/drivers/block/blktap/device.c
-@@ -0,0 +1,684 @@
+@@ -0,0 +1,683 @@
 +#include <linux/fs.h>
 +#include <linux/blkdev.h>
 +#include <linux/blk-mq.h>
@@ -681,9 +681,8 @@ index 000000000000..9c8213ed7210
 +}
 +
 +static int
-+blktap_device_open(struct block_device *bdev, fmode_t mode)
++blktap_device_open(struct gendisk *disk, blk_mode_t mode)
 +{
-+	struct gendisk *disk = bdev->bd_disk;
 +	struct blktap_device *tapdev = disk->private_data;
 +
 +	if (!tapdev)
@@ -697,7 +696,7 @@ index 000000000000..9c8213ed7210
 +}
 +
 +static void
-+blktap_device_release(struct gendisk *disk, fmode_t mode)
++blktap_device_release(struct gendisk *disk)
 +{
 +	struct blktap_device *tapdev = disk->private_data;
 +	struct block_device *bdev = bdget_disk(disk, 0);
@@ -1771,10 +1770,10 @@ index 000000000000..6b8fd38e1fde
 +}
 diff --git a/drivers/block/blktap/ring.c b/drivers/block/blktap/ring.c
 new file mode 100644
-index 000000000000..8e24354ed504
+index 000000000000..1264dcb22195
 --- /dev/null
 +++ b/drivers/block/blktap/ring.c
-@@ -0,0 +1,823 @@
+@@ -0,0 +1,822 @@
 +
 +#include <linux/device.h>
 +#include <linux/signal.h>
@@ -1906,7 +1905,7 @@ index 000000000000..8e24354ed504
 +
 +	blktap_ring_fail_pending(tap);
 +
-+	zap_page_range(vma, vma->vm_start, PAGE_SIZE);
++	zap_page_range_single(vma, vma->vm_start, PAGE_SIZE, NULL);
 +	ClearPageReserved(page);
 +	__free_page(page);
 +
@@ -1982,7 +1981,7 @@ index 000000000000..8e24354ed504
 +		for (seg = 0; seg < request->nr_pages; seg++)
 +			blktap_request_bounce(tap, request, seg, !read);
 +
-+	zap_page_range(ring->vma, uaddr, size);
++	zap_page_range_single(ring->vma, uaddr, size, NULL);
 +}
 +
 +void
@@ -2213,8 +2212,7 @@ index 000000000000..8e24354ed504
 +
 +	vma->vm_private_data = tap;
 +
-+	vma->vm_flags |= VM_DONTCOPY;
-+	vma->vm_flags |= VM_DONTEXPAND | VM_DONTDUMP;
++	vm_flags_set(vma, VM_DONTCOPY | VM_DONTEXPAND | VM_DONTDUMP);
 +
 +	vma->vm_ops = &blktap_ring_vm_operations;
 +
@@ -2225,7 +2223,7 @@ index 000000000000..8e24354ed504
 +
 +fail:
 +	if (page) {
-+		zap_page_range(vma, vma->vm_start, PAGE_SIZE);
++		zap_page_range_single(vma, vma->vm_start, PAGE_SIZE, NULL);
 +		ClearPageReserved(page);
 +		__free_page(page);
 +	}
@@ -2600,7 +2598,7 @@ index 000000000000..8e24354ed504
 +}
 diff --git a/drivers/block/blktap/sysfs.c b/drivers/block/blktap/sysfs.c
 new file mode 100644
-index 000000000000..e1b509c7fb81
+index 000000000000..271d0150de1c
 --- /dev/null
 +++ b/drivers/block/blktap/sysfs.c
 @@ -0,0 +1,359 @@
@@ -2884,16 +2882,16 @@ index 000000000000..e1b509c7fb81
 +}
 +
 +static ssize_t
-+verbosity_show(struct class *class,
-+			    struct class_attribute *attr,
++verbosity_show(const struct class *class,
++			    const struct class_attribute *attr,
 +			    char *buf)
 +{
 +	return sprintf(buf, "%d\n", blktap_debug_level);
 +}
 +
 +static ssize_t
-+verbosity_store(struct class *class,
-+			   struct class_attribute *attr,
++verbosity_store(const struct class *class,
++			   const struct class_attribute *attr,
 +			   const char *buf, size_t size)
 +{
 +	int level;
@@ -2909,8 +2907,8 @@ index 000000000000..e1b509c7fb81
 +
 +
 +static ssize_t
-+devices_show(struct class *class,
-+			  struct class_attribute *attr,
++devices_show(const struct class *class,
++			  const struct class_attribute *attr,
 +			  char *buf)
 +{
 +	int i, ret;
@@ -2949,7 +2947,7 @@ index 000000000000..e1b509c7fb81
 +	struct class *cls;
 +	int err = 0;
 +
-+	cls = class_create(THIS_MODULE, "blktap2");
++	cls = class_create("blktap2");
 +	if (IS_ERR(cls))
 +		err = PTR_ERR(cls);
 +	if (!err)

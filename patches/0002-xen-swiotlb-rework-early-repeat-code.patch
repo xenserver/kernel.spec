@@ -21,12 +21,12 @@ record how much memory we actually got by way of an extra paramemeter
 down to 1/8th of the default request is OK) we take it and run.
 
 diff --git a/arch/x86/include/asm/xen/swiotlb-xen.h b/arch/x86/include/asm/xen/swiotlb-xen.h
-index 77a2d19cc990..6ca516f75cca 100644
+index abde0f44df57..f6793aa5eebf 100644
 --- a/arch/x86/include/asm/xen/swiotlb-xen.h
 +++ b/arch/x86/include/asm/xen/swiotlb-xen.h
-@@ -8,7 +8,8 @@ extern int pci_xen_swiotlb_init_late(void);
- static inline int pci_xen_swiotlb_init_late(void) { return -ENXIO; }
- #endif
+@@ -2,7 +2,8 @@
+ #ifndef _ASM_X86_SWIOTLB_XEN_H
+ #define _ASM_X86_SWIOTLB_XEN_H
  
 -int xen_swiotlb_fixup(void *buf, unsigned long nslabs);
 +int xen_swiotlb_fixup(void *buf, unsigned long nslabs,
@@ -35,7 +35,7 @@ index 77a2d19cc990..6ca516f75cca 100644
  				unsigned int address_bits,
  				dma_addr_t *dma_handle);
 diff --git a/drivers/xen/swiotlb-xen.c b/drivers/xen/swiotlb-xen.c
-index 550d6e4f0a12..79fe5b77f036 100644
+index e3972a2db48d..37cf1f46eed9 100644
 --- a/drivers/xen/swiotlb-xen.c
 +++ b/drivers/xen/swiotlb-xen.c
 @@ -104,7 +104,8 @@ static int is_xen_swiotlb_buffer(struct device *dev, dma_addr_t dma_addr)
@@ -58,10 +58,10 @@ index 550d6e4f0a12..79fe5b77f036 100644
  		if (rc)
  			return rc;
 diff --git a/include/linux/swiotlb.h b/include/linux/swiotlb.h
-index 360ce2f0c743..89093a68e506 100644
+index e1c8171717c9..83dce0e5cecc 100644
 --- a/include/linux/swiotlb.h
 +++ b/include/linux/swiotlb.h
-@@ -37,9 +37,11 @@ struct scatterlist;
+@@ -38,9 +38,11 @@ struct scatterlist;
  
  unsigned long swiotlb_size_or_default(void);
  void __init swiotlb_init_remap(bool addressing_limit, unsigned int flags,
@@ -76,10 +76,10 @@ index 360ce2f0c743..89093a68e506 100644
  
  phys_addr_t swiotlb_tbl_map_single(struct device *hwdev, phys_addr_t phys,
 diff --git a/kernel/dma/swiotlb.c b/kernel/dma/swiotlb.c
-index d7de7011b622..9a98eb3de1d4 100644
+index eb84c97c077d..8c08d32512d3 100644
 --- a/kernel/dma/swiotlb.c
 +++ b/kernel/dma/swiotlb.c
-@@ -48,6 +48,8 @@
+@@ -49,6 +49,8 @@
  #include <linux/slab.h>
  #endif
  
@@ -88,7 +88,7 @@ index d7de7011b622..9a98eb3de1d4 100644
  #define CREATE_TRACE_POINTS
  #include <trace/events/swiotlb.h>
  
-@@ -57,8 +59,13 @@
+@@ -58,8 +60,13 @@
   * Minimum IO TLB size to bother booting with.  Systems with mainly
   * 64bit capable cards will only lightly use the swiotlb.  If we can't
   * allocate a contiguous 1MB, we're probably in trouble anyway.
@@ -102,7 +102,7 @@ index d7de7011b622..9a98eb3de1d4 100644
  
  #define INVALID_PHYS_ADDR (~(phys_addr_t)0)
  
-@@ -330,7 +337,8 @@ static void swiotlb_init_io_tlb_mem(struct io_tlb_mem *mem, phys_addr_t start,
+@@ -322,7 +329,8 @@ static void add_mem_pool(struct io_tlb_mem *mem, struct io_tlb_pool *pool)
  
  static void __init *swiotlb_memblock_alloc(unsigned long nslabs,
  		unsigned int flags,
@@ -112,7 +112,7 @@ index d7de7011b622..9a98eb3de1d4 100644
  {
  	size_t bytes = PAGE_ALIGN(nslabs << IO_TLB_SHIFT);
  	void *tlb;
-@@ -351,7 +359,7 @@ static void __init *swiotlb_memblock_alloc(unsigned long nslabs,
+@@ -343,7 +351,7 @@ static void __init *swiotlb_memblock_alloc(unsigned long nslabs,
  		return NULL;
  	}
  
@@ -121,7 +121,7 @@ index d7de7011b622..9a98eb3de1d4 100644
  		memblock_free(tlb, PAGE_ALIGN(bytes));
  		pr_warn("%s: Failed to remap %zu bytes\n", __func__, bytes);
  		return NULL;
-@@ -365,7 +373,8 @@ static void __init *swiotlb_memblock_alloc(unsigned long nslabs,
+@@ -357,7 +365,8 @@ static void __init *swiotlb_memblock_alloc(unsigned long nslabs,
   * structures for the software IO TLB used to implement the DMA API.
   */
  void __init swiotlb_init_remap(bool addressing_limit, unsigned int flags,
@@ -129,9 +129,9 @@ index d7de7011b622..9a98eb3de1d4 100644
 +		int (*remap)(void *tlb, unsigned long nslabs,
 +			     unsigned long *contig_pages))
  {
- 	struct io_tlb_mem *mem = &io_tlb_default_mem;
+ 	struct io_tlb_pool *mem = &io_tlb_default_mem.defpool;
  	unsigned long nslabs;
-@@ -382,32 +391,69 @@ void __init swiotlb_init_remap(bool addressing_limit, unsigned int flags,
+@@ -386,32 +395,69 @@ void __init swiotlb_init_remap(bool addressing_limit, unsigned int flags,
  		swiotlb_adjust_nareas(num_possible_cpus());
  
  	nslabs = default_nslabs;
@@ -142,6 +142,11 @@ index d7de7011b622..9a98eb3de1d4 100644
 -		nslabs = ALIGN(nslabs >> 1, IO_TLB_SEGSIZE);
 -		nareas = limit_nareas(nareas, nslabs);
 -	}
+-
+-	if (default_nslabs != nslabs) {
+-		pr_info("SWIOTLB bounce buffer size adjusted %lu -> %lu slabs",
+-			default_nslabs, nslabs);
+-		default_nslabs = nslabs;
 +	if (xen_initial_domain()) {
 +		size_t bytes;
 +		unsigned long contig_pages = 0;
@@ -151,11 +156,7 @@ index d7de7011b622..9a98eb3de1d4 100644
 +		 * that we would accept an allocation 1/8th of the originally
 +		 * requested.  This thinking is also used in remapping below.
 +		 */
- 
--	if (default_nslabs != nslabs) {
--		pr_info("SWIOTLB bounce buffer size adjusted %lu -> %lu slabs",
--			default_nslabs, nslabs);
--		default_nslabs = nslabs;
++		
 +		do {
 +			bytes = PAGE_ALIGN(nslabs << IO_TLB_SHIFT);
 +			if (flags & SWIOTLB_ANY)
@@ -205,7 +206,7 @@ index d7de7011b622..9a98eb3de1d4 100644
  	}
  
  	mem->areas = memblock_alloc(array_size(sizeof(struct io_tlb_area),
- 		default_nareas), SMP_CACHE_BYTES);
+ 		nareas), SMP_CACHE_BYTES);
  	if (!mem->areas) {
 -		pr_warn("%s: Failed to allocate mem->areas.\n", __func__);
 +		if (xen_initial_domain())
@@ -215,7 +216,7 @@ index d7de7011b622..9a98eb3de1d4 100644
  		return;
  	}
  
-@@ -429,7 +475,8 @@ void __init swiotlb_init(bool addressing_limit, unsigned int flags)
+@@ -433,7 +479,8 @@ void __init swiotlb_init(bool addressing_limit, unsigned int flags)
   * This should be just like above, but with some error catching.
   */
  int swiotlb_init_late(size_t size, gfp_t gfp_mask,
@@ -223,9 +224,9 @@ index d7de7011b622..9a98eb3de1d4 100644
 +		int (*remap)(void *tlb, unsigned long nslabs,
 +			     unsigned long *contig_pages))
  {
- 	struct io_tlb_mem *mem = &io_tlb_default_mem;
+ 	struct io_tlb_pool *mem = &io_tlb_default_mem.defpool;
  	unsigned long nslabs = ALIGN(size >> IO_TLB_SHIFT, IO_TLB_SEGSIZE);
-@@ -462,8 +509,33 @@ int swiotlb_init_late(size_t size, gfp_t gfp_mask,
+@@ -482,8 +529,33 @@ int swiotlb_init_late(size_t size, gfp_t gfp_mask,
  	if (!vstart)
  		return -ENOMEM;
  

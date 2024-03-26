@@ -1,28 +1,13 @@
 #
 # Backports from upstream
 #
-# 6887fc6495f2dfd55e088c982e983815278ee453 (6.2-rc1)
-0001-nvme-introduce-nvme_start_request.patch
-# d4d957b53d91eebc8c681c480edfdc697e55231e (6.2-rc1)
-0001-nvme-multipath-support-io-stats-on-the-mpath-device.patch
-# 9338c2233b97f97aa68bc42f53b06e90def129d7 (6.5-rc1)
-0001-iscsi_ibft-Fix-finding-the-iBFT-under-Xen-Dom-0.patch
-# 8ec9c1d5d0a5a4744516adb483b97a238892f9d5 (6.6-rc1)
-0001-PCI-Free-released-resource-after-coalescing.patch
-
-# XSA-423 followup fixes
-# ccf8f7d71424ce37394c8333482853dba4f33978 (6.3-rc1)
-0002-xen-netback-remove-unused-variables-pending_idx-and-.patch
-# 8fb8ebf9487785184846d04e915bfe327bf4ccd5 (6.3-rc5)
-0004-xen-netback-remove-not-needed-test-in-xenvif_tx_buil.patch
-# f7ba52f302fdc392e0047f38e50841483d997144 (6.4-rc4)
-0001-vmlinux.lds.h-Discard-.note.gnu.property-section.patch
 
 #
 # Build system integration
 #
 kbuild-AFTER_LINK.patch
 expose-xsversion.patch
+kheaders-build-tar-sort-not-support.patch
 
 #
 # Blktap / blkback
@@ -66,18 +51,17 @@ xen-ioemu-inject-msi.patch
 
 # PV-IOMMU support
 pv-iommu-support.patch
+export-io_tlb_default_mem-address-as-io_tlb_default_.patch
 kexec-reserve-crashkernel-region.patch
 
 # SWIOTLB
 0001-xen-swiotlb-size-128MiB.patch
 0002-xen-swiotlb-rework-early-repeat-code.patch
+0003-correct-xen-swiotlb-memory-areas-number.patch
 
 #
 # Performance optimizations
 #
-
-# DLM fixes
-dlm__increase_socket_backlog_to_avoid_hangs_with_16_nodes.patch
 
 # GFS2
 #gfs2-add-skippiness.patch

@@ -1,5 +1,5 @@
 diff --git a/arch/x86/include/asm/xen/hypercall.h b/arch/x86/include/asm/xen/hypercall.h
-index 44c9637b604c..6084a5c719d3 100644
+index bba3a10f0cbd..ba25782e108b 100644
 --- a/arch/x86/include/asm/xen/hypercall.h
 +++ b/arch/x86/include/asm/xen/hypercall.h
 @@ -49,6 +49,7 @@
@@ -24,10 +24,10 @@ index 44c9637b604c..6084a5c719d3 100644
  MULTI_update_va_mapping(struct multicall_entry *mcl, unsigned long va,
  			pte_t new_val, unsigned long flags)
 diff --git a/arch/x86/kernel/Makefile b/arch/x86/kernel/Makefile
-index 42b5540dac58..df9c85fbe126 100644
+index 3269a0e23d3a..329b8aa011a5 100644
 --- a/arch/x86/kernel/Makefile
 +++ b/arch/x86/kernel/Makefile
-@@ -60,7 +60,7 @@ obj-$(CONFIG_X86_64)	+= sys_x86_64.o
+@@ -59,7 +59,7 @@ obj-$(CONFIG_X86_64)	+= sys_x86_64.o
  obj-$(CONFIG_X86_ESPFIX64)	+= espfix_64.o
  obj-$(CONFIG_SYSFS)	+= ksysfs.o
  obj-y			+= bootflag.o e820.o
@@ -227,7 +227,7 @@ index 000000000000..ee9e65049752
 +	return 1;
 +}
 diff --git a/arch/x86/kernel/pci-dma.c b/arch/x86/kernel/pci-dma.c
-index 30bbe4abb5d6..f9820c12db5d 100644
+index f323d83e40a7..a3fe1dd1b801 100644
 --- a/arch/x86/kernel/pci-dma.c
 +++ b/arch/x86/kernel/pci-dma.c
 @@ -18,6 +18,9 @@
@@ -240,8 +240,8 @@ index 30bbe4abb5d6..f9820c12db5d 100644
  static bool disable_dac_quirk __read_mostly;
  
  const struct dma_map_ops *dma_ops;
-@@ -77,9 +80,13 @@ static void __init pci_xen_swiotlb_init(void)
- 	if (!xen_initial_domain() && !x86_swiotlb_enable)
+@@ -83,9 +86,13 @@ static void __init pci_xen_swiotlb_init(void)
+ 	if (!xen_swiotlb_enabled())
  		return;
  	x86_swiotlb_enable = true;
 -	x86_swiotlb_flags |= SWIOTLB_ANY;
@@ -256,7 +256,7 @@ index 30bbe4abb5d6..f9820c12db5d 100644
  	if (IS_ENABLED(CONFIG_PCI))
  		pci_request_acs();
  }
-@@ -113,14 +120,20 @@ static inline void __init pci_xen_swiotlb_init(void)
+@@ -98,14 +105,20 @@ static inline void __init pci_xen_swiotlb_init(void)
  void __init pci_iommu_alloc(void)
  {
  	if (xen_pv_domain()) {
@@ -278,7 +278,7 @@ index 30bbe4abb5d6..f9820c12db5d 100644
  }
  
  /*
-@@ -195,6 +208,9 @@ static int __init pci_iommu_init(void)
+@@ -180,6 +193,9 @@ static int __init pci_iommu_init(void)
  #ifdef CONFIG_SWIOTLB
  	/* An IOMMU turned us off. */
  	if (x86_swiotlb_enable) {
@@ -289,13 +289,13 @@ index 30bbe4abb5d6..f9820c12db5d 100644
  		swiotlb_print_info();
  	} else {
 diff --git a/arch/x86/xen/xen-head.S b/arch/x86/xen/xen-head.S
-index ffaa62167f6e..8bae901c1a67 100644
+index a0ea285878db..ca5eec85c8e7 100644
 --- a/arch/x86/xen/xen-head.S
 +++ b/arch/x86/xen/xen-head.S
-@@ -108,5 +108,6 @@ SYM_CODE_END(asm_cpu_bringup_and_idle)
- 	ELFNOTE(Xen, XEN_ELFNOTE_MOD_START_PFN,  .long 1)
- 	ELFNOTE(Xen, XEN_ELFNOTE_HV_START_LOW,   _ASM_PTR __HYPERVISOR_VIRT_START)
- 	ELFNOTE(Xen, XEN_ELFNOTE_PADDR_OFFSET,   _ASM_PTR 0)
+@@ -120,5 +120,6 @@ SYM_CODE_END(xen_cpu_bringup_again)
+ 		.long FEATURES_PV | FEATURES_PVH | FEATURES_DOM0)
+ 	ELFNOTE(Xen, XEN_ELFNOTE_LOADER,         .asciz "generic")
+ 	ELFNOTE(Xen, XEN_ELFNOTE_SUSPEND_CANCEL, .long 1)
 +	ELFNOTE(XS, XS_ELFNOTE_PV_IOMMU, .long 1)
  
  #endif /*CONFIG_XEN */
@@ -312,7 +312,7 @@ index d29daa998577..3095613f8134 100644
  obj-$(CONFIG_XEN_PCI_STUB)	        += xen-pciback/
  obj-$(CONFIG_XEN_PRIVCMD)		+= xen-privcmd.o
 diff --git a/drivers/xen/balloon.c b/drivers/xen/balloon.c
-index 617a7f4f07a8..2391a2aa11d7 100644
+index 586a1673459e..9c7f5a9646cd 100644
 --- a/drivers/xen/balloon.c
 +++ b/drivers/xen/balloon.c
 @@ -74,6 +74,7 @@
@@ -323,7 +323,7 @@ index 617a7f4f07a8..2391a2aa11d7 100644
  
  #undef MODULE_PARAM_PREFIX
  #define MODULE_PARAM_PREFIX "xen."
-@@ -362,6 +363,17 @@ static void xen_online_page(struct page *page, unsigned int order)
+@@ -344,6 +345,17 @@ static void xen_online_page(struct page *page, unsigned int order)
  	struct page *p;
  
  	pr_debug("Online %lu pages starting at pfn 0x%lx\n", size, start_pfn);
@@ -800,7 +800,7 @@ index 808d17ad8d57..50d0d98ad260 100644
 +
  #endif /* __LINUX_SWIOTLB_XEN_H */
 diff --git a/kernel/dma/mapping.c b/kernel/dma/mapping.c
-index 33437d620644..e4ca255a875f 100644
+index e323ca48f7f2..2978773eef13 100644
 --- a/kernel/dma/mapping.c
 +++ b/kernel/dma/mapping.c
 @@ -14,6 +14,7 @@
@@ -811,7 +811,7 @@ index 33437d620644..e4ca255a875f 100644
  #include "debug.h"
  #include "direct.h"
  
-@@ -146,17 +147,23 @@ dma_addr_t dma_map_page_attrs(struct device *dev, struct page *page,
+@@ -150,17 +151,23 @@ dma_addr_t dma_map_page_attrs(struct device *dev, struct page *page,
  {
  	const struct dma_map_ops *ops = get_dma_ops(dev);
  	dma_addr_t addr;
@@ -840,7 +840,7 @@ index 33437d620644..e4ca255a875f 100644
  	kmsan_handle_dma(page, offset, size, dir);
  	debug_dma_map_page(dev, page, offset, size, dir, addr, attrs);
  
-@@ -229,7 +236,10 @@ unsigned int dma_map_sg_attrs(struct device *dev, struct scatterlist *sg,
+@@ -233,7 +240,10 @@ unsigned int dma_map_sg_attrs(struct device *dev, struct scatterlist *sg,
  {
  	int ret;
  
@@ -853,18 +853,18 @@ index 33437d620644..e4ca255a875f 100644
  		return 0;
  	return ret;
 diff --git a/kernel/ksysfs.c b/kernel/ksysfs.c
-index 65dba9076f31..d10864484151 100644
+index 1d4bc493b2f4..0e7217c8c0fc 100644
 --- a/kernel/ksysfs.c
 +++ b/kernel/ksysfs.c
-@@ -19,6 +19,7 @@
+@@ -20,6 +20,7 @@
  #include <linux/compiler.h>
  
  #include <linux/rcupdate.h>	/* rcu_expedited and rcu_normal */
 +#include <xen/swiotlb-xen.h>
  
- #define KERNEL_ATTR_RO(_name) \
- static struct kobj_attribute _name##_attr = __ATTR_RO(_name)
-@@ -186,6 +187,14 @@ static ssize_t rcu_normal_store(struct kobject *kobj,
+ #if defined(__LITTLE_ENDIAN)
+ #define CPU_BYTEORDER_STRING	"little"
+@@ -223,6 +224,14 @@ static ssize_t rcu_normal_store(struct kobject *kobj,
  KERNEL_ATTR_RW(rcu_normal);
  #endif /* #ifndef CONFIG_TINY_RCU */
  
@@ -879,11 +879,11 @@ index 65dba9076f31..d10864484151 100644
  /*
   * Make /sys/kernel/notes give the raw contents of our kernel .notes section.
   */
-@@ -233,6 +242,7 @@ static struct attribute * kernel_attrs[] = {
+@@ -275,6 +284,7 @@ static struct attribute * kernel_attrs[] = {
  	&rcu_expedited_attr.attr,
  	&rcu_normal_attr.attr,
  #endif
 +	&pv_iommu_ready_attr.attr,
  	NULL
  };
- 
+

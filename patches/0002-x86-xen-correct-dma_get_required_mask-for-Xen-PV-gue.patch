@@ -18,11 +18,11 @@ Under Xen, the required DMA mask can then always be set to 64-bits.
 
 Signed-off-by: David Vrabel <david.vrabel@citrix.com>
 diff --git a/drivers/xen/swiotlb-xen.c b/drivers/xen/swiotlb-xen.c
-index 67aa74d20162..550d6e4f0a12 100644
+index 0e6c6c25d154..e3972a2db48d 100644
 --- a/drivers/xen/swiotlb-xen.c
 +++ b/drivers/xen/swiotlb-xen.c
 @@ -384,6 +384,12 @@ xen_swiotlb_dma_supported(struct device *hwdev, u64 mask)
- 	return xen_phys_to_dma(hwdev, io_tlb_default_mem.end - 1) <= mask;
+ 	return xen_phys_to_dma(hwdev, default_swiotlb_limit()) <= mask;
  }
  
 +static u64
@@ -34,9 +34,10 @@ index 67aa74d20162..550d6e4f0a12 100644
  const struct dma_map_ops xen_swiotlb_dma_ops = {
  #ifdef CONFIG_X86
  	.alloc = xen_swiotlb_alloc_coherent,
-@@ -405,4 +411,5 @@ const struct dma_map_ops xen_swiotlb_dma_ops = {
+@@ -405,5 +411,6 @@ const struct dma_map_ops xen_swiotlb_dma_ops = {
  	.get_sgtable = dma_common_get_sgtable,
  	.alloc_pages = dma_common_alloc_pages,
  	.free_pages = dma_common_free_pages,
 +	.get_required_mask = xen_swiotlb_get_required_mask,
+ 	.max_mapping_size = swiotlb_max_mapping_size,
  };
