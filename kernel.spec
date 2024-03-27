@@ -71,7 +71,8 @@ BuildRequires: kmod
             'devtoolset-11-elfutils',
             'devtoolset-11-elfutils-devel',
             'devtoolset-11-elfutils-libelf-devel',
-            'devtoolset-11-gcc'
+            'devtoolset-11-gcc',
+            'devtoolset-11-gcc-c++'
         }
     else
         deps = {
@@ -80,7 +81,8 @@ BuildRequires: kmod
             'elfutils-devel',
             'elfutils',
             'elfutils-libelf-devel',
-            'gcc'
+            'gcc',
+            'gcc-c++'
     }
     end
     com_deps = {
@@ -103,6 +105,7 @@ BuildRequires: kmod
 BuildRequires: xz-devel
 BuildRequires: libunwind-devel
 BuildRequires: python3-devel
+BuildRequires: libtraceevent-devel
 %if 0%{?xenserver} < 9
 BuildRequires: xmlto
 BuildRequires: asciidoc
@@ -265,7 +268,7 @@ install -m 644 %{SOURCE5} ../prepared-source
 
 # make perf
 %global perf_make \
-  %{?_cov_wrap} make EXTRA_CFLAGS="${RPM_OPT_FLAGS}" LDFLAGS="%{__global_ldflags}" %{?cross_opts} V=1 NO_PERF_READ_VDSO32=1 NO_PERF_READ_VDSOX32=1 WERROR=0 HAVE_CPLUS_DEMANGLE=1 NO_GTK2=1 NO_STRLCPY=1 NO_BIONIC=1 NO_JVMTI=1 NO_LIBTRACEEVENT=1 NO_DEMANGLE=1 prefix=%{_prefix}
+  %{?_cov_wrap} make EXTRA_CFLAGS="${RPM_OPT_FLAGS}" LDFLAGS="%{__global_ldflags}" %{?cross_opts} V=1 NO_PERF_READ_VDSO32=1 NO_PERF_READ_VDSOX32=1 WERROR=0 HAVE_CPLUS_DEMANGLE=1 NO_GTK2=1 NO_STRLCPY=1 NO_BIONIC=1 NO_JVMTI=1 prefix=%{_prefix}
 %global perf_python3 -C tools/perf PYTHON=%{__python3}
 # perf
 # make sure check-headers.sh is executable
