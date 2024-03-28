@@ -51,13 +51,11 @@ xen-ioemu-inject-msi.patch
 
 # PV-IOMMU support
 pv-iommu-support.patch
-export-io_tlb_default_mem-address-as-io_tlb_default_.patch
 kexec-reserve-crashkernel-region.patch
 
 # SWIOTLB
 0001-xen-swiotlb-size-128MiB.patch
 0002-xen-swiotlb-rework-early-repeat-code.patch
-0003-correct-xen-swiotlb-memory-areas-number.patch
 
 #
 # Performance optimizations

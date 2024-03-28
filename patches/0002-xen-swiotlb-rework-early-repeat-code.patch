@@ -76,7 +76,7 @@ index e1c8171717c9..83dce0e5cecc 100644
  
  phys_addr_t swiotlb_tbl_map_single(struct device *hwdev, phys_addr_t phys,
 diff --git a/kernel/dma/swiotlb.c b/kernel/dma/swiotlb.c
-index eb84c97c077d..8c08d32512d3 100644
+index eb84c97c077d..8b17183017b5 100644
 --- a/kernel/dma/swiotlb.c
 +++ b/kernel/dma/swiotlb.c
 @@ -49,6 +49,8 @@
@@ -131,7 +131,7 @@ index eb84c97c077d..8c08d32512d3 100644
  {
  	struct io_tlb_pool *mem = &io_tlb_default_mem.defpool;
  	unsigned long nslabs;
-@@ -386,32 +395,69 @@ void __init swiotlb_init_remap(bool addressing_limit, unsigned int flags,
+@@ -386,32 +395,72 @@ void __init swiotlb_init_remap(bool addressing_limit, unsigned int flags,
  		swiotlb_adjust_nareas(num_possible_cpus());
  
  	nslabs = default_nslabs;
@@ -142,11 +142,6 @@ index eb84c97c077d..8c08d32512d3 100644
 -		nslabs = ALIGN(nslabs >> 1, IO_TLB_SEGSIZE);
 -		nareas = limit_nareas(nareas, nslabs);
 -	}
--
--	if (default_nslabs != nslabs) {
--		pr_info("SWIOTLB bounce buffer size adjusted %lu -> %lu slabs",
--			default_nslabs, nslabs);
--		default_nslabs = nslabs;
 +	if (xen_initial_domain()) {
 +		size_t bytes;
 +		unsigned long contig_pages = 0;
@@ -175,6 +170,9 @@ index eb84c97c077d..8c08d32512d3 100644
 +			default_nslabs = nslabs = alloc_size >> IO_TLB_SHIFT;
 +			memblock_free(tlb + alloc_size, bytes - alloc_size);
 +		}
++		
++		/* use the calculated number of areas */
++		nareas = limit_nareas(default_nareas, nslabs);
 +	} else {
 +		nareas = limit_nareas(default_nareas, nslabs);
 +		while ((tlb = swiotlb_memblock_alloc(nslabs, flags, remap)) == NULL) {
@@ -183,7 +181,11 @@ index eb84c97c077d..8c08d32512d3 100644
 +			nslabs = ALIGN(nslabs >> 1, IO_TLB_SEGSIZE);
 +			nareas = limit_nareas(nareas, nslabs);
 +		}
-+
+ 
+-	if (default_nslabs != nslabs) {
+-		pr_info("SWIOTLB bounce buffer size adjusted %lu -> %lu slabs",
+-			default_nslabs, nslabs);
+-		default_nslabs = nslabs;
 +		if (default_nslabs != nslabs) {
 +			pr_info("SWIOTLB bounce buffer size adjusted %lu -> %lu slabs",
 +				default_nslabs, nslabs);
@@ -216,7 +218,7 @@ index eb84c97c077d..8c08d32512d3 100644
  		return;
  	}
  
-@@ -433,7 +479,8 @@ void __init swiotlb_init(bool addressing_limit, unsigned int flags)
+@@ -433,7 +482,8 @@ void __init swiotlb_init(bool addressing_limit, unsigned int flags)
   * This should be just like above, but with some error catching.
   */
  int swiotlb_init_late(size_t size, gfp_t gfp_mask,
@@ -226,7 +228,7 @@ index eb84c97c077d..8c08d32512d3 100644
  {
  	struct io_tlb_pool *mem = &io_tlb_default_mem.defpool;
  	unsigned long nslabs = ALIGN(size >> IO_TLB_SHIFT, IO_TLB_SEGSIZE);
-@@ -482,8 +529,33 @@ int swiotlb_init_late(size_t size, gfp_t gfp_mask,
+@@ -482,8 +532,33 @@ int swiotlb_init_late(size_t size, gfp_t gfp_mask,
  	if (!vstart)
  		return -ENOMEM;
  
