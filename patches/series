@@ -23,6 +23,7 @@ enable-fragmention-gre-packets.patch
 call-kexec-before-offlining-noncrashing-cpus.patch
 lpfc-fallback-to-sli-2.patch
 fix-hypercall-preemption.patch
+skip-cpuidle-driver-init-if-cpuidle-function-disable.patch
 
 # x86
 0002-x86-xen-correct-dma_get_required_mask-for-Xen-PV-gue.patch
