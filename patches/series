@@ -10,9 +10,8 @@ expose-xsversion.patch
 kheaders-build-tar-sort-not-support.patch
 
 #
-# Blktap / blkback
+# blkback
 #
-blktap2.patch
 blkback-kthread-pid.patch
 #
 # Local patches.
