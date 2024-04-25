@@ -872,9 +872,9 @@ index 2048194a03be..cf86c14077cb 100644
 --- a/kernel/dma/swiotlb.c
 +++ b/kernel/dma/swiotlb.c
 @@ -115,6 +115,11 @@ struct io_tlb_area {
-	spinlock_t lock;
+ 	spinlock_t lock;
  };
-
+ 
 +struct io_tlb_mem *get_io_tlb_default_mem_addr(void)
 +{
 +	return &io_tlb_default_mem;
