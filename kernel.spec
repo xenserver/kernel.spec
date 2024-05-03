@@ -40,6 +40,7 @@ ExclusiveArch: x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel
 BuildRequires: kmod
+BuildRequires: dwarves
 
 # These build dependencies are needed for building the main kernel and
 # modules as well live patches.
@@ -222,6 +223,13 @@ pushd tools/perf/Documentation/
 make %{?_smp_mflags} man
 popd
 
+# eBPF support: pahole encodes the type infos into a small (3MB) .BTF section:
+cp vmlinux                                     tmp-vmlinux-with-btf
+LLVM_OBJCOPY=objcopy pahole %{?_smp_mflags} -J tmp-vmlinux-with-btf
+# Copy the BTF section into a new BTF file which eBPF tools to get kernel types:
+objcopy --only-section .BTF                    tmp-vmlinux-with-btf vmlinux.btf
+rm                                             tmp-vmlinux-with-btf
+
 %install
 # Install kernel
 source %{SOURCE5}
@@ -332,6 +340,28 @@ find %{buildroot} -name '.*.cmd' -type f -delete
 # Install files for building live patches
 mv ../prepared-source %{buildroot}%{lp_devel_dir}
 install -m 644 vmlinux %{buildroot}%{lp_devel_dir}
+
+# eBPF support: Install the BTF file to /usr/src/kernels for kernel-devel
+# /usr/src/kernels is also used by `perf` to look for vmlinux files with
+# DWARF debuginfo, but because the BTF file only contains the BTF section,
+# `perf` ignores it while searching for the vmlinux file if kernel-debuginfo:
+#
+# strace -e file perf probe -v -L icmp_rcv
+# Looking at the vmlinux_path (8 entries long)
+# open("/boot/vmlinux", O_RDONLY)         = ENOENT
+# open("/boot/vmlinux-4.19.0+1", O_RDONLY) = ENOENT
+# open("/usr/lib/debug/boot/vmlinux-4.19.0+1", O_RDONLY) = ENOENT
+# open("/lib/modules/4.19.0+1/build/vmlinux", O_RDONLY) = 3 <= BTF file is ignored
+# open("/usr/lib/debug/lib/modules/4.19.0+1/vmlinux", O_RDONLY) = 3
+# Using /usr/lib/debug/lib/modules/4.19.0+1/vmlinux for symbols (file from kernel-debuginfo)
+# Open Debuginfo file: /usr/lib/debug/lib/modules/4.19.0+1/vmlinux
+
+# Thus, we can install it here (/lib/.../build is an absolute symlink to this path)
+install -m 644 vmlinux.btf %{buildroot}/usr/src/kernels/%{uname}-%{_arch}/vmlinux
+
+%check
+# Check that the .BTF section is present at the start of the file:
+objdump -h %{buildroot}/usr/src/kernels/%{uname}-%{_arch}/vmlinux|grep " 0 .BTF"
 
 %post
 > %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname}
