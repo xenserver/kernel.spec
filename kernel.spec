@@ -169,7 +169,9 @@ cp -f %{SOURCE1} .config
 echo XS_VERSION=%{version}-%{release} > .xsversion
 echo XS_BASE_COMMIT=%{package_srccommit} >> .xsversion
 echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
-%{?_cov_wrap} make silentoldconfig
+# make sure configuration is up to date
+%{?_cov_wrap} make olddefconfig
+bash -c 'diff -u <(grep -v "^#" .config) <(grep -v "^#" %{SOURCE1})'
 
 cp -r `pwd` ../prepared-source
 install -m 644 %{SOURCE5} ../prepared-source
