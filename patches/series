@@ -837,6 +837,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-gfs2-Expect-EBUSY-after-canceling-dlm-locking-reques.patch
 # eef6ec9bf390e836a6c4029f3620fe49528aa1fe (6.1-rc1)
 0002-fs-dlm-fix-race-between-test_bit-and-queue_work.patch
+# ad162488bbd359abda99c9819f5cbe9172f40935 (6.10-rc6)
+0001-x86-xen-time-Reduce-Xen-timer-tick.patch
 # bf6acd5d16057d7accbbb1bf7dc6d8c56eeb4ecc (6.11-rc1)
 0001-decompress_bunzip2-fix-rare-decompression-failure.patch
 
