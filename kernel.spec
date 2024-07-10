@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.34}
+%{!?xsrel: %global xsrel 8.0.35}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -440,6 +440,12 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Jul 10 2024 Fouad Hilly <fouad.hilly@cloud.com> - 4.19.19-8.0.35
+- CA-394994  backport fix agaw for a supported 48 bit guest address width
+- Make sure the kernel configuration is up to date
+- CP-40289: kernel-devel: Add a BPF Type Format (BTF) info file for libbpf
+- CP-48280: Disable Intel Powerclamp driver
+
 * Thu Feb 29 2024 Chunjie Zhu <chunjie.zhu@cloud.com> - 4.19.19-8.0.34
 - CA-387199: Fix for XSI-1566
 
