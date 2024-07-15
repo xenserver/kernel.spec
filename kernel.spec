@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.35}
+%{!?xsrel: %global xsrel 8.0.36}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -440,6 +440,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Mon Jul 15 2024 Fouad Hilly <fouad.hilly@cloud.com> - 4.19.19-8.0.36
+- New tag due to a wrong build for 4.19.19-8.0.35
+
 * Wed Jul 10 2024 Fouad Hilly <fouad.hilly@cloud.com> - 4.19.19-8.0.35
 - CA-394994  backport fix agaw for a supported 48 bit guest address width
 - Make sure the kernel configuration is up to date
