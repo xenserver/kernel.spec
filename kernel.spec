@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.36}
+%{!?xsrel: %global xsrel 8.0.37}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -440,6 +440,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Aug 08 2024 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.37
+- CA-365333: Fix initrd decompression bug
+- CA-395816: Enable config option to fix incorrect firmware fan control
+
 * Mon Jul 15 2024 Fouad Hilly <fouad.hilly@cloud.com> - 4.19.19-8.0.36
 - New tag due to a wrong build for 4.19.19-8.0.35
 
