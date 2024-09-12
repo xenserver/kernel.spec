@@ -50,6 +50,10 @@
 %global __provides_exclude_from ^%{lp_devel_dir}/.*$
 %global __requires_exclude_from ^%{lp_devel_dir}/.*$
 
+# We currently does not need bpftool
+# but may need it in the future, disable by default
+%bcond_with bpftool
+
 Name: kernel
 License: GPLv2
 Version: 6.6.22
@@ -99,6 +103,10 @@ Provides: kernel = %{version}-%{release}
 Provides: kernel-%{_arch} = %{version}-%{release}
 Requires(post): coreutils kmod
 Requires(posttrans): coreutils dracut kmod
+
+%if %{with bpftool}
+BuildRequires: zlib-devel  llvm-devel
+%endif
 
 Source0: https://code.citrite.net/rest/archive/latest/projects/XSU/repos/linux-stable/archive?at=refs%2Ftags%2Fv%{version}&format=tar.gz&prefix=%{name}-%{version}#/%{name}-%{version}.tar.gz
 Source1: kernel-x86_64.config
@@ -167,9 +175,17 @@ to manipulate perf events.
 
 %package -n python3-perf
 Summary: %{pythonperfsum}
-Provides: python3-perf
+Provides: python3-perf = %{version}-%{release}
 %description -n python3-perf
 %{pythonperfdesc}
+
+%if %{with bpftool}
+%package -n bpftool
+Summary: Inspection and simple manipulation of eBPF programs and maps
+%description -n bpftool
+This package contains the bpftool, which allows inspection and simple
+manipulation of eBPF programs and maps.
+%endif
 
 %prep
 %autosetup -p1
@@ -229,6 +245,16 @@ cp -r `pwd` ../prepared-source
 chmod +x tools/perf/check-headers.sh
 %{perf_make} %{perf_python3} all
 
+%if %{with bpftool}
+# make pbftool
+%global bpftool_make \
+  %{__make} EXTRA_CFLAGS="${RPM_OPT_FLAGS}" LDFLAGS="%{__global_ldflags}" DESTDIR=$RPM_BUILD_ROOT %{?make_opts} VMLINUX_H="${RPM_VMLINUX_H}" V=1
+pushd tools/bpf/bpftool
+%{bpftool_make}
+popd
+%endif
+
+
 %install
 
 install -d -m 755 %{buildroot}/boot
@@ -270,9 +296,9 @@ rm -rf %{buildroot}%{_docdir}/perf-tip
 # Whoever wants examples can fix it up!
 
 # remove examples
-rm -rf %{buildroot}/usr/lib/perf/examples
+rm -rf %{buildroot}/%{_usr}/lib/perf/examples
 # remove the stray header file that somehow got packaged in examples
-rm -rf %{buildroot}/usr/lib/perf/include/bpf/
+rm -rf %{buildroot}/%{_usr}/lib/perf/include/bpf/
 
 # python-perf extension
 %{perf_make} %{perf_python3} DESTDIR=%{buildroot} install-python_ext
@@ -332,6 +358,13 @@ find %{buildroot} -name '.*.cmd' -type f -delete
 # Install files for building live patches
 mv ../prepared-source %{buildroot}%{lp_devel_dir}
 install -m 644 vmlinux %{buildroot}%{lp_devel_dir}
+
+%if %{with bpftool}
+# Install bpftool
+pushd tools/bpf/bpftool
+%{bpftool_make} prefix=%{_prefix} bash_compdir=%{_sysconfdir}/bash_completion.d/ mandir=%{_mandir} install
+popd
+%endif
 
 %post
 > %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname}
@@ -402,6 +435,12 @@ fi
 
 %files lp-devel_%{version}_%{release}
 %{lp_devel_dir}
+
+%if %{with bpftool}
+%files -n bpftool
+%{_sbindir}/bpftool
+%{_sysconfdir}/bash_completion.d/bpftool
+%endif
 
 %{?_cov_results_package}
 
