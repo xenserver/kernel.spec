@@ -49,8 +49,8 @@ BuildRequires: dwarves
         'bc',
         'bison',
         'gcc',
-        'elfutils-libelf-devel',
-        'elfutils-devel',
+        'devtoolset-11-elfutils-libelf-devel',
+        'devtoolset-11-elfutils-devel',
         'binutils-devel',
         'flex',
         'hostname',
@@ -116,7 +116,7 @@ Group: System Environment/Kernel
 AutoReqProv: no
 Provides: kernel-devel-%{_arch} = %{version}-%{release}
 Provides: kernel-devel-uname-r = %{uname}
-Requires: elfutils-libelf-devel
+Requires: devtoolset-11-elfutils-libelf-devel
 
 %description devel
 This package provides kernel headers and makefiles sufficient to build modules
