@@ -54,7 +54,6 @@ BuildRequires: dwarves
         'binutils-devel',
         'flex',
         'hostname',
-        'openssl-devel'
     }
     for _, dep in ipairs(deps) do
         print(rpm.expand("%1") .. ': ' .. dep .. '\\n')
