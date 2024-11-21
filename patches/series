@@ -465,6 +465,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-gfs2-change-from-write-to-read-lock-for-sd_log_flush.patch
 # 75b46c437f6b0f8e37032a407c7373f85f5c26a8 (5.7-rc1)
 0001-gfs2-Fix-oversight-in-gfs2_ail1_flush.patch
+# b11e1a84f370866a8f47e85040687b49c1eb8705 (5.7-rc6)
+0001-gfs2-If-go_sync-returns-error-withdraw-but-skip-inva.patch
 # f084a4f4a14b97d2ad6e4bd6406933b2d39e6eca (5.8-rc1)
 0001-dlm-Switch-to-using-wait_event.patch
 # 0774dc7643db525f0bb9d0aa212cbfad3a412fc6 (5.8-rc1)
@@ -677,6 +679,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0060-fs-dlm-fix-missing-unlock-on-error-in-accept_from_so.patch
 # 3de218ff39b9e3f0d453fe3154f12a174de44b25 (5.13)
 0001-xen-events-reset-active-flag-for-lateeoi-events-late.patch
+# 865cc3e9cc0b1d4b81c10d53174bced76decf888 (5.13-rc5)
+0001-gfs2-fix-a-deadlock-on-withdraw-during-mount.patch
 # c937aabbd7f46fa3b283744169a6b48dafbd6cc7 (5.14-rc1)
 0061-fs-dlm-always-run-complete-for-possible-waiters.patch
 # 2df6b7627a81b1407378125246eacdb1d8c90036 (5.14-rc1)
@@ -835,8 +839,16 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-xen-netback-use-default-TX-queue-size-for-vifs.patch
 # a892b12393afb74c397dc752eaba1e96e2702303 (5.18-rc1)
 0001-gfs2-Expect-EBUSY-after-canceling-dlm-locking-reques.patch
+# 86934198eefa10a71f35162b06c44c36d85b98ba (6.1-rc1)
+0001-gfs2-Clear-flags-when-withdraw-prevents-xmote.patch
 # eef6ec9bf390e836a6c4029f3620fe49528aa1fe (6.1-rc1)
 0002-fs-dlm-fix-race-between-test_bit-and-queue_work.patch
+# 5d9231111966b6c5a65016d58dcbeab91055bc91 (6.10-rc1)
+0001-gfs2-Fix-ignore-unlock-failures-after-withdraw.patch
+# 1cd28e15864054f3c48baee9eecda1c0441c48ac (6.10-rc1)
+0001-gfs2-finish_xmote-cleanup.patch
+# 9947a06d29c0a30da88cdc6376ca5fd87083e130 (6.10-rc1)
+0001-gfs2-do_xmote-fixes.patch
 # ad162488bbd359abda99c9819f5cbe9172f40935 (6.10-rc6)
 0001-x86-xen-time-Reduce-Xen-timer-tick.patch
 # bf6acd5d16057d7accbbb1bf7dc6d8c56eeb4ecc (6.11-rc1)

@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.37}
+%{!?xsrel: %global xsrel 8.0.38}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -440,6 +440,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Dec 05 2024 Gerald Elder-Vass <gerald.elder-vass@citrix.com> - 4.19.19-8.0.38
+- CA-401809: DLM failure leaves system unstable fixes
+- CP-49678: Reduce Xen timer tick
+
 * Thu Aug 08 2024 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.37
 - CA-365333: Fix initrd decompression bug
 - CA-395816: Enable config option to fix incorrect firmware fan control
