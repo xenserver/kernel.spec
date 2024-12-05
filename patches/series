@@ -756,6 +756,7 @@ call-kexec-before-offlining-noncrashing-cpus.patch
 hide-hung-task-for-idle-class.patch
 xfs-async-wait.patch
 0002-scsi-libfc-drop-extra-rport-reference-in-fc_rport_cr.patch
+dont-select-pinctrl.patch
 
 # x86
 0001-dma-add-dma_get_required_mask_from_max_pfn.patch
