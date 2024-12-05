@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 7.0.23}
+%{!?xsrel: %global xsrel 7.0.24}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -374,6 +374,11 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Dec 05 2024 Gerald Elder-Vass <gerald.elder-vass@cloud.com> - 4.19.19-7.0.24
+- CA-401809: Backport fixes for DLM failure leaves system unstable
+- CA-394994: backport fix agaw for a supported 48 bit guest address width
+- CA-395816: Enable config option to fix incorrect firmware fan control
+
 * Mon Jan 15 2024 Alejandro Vallejo <alejandro.vallejo@cloud.com> - 4.19.19-7.0.23
 - Rebuild on release environment
 
