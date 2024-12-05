@@ -455,6 +455,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-gfs2-change-from-write-to-read-lock-for-sd_log_flush.patch
 # 75b46c437f6b0f8e37032a407c7373f85f5c26a8 (5.7-rc1)
 0001-gfs2-Fix-oversight-in-gfs2_ail1_flush.patch
+# b11e1a84f370866a8f47e85040687b49c1eb8705 (5.7-rc6)
+0001-gfs2-If-go_sync-returns-error-withdraw-but-skip-inva.patch
 # 0774dc7643db525f0bb9d0aa212cbfad3a412fc6 (5.8-rc1)
 0001-dlm-use-the-tcp-version-of-accept_from_sock-for-sctp.patch
 # b58f0e8f38c0a44afa59601a115bd231f23471e1 (5.8-rc1)
@@ -587,6 +589,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0059-fs-dlm-add-shutdown-hook.patch
 # 2fd8db2dd05d895961c7c7b9fa02d72f385560e4 (5.13-rc1)
 0060-fs-dlm-fix-missing-unlock-on-error-in-accept_from_so.patch
+# 865cc3e9cc0b1d4b81c10d53174bced76decf888 (5.13-rc5)
+0001-gfs2-fix-a-deadlock-on-withdraw-during-mount.patch
 # c937aabbd7f46fa3b283744169a6b48dafbd6cc7 (5.14-rc1)
 0061-fs-dlm-always-run-complete-for-possible-waiters.patch
 # 2df6b7627a81b1407378125246eacdb1d8c90036 (5.14-rc1)
@@ -699,6 +703,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-fs-dlm-fix-grammar-in-lowcomms-output.patch
 # 30ea3257e8766027c4d8d609dcbd256ff9a76073 (6.1-rc1)
 0001-fs-dlm-fix-race-in-lowcomms.patch
+# 86934198eefa10a71f35162b06c44c36d85b98ba (6.1-rc1)
+0001-gfs2-Clear-flags-when-withdraw-prevents-xmote.patch
 # 194a3fb488f2760eda67c3ab0ce3a095e8006d72 (6.2-rc1)
 0001-fs-dlm-relax-sending-to-allow-receiving.patch
 # 08ae0547e75ec3d062b6b6b9cf4830c730df68df (6.2-rc1)
@@ -713,6 +719,12 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0001-SUNRPC-Always-drop-the-XPRT_LOCK-on-XPRT_CLOSE_WAIT.patch
 # 66cf7435a26917c0c4d6245ad9137e7606e84fdf (netdev net-6.6-rc6)
 0001-xen-netback-use-default-TX-queue-size-for-vifs.patch
+# 5d9231111966b6c5a65016d58dcbeab91055bc91 (6.10-rc1)
+0001-gfs2-Fix-ignore-unlock-failures-after-withdraw.patch
+# 1cd28e15864054f3c48baee9eecda1c0441c48ac (6.10-rc1)
+0001-gfs2-finish_xmote-cleanup.patch
+# 9947a06d29c0a30da88cdc6376ca5fd87083e130 (6.10-rc1)
+0001-gfs2-do_xmote-fixes.patch
 
 #
 # Build system integration
