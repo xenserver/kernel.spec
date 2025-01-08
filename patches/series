@@ -843,6 +843,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-gfs2-Clear-flags-when-withdraw-prevents-xmote.patch
 # eef6ec9bf390e836a6c4029f3620fe49528aa1fe (6.1-rc1)
 0002-fs-dlm-fix-race-between-test_bit-and-queue_work.patch
+# e11487f1f6a61be48b080ce2edbe3785759dfc7b (6.1-rc1)
+0001-xhci-show-fault-reason-for-a-failed-enable-slot-comm.patch
 # 5d9231111966b6c5a65016d58dcbeab91055bc91 (6.10-rc1)
 0001-gfs2-Fix-ignore-unlock-failures-after-withdraw.patch
 # 1cd28e15864054f3c48baee9eecda1c0441c48ac (6.10-rc1)
