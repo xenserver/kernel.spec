@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 2}
+%{!?xsrel: %global xsrel 3}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -61,6 +61,16 @@ Release: %{?xsrel}%{?dist}
 ExclusiveArch: x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel
+
+Source0: https://code.citrite.net/rest/archive/latest/projects/XSU/repos/linux-stable/archive?at=refs%2Ftags%2Fv%{version}&format=tar.gz&prefix=%{name}-%{version}#/%{name}-%{version}.tar.gz
+Source1: kernel-x86_64.config
+Source2: macros.kernel
+%if %{do_kabichk}
+Source3: check-kabi
+%endif
+Source4: Module.kabi
+Source5: prepare-build
+
 BuildRequires: kmod
 %if %{with bpftool}
 BuildRequires: dwarves
@@ -106,21 +116,13 @@ AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
 Provides: kernel = %{version}-%{release}
 Provides: kernel-%{_arch} = %{version}-%{release}
+Provides: %{?gen_kabi_pairs: %{gen_kabi_pairs -f %SOURCE4}}%{!?gen_kabi_pairs: ignored}
 Requires(post): coreutils kmod
 Requires(posttrans): coreutils dracut kmod
 
 %if %{with bpftool}
 BuildRequires: zlib-devel  llvm-devel
 %endif
-
-Source0: https://code.citrite.net/rest/archive/latest/projects/XSU/repos/linux-stable/archive?at=refs%2Ftags%2Fv%{version}&format=tar.gz&prefix=%{name}-%{version}#/%{name}-%{version}.tar.gz
-Source1: kernel-x86_64.config
-Source2: macros.kernel
-%if %{do_kabichk}
-Source3: check-kabi
-Source4: Module.kabi
-%endif
-Source5: prepare-build
 
 %description
 The kernel package contains the Linux kernel (vmlinuz), the core of any
@@ -199,6 +201,10 @@ manipulation of eBPF programs and maps.
 
 %build
 source %{SOURCE5}
+
+# Check if kabi provide is correct
+kabis="%{gen_kabi_pairs -f %SOURCE4}"
+%{check_kabi_pairs -p "${kabis}"}
 
 cp -f %{SOURCE1} .config
 echo XS_VERSION=%{version}-%{release} > .xsversion
@@ -510,6 +516,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Mon Jan 20 2025 Deli Zhang <deli.zhang@cloud.com> - 6.6.22-3
+- CP-46346: Add intel-i40e kabi Provides
+
 * Fri Jan 17 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-2
 - CA-404718: Update config for new compiler
 
