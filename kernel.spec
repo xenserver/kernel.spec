@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.38}
+%{!?xsrel: %global xsrel 8.0.39}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -440,6 +440,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Jan 09 2025 Gerald Elder-Vass <gerald.elder-vass@citrix.com> - 4.19.19-8.0.39
+- CA-401809: Resolve incorrect coverity warning
+- CA-404447: Improve logging for xhci failures
+
 * Thu Dec 05 2024 Gerald Elder-Vass <gerald.elder-vass@citrix.com> - 4.19.19-8.0.38
 - CA-401809: DLM failure leaves system unstable fixes
 - CP-49678: Reduce Xen timer tick
