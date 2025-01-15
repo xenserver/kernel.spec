@@ -62,6 +62,9 @@ ExclusiveArch: x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel
 BuildRequires: kmod
+%if %{with bpftool}
+BuildRequires: dwarves
+%endif
 
 # These build dependencies are needed for building the main kernel and
 # modules as well live patches.
@@ -78,7 +81,8 @@ BuildRequires: kmod
             'gcc',
             'gcc-c++',
             'hostname',
-            'openssl-devel'
+            'openssl-devel',
+            'perl'
     }
 
     for _, dep in ipairs(deps) do
@@ -87,6 +91,7 @@ BuildRequires: kmod
 }
 
 %{core_builddeps BuildRequires}
+
 BuildRequires: xz-devel
 BuildRequires: libunwind-devel
 BuildRequires: python3-devel
@@ -115,6 +120,7 @@ Source2: macros.kernel
 Source3: check-kabi
 Source4: Module.kabi
 %endif
+Source5: prepare-build
 
 %description
 The kernel package contains the Linux kernel (vmlinuz), the core of any
@@ -192,13 +198,19 @@ manipulation of eBPF programs and maps.
 %{?_cov_prepare}
 
 %build
+source %{SOURCE5}
 
 cp -f %{SOURCE1} .config
 echo XS_VERSION=%{version}-%{release} > .xsversion
 echo XS_BASE_COMMIT=%{package_srccommit} >> .xsversion
 echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
+
+# make sure configuration is up to date
 %{?_cov_wrap} make olddefconfig
+bash -c 'diff -u <(grep -v "^#" .config) <(grep -v "^#" %{SOURCE1})'
+
 cp -r `pwd` ../prepared-source
+install -m 644 %{SOURCE5} ../prepared-source
 
 %{?_cov_wrap} make %{?_smp_mflags} bzImage
 %{?_cov_wrap} make %{?_smp_mflags} modules
@@ -254,8 +266,18 @@ pushd tools/bpf/bpftool
 popd
 %endif
 
+%if %{with bpftool}
+# eBPF support: pahole encodes the type infos into a small (3MB) .BTF section:
+cp vmlinux                                     tmp-vmlinux-with-btf
+LLVM_OBJCOPY=objcopy pahole %{?_smp_mflags} -J tmp-vmlinux-with-btf
+# Copy the BTF section into a new BTF file which eBPF tools to get kernel types:
+objcopy --only-section .BTF                    tmp-vmlinux-with-btf vmlinux.btf
+rm                                             tmp-vmlinux-with-btf
+%endif
 
 %install
+# Install kernel
+source %{SOURCE5}
 
 install -d -m 755 %{buildroot}/boot
 install -m 644 .config %{buildroot}/boot/config-%{uname}
@@ -364,6 +386,30 @@ install -m 644 vmlinux %{buildroot}%{lp_devel_dir}
 pushd tools/bpf/bpftool
 %{bpftool_make} prefix=%{_prefix} bash_compdir=%{_sysconfdir}/bash_completion.d/ mandir=%{_mandir} install
 popd
+
+# eBPF support: Install the BTF file to /usr/src/kernels for kernel-devel
+# /usr/src/kernels is also used by `perf` to look for vmlinux files with
+# DWARF debuginfo, but because the BTF file only contains the BTF section,
+# `perf` ignores it while searching for the vmlinux file if kernel-debuginfo:
+#
+# strace -e file perf probe -v -L icmp_rcv
+# Looking at the vmlinux_path (8 entries long)
+# open("/boot/vmlinux", O_RDONLY)         = ENOENT
+# open("/boot/vmlinux-4.19.0+1", O_RDONLY) = ENOENT
+# open("/usr/lib/debug/boot/vmlinux-4.19.0+1", O_RDONLY) = ENOENT
+# open("/lib/modules/4.19.0+1/build/vmlinux", O_RDONLY) = 3 <= BTF file is ignored
+# open("/usr/lib/debug/lib/modules/4.19.0+1/vmlinux", O_RDONLY) = 3
+# Using /usr/lib/debug/lib/modules/4.19.0+1/vmlinux for symbols (file from kernel-debuginfo)
+# Open Debuginfo file: /usr/lib/debug/lib/modules/4.19.0+1/vmlinux
+
+# Thus, we can install it here (/lib/.../build is an absolute symlink to this path)
+install -m 644 vmlinux.btf %{buildroot}/usr/src/kernels/%{uname}-%{_arch}/vmlinux
+%endif
+
+%check
+%if %{with bpftool}
+# Check that the .BTF section is present at the start of the file:
+objdump -h %{buildroot}/usr/src/kernels/%{uname}-%{_arch}/vmlinux|grep " 0 .BTF"
 %endif
 
 %post
@@ -445,6 +491,49 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Dec 05 2024 Gerald Elder-Vass <gerald.elder-vass@citrix.com> - 4.19.19-8.0.38
+- CA-401809: DLM failure leaves system unstable fixes
+- CP-49678: Reduce Xen timer tick
+
+* Thu Aug 08 2024 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.37
+- CA-365333: Fix initrd decompression bug
+- CA-395816: Enable config option to fix incorrect firmware fan control
+
+* Mon Jul 15 2024 Fouad Hilly <fouad.hilly@cloud.com> - 4.19.19-8.0.36
+- New tag due to a wrong build for 4.19.19-8.0.35
+
+* Wed Jul 10 2024 Fouad Hilly <fouad.hilly@cloud.com> - 4.19.19-8.0.35
+- CA-394994  backport fix agaw for a supported 48 bit guest address width
+- Make sure the kernel configuration is up to date
+- CP-40289: kernel-devel: Add a BPF Type Format (BTF) info file for libbpf
+- CP-48280: Disable Intel Powerclamp driver
+
+* Thu Feb 29 2024 Chunjie Zhu <chunjie.zhu@cloud.com> - 4.19.19-8.0.34
+- CA-387199: Fix for XSI-1566
+
+* Thu Jan 11 2024 Alejandro Vallejo <alejandro.vallejo@cloud.com> - 4.19.19-8.0.33
+- CA-387401: Fix for XSA-448
+
+* Wed Oct 18 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.32
+- CA-384066: fix netback vifs queue length
+- Declare setup and dependencies for building live patches
+
+* Fri Sep 29 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.31
+- CA-383077 / XSI-1502: Backport SUNRPC-Always-drop-the-XPRT_LOCK-on-XPRT_CLOSE_WAIT
+- CA-383484: Backport fix for XSA-441
+
+* Thu Sep 07 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.30
+- CA-381221: Make NFS timeouts more consistent
+
+* Fri Aug 11 2023 Stephen Cheng <stephen.cheng@citrix.com> - 4.19.19-8.0.29
+- CP-41018: Backport auxiliary bus support
+
+* Wed Aug 09 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.28
+- CP-43107: backport NVMe/FC patches
+
+* Mon Jul 31 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.27
+- CA-379289: Add a fix for XSA-432
+
 * Thu Apr 13 2023 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.26
 - CA-371727: Fix evaluation of _PDC ACPI method on dom0
 - CA-376418: Backport fixes to XSA-423
