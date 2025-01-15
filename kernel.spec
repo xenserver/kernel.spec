@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.26}
+%{!?xsrel: %global xsrel 1}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -491,6 +491,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Jan 15 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-1
+- CP-53166: Update to Linux 6.6.22
+
 * Thu Dec 05 2024 Gerald Elder-Vass <gerald.elder-vass@citrix.com> - 4.19.19-8.0.38
 - CA-401809: DLM failure leaves system unstable fixes
 - CP-49678: Reduce Xen timer tick
