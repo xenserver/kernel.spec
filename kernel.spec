@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 1}
+%{!?xsrel: %global xsrel 2}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -491,6 +491,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Jan 17 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-2
+- CA-404718: Update config for new compiler
+
 * Wed Jan 15 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-1
 - CP-53166: Update to Linux 6.6.22
 
