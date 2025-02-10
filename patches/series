@@ -79,4 +79,5 @@ gfs2-debug-rgrp-sweep
 #
 # ABI version
 #
+0001-CP-46343-common-data-structure-padding.patch
 abi-version.patch
