@@ -80,4 +80,5 @@ gfs2-debug-rgrp-sweep
 # ABI version
 #
 0001-CP-46343-common-data-structure-padding.patch
+0002-CP-46343-reserve-cpuid-leaves-for-future-use.patch
 abi-version.patch
