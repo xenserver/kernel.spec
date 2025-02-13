@@ -294,8 +294,12 @@ make INSTALL_MOD_PATH=%{buildroot} modules_install mod-fw=
 # mark modules executable so that strip-to-file can strip them
 find %{buildroot}/lib/modules/%{uname} -name "*.ko" -type f | xargs chmod u+x
 
+gzip -c9 < Module.symvers > symvers-%{uname}.gz
+install -m 644 symvers-%{uname}.gz %{buildroot}/lib/modules/%{uname}/symvers.gz
+
 install -d -m 755 %{buildroot}/lib/modules/%{uname}/extra
 install -d -m 755 %{buildroot}/lib/modules/%{uname}/updates
+install -d -m 755 %{buildroot}/lib/modules/%{uname}/weak-updates
 
 make INSTALL_MOD_PATH=%{buildroot} vdso_install
 
@@ -420,12 +424,25 @@ depmod -ae -F /boot/System.map-%{uname} %{uname}
 mkdir -p %{_rundir}/reboot-required.d/%{name}
 > %{_rundir}/reboot-required.d/%{name}/%{version}-%{release}
 
+%preun
+if [ -x %{_sbindir}/weak-modules ]; then
+    %{_sbindir}/weak-modules --remove-kernel %{uname} || exit $?
+fi
+
 %posttrans
 depmod -ae -F /boot/System.map-%{uname} %{uname}
 
 if [ -e %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname} ]; then
     rm %{_localstatedir}/lib/rpm-state/regenerate-initrd-%{uname}
     dracut -f /boot/initrd-%{uname}.img %{uname}
+fi
+
+if [ -x %{_sbindir}/weak-modules ]; then
+    %{_sbindir}/weak-modules --add-kernel %{uname} || exit $?
+fi
+
+if [ ! -e "/boot/symvers-%{uname}.gz" ]; then
+    ln -s "/lib/modules/%{uname}/symvers.gz" "/boot/symvers-%{uname}.gz"
 fi
 
 %files
@@ -442,6 +459,8 @@ fi
 /lib/modules/%{uname}/modules.builtin
 /lib/modules/%{uname}/modules.builtin.modinfo
 /lib/modules/%{uname}/updates
+/lib/modules/%{uname}/weak-updates
+/lib/modules/%{uname}/symvers.gz
 /lib/modules/%{uname}/vdso
 %exclude /lib/modules/%{uname}/vdso/.build-id
 %ghost /lib/modules/%{uname}/modules.alias
