@@ -77,6 +77,7 @@ kexec-reserve-crashkernel-region.patch
 #GFS2__Avoid_recently_demoted_rgrps
 gfs2-debug-rgrp-sweep
 #gfs2-restore-kabi.patch
+0001-fix-gfs2-umount-timeout-bug.patch
 
 #
 # Debugging
