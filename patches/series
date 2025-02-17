@@ -5,6 +5,8 @@
 0001-x86-xen-time-Reduce-Xen-timer-tick.patch
 # bf6acd5d16057d7accbbb1bf7dc6d8c56eeb4ecc (6.11-rc1)
 0001-decompress_bunzip2-fix-rare-decompression-failure.patch
+# 66c96550fe243353fa99bdb962bb10dfbae4d25b (6.6.78)
+0001-tg3-Disable-tg3-PCIe-AER-on-system-reboot.patch
 
 #
 # Build system integration
