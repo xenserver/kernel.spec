@@ -78,6 +78,7 @@ kexec-reserve-crashkernel-region.patch
 gfs2-debug-rgrp-sweep
 #gfs2-restore-kabi.patch
 0001-fix-gfs2-umount-timeout-bug.patch
+0001-fix-NULL-pointer-dereference-in-gfs2_recover_func.patch
 
 #
 # Debugging
