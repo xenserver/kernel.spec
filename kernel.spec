@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 3}
+%{!?xsrel: %global xsrel 4}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -116,7 +116,6 @@ AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
 Provides: kernel = %{version}-%{release}
 Provides: kernel-%{_arch} = %{version}-%{release}
-Provides: %{?gen_kabi_pairs: %{gen_kabi_pairs -f %SOURCE4}}%{!?gen_kabi_pairs: ignored}
 Requires(post): coreutils kmod
 Requires(posttrans): coreutils dracut kmod
 
@@ -201,10 +200,6 @@ manipulation of eBPF programs and maps.
 
 %build
 source %{SOURCE5}
-
-# Check if kabi provide is correct
-kabis="%{gen_kabi_pairs -f %SOURCE4}"
-%{check_kabi_pairs -p "${kabis}"}
 
 cp -f %{SOURCE1} .config
 echo XS_VERSION=%{version}-%{release} > .xsversion
@@ -516,6 +511,15 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Feb 27 2025 Chunjie Zhu <chunjie.zhu@cloud.com> - 6.6.22-4
+- Bump kernel build version to 4
+- revert CP-46346: duplicated symvers in spec file
+- CA-399556: kernel NULL pointer dereference in gfs2_recover_func
+- CA-401770: fix gfs2 umount timeout issue
+- CA-406963: Stop building intel_ish_ipc module
+- Backports from stable 6.6.y for PVH dom0 testing
+- CA-406411: Disable tg3 PCIe AER on system reboot
+
 * Mon Jan 20 2025 Deli Zhang <deli.zhang@cloud.com> - 6.6.22-3
 - CP-46346: Add intel-i40e kabi Provides
 
