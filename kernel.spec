@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 4}
+%{!?xsrel: %global xsrel 5}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -511,6 +511,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Mar 12 2025 Chunjie Zhu <chunjie.zhu@cloud.com> - 6.6.22-5
+- Bump kernel build version to 5, enable NUMA
+
 * Thu Feb 27 2025 Chunjie Zhu <chunjie.zhu@cloud.com> - 6.6.22-4
 - Bump kernel build version to 4
 - revert CP-46346: duplicated symvers in spec file
