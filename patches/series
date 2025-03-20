@@ -855,6 +855,32 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-x86-xen-time-Reduce-Xen-timer-tick.patch
 # bf6acd5d16057d7accbbb1bf7dc6d8c56eeb4ecc (6.11-rc1)
 0001-decompress_bunzip2-fix-rare-decompression-failure.patch
+# 12e750bc6204 (5.2-rc3)
+0002-scsi-scsi_dh_alua-Fix-possible-null-ptr-deref.patch
+# 20122994e38a (5.3-rc2)
+0004-scsi-scsi_dh_alua-always-use-a-2-second-delay-before.patch
+# b6ce6fb121a6 (5.4-rc5)
+0005-scsi-scsi_dh_alua-handle-RTPG-sense-code-correctly-d.patch
+# 5faf50e9e9fd (5.10-rc3)
+0006-scsi-scsi_dh_alua-Avoid-crash-during-alua_bus_detach.patch
+# fb908850ece3 (5.11-rc1)
+0008-scsi-scsi_dh_alua-Set-transitioning-state-on-Unit-At.patch
+# 22ec513e7057 (5.13-rc1)
+0009-scsi-scsi_dh_alua-Prevent-duplicate-pg-info-print-in.patch
+# bc3f2b42b70e (5.13-rc1)
+0010-scsi-scsi_dh_alua-Remove-check-for-ASC-24h-in-alua_r.patch
+# ee8868c5c78f (5.14-rc1)
+0012-scsi-scsi_dh_alua-Retry-RTPG-on-a-different-path-aft.patch
+# 7e26e3ea0287 (5.14-rc1)
+0013-scsi-scsi_dh_alua-Check-for-negative-result-value.patch
+# 80927822e8b6 (5.14-rc1)
+0014-scsi-scsi_dh_alua-Fix-signedness-bug-in-alua_rtpg.patch
+# a13faca032acbf2699293587085293bdfaafc8ae (6.3-rc4)
+0001-scsi-scsi_dh_alua-Fix-memleak-for-qdata-in-alua_acti.patch
+# 10157b1fc1a762293381e9145041253420dfc6ad (6.10-rc3)
+0001-scsi-core-alua-I-O-errors-for-ALUA-state-transitions.patch
+# 6056a92ceb2a7705d61df7ec5370548e96aee258 (5.18-rc7)
+0002-scsi-scsi_dh_alua-Properly-handle-the-ALUA-transitio.patch
 
 # NVMe/FC patches
 # 8c4dfea97f15b80097b3f882ca428fb2751ec30c (5.11-rc1)
