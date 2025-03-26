@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.41}
+%{!?xsrel: %global xsrel 8.0.42}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -439,6 +439,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Mon Apr 07 2025 Gerald Elder-Vass <gerald.elder-vass@cloud.com> - 4.19.19-8.0.42
+- XSI-1728: Avoid repeatedly emitting uevents for LUN changes on CHECK_CONDITION
+
 * Tue Feb 18 2025 Kevin Lampis <klampis@cloud.com> - 4.19.19-8.0.41
 - CP-51825: Add 50G/100G/200G ethtool link modes
 

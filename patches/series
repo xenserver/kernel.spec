@@ -1182,6 +1182,9 @@ gfs2-restore-kabi.patch
 0012-Documentation-auxiliary_bus-Move-the-text-into-the-c.patch
 0013-CP-41018-Make-CONFIG_AUXILIARY_BUS-y-work.patch
 
+# XSI-1728
+scsi-avoid-lun-change-loop.patch
+
 #
 # Debugging
 #
