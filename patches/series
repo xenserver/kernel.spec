@@ -80,6 +80,9 @@ gfs2-debug-rgrp-sweep
 0001-fix-gfs2-umount-timeout-bug.patch
 0001-fix-NULL-pointer-dereference-in-gfs2_recover_func.patch
 
+# XSI-1728
+scsi-avoid-lun-change-loop.patch
+
 #
 # Debugging
 #
