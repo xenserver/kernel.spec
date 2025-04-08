@@ -84,6 +84,16 @@ gfs2-debug-rgrp-sweep
 scsi-avoid-lun-change-loop.patch
 
 #
+# Secure Boot
+#
+add-sbat.patch
+enable-lockdown.patch
+module-allow-disabling-sig_enforce.patch
+allow_reading_xen_netback_ring.patch
+import-xen-public-headers.patch
+filter-hypercalls.patch
+
+#
 # Debugging
 #
 

@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 5}
+%{!?xsrel: %global xsrel 6}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -110,7 +110,12 @@ BuildRequires: debugedit >= 5.0-2
 BuildRequires: python3
 BuildRequires: rsync
 # For perf
+BuildRequires: pesign
+BuildRequires: xs-secureboot-dev-certs
+BuildRequires: openssl
 BuildRequires: python3-setuptools
+BuildRequires: nss-tools
+BuildRequires: python3-xssign
 %{?_cov_buildrequires}
 AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
@@ -210,11 +215,23 @@ echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
 %{?_cov_wrap} make olddefconfig
 bash -c 'diff -u <(grep -v "^#" .config) <(grep -v "^#" %{SOURCE1})'
 
+# Export the key used to sign the kernel in pem form for inclusion into the
+# kernel's trusted keyring. This is used by the kernel when verifying the kexec
+# kernel.
+%fetchcert -c LINUX_SIGN_KEY_XS9 -o kernel-dev.cer
+openssl x509 -in kernel-dev.cer -inform der -out kernel-dev.pem -outform pem
+%fetchcert -c LINUX_LP_SIGN_KEY_XS9 -o kernel-livepatch-dev.cer
+openssl x509 -in kernel-livepatch-dev.cer -inform der -out kernel-livepatch-dev.pem -outform pem
+rm -f kernel-dev.cer kernel-livepatch-dev.cer
+cat kernel-dev.pem kernel-livepatch-dev.pem > trusted_keys.pem
+
 cp -r `pwd` ../prepared-source
 install -m 644 %{SOURCE5} ../prepared-source
 
 %{?_cov_wrap} make %{?_smp_mflags} bzImage
 %{?_cov_wrap} make %{?_smp_mflags} modules
+
+%sign -c LINUX_SIGN_KEY_XS9 -i arch/x86/boot/bzImage -o arch/x86/boot/bzImage.signed
 
 #
 # Check the kernel ABI (KABI) has not changed.
@@ -276,6 +293,18 @@ objcopy --only-section .BTF                    tmp-vmlinux-with-btf vmlinux.btf
 rm                                             tmp-vmlinux-with-btf
 %endif
 
+# Module signatures do not tolerate being stripped so signing needs to happen
+# _after_ the debuginfo is stripped in %%{__debug_install_post}. Therefore add
+# a dirty workaround to achieve this (inspired by the Fedora kernel spec file).
+%define __modsign_install_post \
+    find %{buildroot}/lib/modules/%{uname} -name "*.ko" -type f -exec scripts/sign-file sha256 certs/signing_key.pem certs/signing_key.pem {} \\;
+
+%define __spec_install_post \
+    %{?__debug_package:%{__debug_install_post}}\
+    %{__arch_install_post}\
+    %{__os_install_post}\
+    %{__modsign_install_post}
+
 %install
 # Install kernel
 source %{SOURCE5}
@@ -283,7 +312,7 @@ source %{SOURCE5}
 install -d -m 755 %{buildroot}/boot
 install -m 644 .config %{buildroot}/boot/config-%{uname}
 install -m 644 System.map %{buildroot}/boot/System.map-%{uname}
-install -m 644 arch/x86/boot/bzImage %{buildroot}/boot/vmlinuz-%{uname}
+install -m 644 arch/x86/boot/bzImage.signed %{buildroot}/boot/vmlinuz-%{uname}
 truncate -s 20M %{buildroot}/boot/initrd-%{uname}.img
 ln -sf vmlinuz-%{uname} %{buildroot}/boot/vmlinuz-%{short_uname}-xen
 ln -sf initrd-%{uname}.img %{buildroot}/boot/initrd-%{short_uname}-xen.img
@@ -385,6 +414,7 @@ find %{buildroot} -name '.*.cmd' -type f -delete
 # Install files for building live patches
 mv ../prepared-source %{buildroot}%{lp_devel_dir}
 install -m 644 vmlinux %{buildroot}%{lp_devel_dir}
+install -m 755 scripts/sign-file %{buildroot}%{lp_devel_dir}
 
 %if %{with bpftool}
 # Install bpftool
@@ -511,6 +541,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Tue Apr 08 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-6
+- CP-45134: Add support for Secure Boot
+
 * Wed Mar 12 2025 Chunjie Zhu <chunjie.zhu@cloud.com> - 6.6.22-5
 - Bump kernel build version to 5, enable NUMA
 
