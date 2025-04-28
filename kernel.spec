@@ -110,12 +110,8 @@ BuildRequires: debugedit >= 5.0-2
 BuildRequires: python3
 BuildRequires: rsync
 # For perf
-BuildRequires: pesign
-BuildRequires: xs-secureboot-dev-certs
-BuildRequires: openssl
+BuildRequires: xssign-macros
 BuildRequires: python3-setuptools
-BuildRequires: nss-tools
-BuildRequires: python3-xssign
 %{?_cov_buildrequires}
 AutoReqProv: no
 Provides: kernel-uname-r = %{uname}
