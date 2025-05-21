@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 6}
+%{!?xsrel: %global xsrel 7}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -537,6 +537,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed May 21 2025 Frediano Ziglio <frediano.ziglio@cloud.com> - 6.6.22-7
+- CP-308117: Rebuild due to signature issue
+
 * Tue Apr 08 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-6
 - CP-45134: Add support for Secure Boot
 
