@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 7}
+%{!?xsrel: %global xsrel 8}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -537,6 +537,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed May 28 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-8
+- CA-411670: Allow modules to be verified by MoK keys
+
 * Wed May 21 2025 Frediano Ziglio <frediano.ziglio@cloud.com> - 6.6.22-7
 - CP-308117: Rebuild due to signature issue
 
