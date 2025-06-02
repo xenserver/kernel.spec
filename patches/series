@@ -79,6 +79,7 @@ gfs2-debug-rgrp-sweep
 #gfs2-restore-kabi.patch
 0001-fix-gfs2-umount-timeout-bug.patch
 0001-fix-NULL-pointer-dereference-in-gfs2_recover_func.patch
+CA-411820-add-STATX_DIOALIGN-support-to-GFS2
 
 # XSI-1728
 scsi-avoid-lun-change-loop.patch
