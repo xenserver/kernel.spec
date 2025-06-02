@@ -37,7 +37,7 @@ index 3095613f8134..b0038aaf115d 100644
  obj-$(CONFIG_XEN_GRANT_DMA_OPS)		+= grant-dma-ops.o
 diff --git a/drivers/xen/filter-hypercall.c b/drivers/xen/filter-hypercall.c
 new file mode 100644
-index 000000000000..378a999cd61d
+index 000000000000..640c53d455a6
 --- /dev/null
 +++ b/drivers/xen/filter-hypercall.c
 @@ -0,0 +1,1201 @@
@@ -213,7 +213,7 @@ index 000000000000..378a999cd61d
 +	size_t size;
 +	int ret = 0;
 +
-+	if (cmd != XENVER_build_id)
++	if (cmd != XENVER_build_id || !kptr)
 +		return 0;
 +
 +	size = sizeof(xen_build_id_t) + ((xen_build_id_t *)kptr)->len;
