@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8}
+%{!?xsrel: %global xsrel 9}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -537,6 +537,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Jun 04 2025 Mark Syms <mark.syms@cloud.com> - 6.6.22-9
+- CA-411820: add STATX_DIOALIGN support to GFS2
+- CA-411790: filter-hypercall: Handle XENVER_build_id with NULL pointer
+
 * Wed May 28 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-8
 - CA-411670: Allow modules to be verified by MoK keys
 
