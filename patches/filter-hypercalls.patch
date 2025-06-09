@@ -37,10 +37,10 @@ index 3095613f8134..b0038aaf115d 100644
  obj-$(CONFIG_XEN_GRANT_DMA_OPS)		+= grant-dma-ops.o
 diff --git a/drivers/xen/filter-hypercall.c b/drivers/xen/filter-hypercall.c
 new file mode 100644
-index 000000000000..640c53d455a6
+index 000000000000..bdef55b17093
 --- /dev/null
 +++ b/drivers/xen/filter-hypercall.c
-@@ -0,0 +1,1201 @@
+@@ -0,0 +1,1206 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/kernel.h>
@@ -630,6 +630,11 @@ index 000000000000..640c53d455a6
 +		break;
 +	case XENPF_microcode_update:
 +		if (ptr_bad(op->u.microcode.data.p, op->u.microcode.length, 1))
++			goto err;
++		break;
++	case XENPF_resource_op:
++		if (ptr_bad(op->u.resource_op.entries.p, op->u.resource_op.nr_entries,
++                            sizeof(xenpf_resource_entry_t)))
 +			goto err;
 +		break;
 +	default:
