@@ -887,6 +887,14 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-scsi-core-alua-I-O-errors-for-ALUA-state-transitions.patch
 # 6056a92ceb2a7705d61df7ec5370548e96aee258 (5.18-rc7)
 0002-scsi-scsi_dh_alua-Properly-handle-the-ALUA-transitio.patch
+# c049f8ea9a0db11d87bc8cb4c106be65fe06b70b (5.3-rc1)
+0001-SUNRPC-Remove-the-bh-safe-lock-requirement-on-the-rp.patch
+# b5e924191f87239e555f3ef3b8d8e697bb95e7dc (5.3-rc1)
+0002-SUNRPC-Remove-the-bh-safe-lock-requirement-on-xprt-t.patch
+# 4f8943f8088348ec01456b075d44ad19dce3d698 (5.3-rc1)
+0003-SUNRPC-Replace-direct-task-wakeups-from-softirq-cont.patch
+# 7e0a0e38fcfea47e74b0ff6da6266f00bcd2af43 (5.3-rc1)
+0004-SUNRPC-Replace-the-queue-timer-with-a-delayed-work-f.patch
 
 # NVMe/FC patches
 # 8c4dfea97f15b80097b3f882ca428fb2751ec30c (5.11-rc1)
