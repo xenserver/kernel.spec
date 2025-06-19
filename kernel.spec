@@ -70,6 +70,7 @@ Source3: check-kabi
 %endif
 Source4: Module.kabi
 Source5: prepare-build
+Source6: module-hash-list.csv
 
 BuildRequires: kmod
 %if %{with bpftool}
@@ -203,6 +204,7 @@ manipulation of eBPF programs and maps.
 source %{SOURCE5}
 
 cp -f %{SOURCE1} .config
+cp -f %{SOURCE6} .
 echo XS_VERSION=%{version}-%{release} > .xsversion
 echo XS_BASE_COMMIT=%{package_srccommit} >> .xsversion
 echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
