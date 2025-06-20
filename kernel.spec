@@ -213,15 +213,19 @@ echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
 %{?_cov_wrap} make olddefconfig
 bash -c 'diff -u <(grep -v "^#" .config) <(grep -v "^#" %{SOURCE1})'
 
-# Export the key used to sign the kernel in pem form for inclusion into the
-# kernel's trusted keyring. This is used by the kernel when verifying the kexec
-# kernel.
-%fetchcert -c LINUX_SIGN_KEY_XS9 -o kernel-dev.cer
-openssl x509 -in kernel-dev.cer -inform der -out kernel-dev.pem -outform pem
-%fetchcert -c LINUX_LP_SIGN_KEY_XS9 -o kernel-livepatch-dev.cer
-openssl x509 -in kernel-livepatch-dev.cer -inform der -out kernel-livepatch-dev.pem -outform pem
-rm -f kernel-dev.cer kernel-livepatch-dev.cer
-cat kernel-dev.pem kernel-livepatch-dev.pem > trusted_keys.pem
+# Export certs for inclusion into the kernel's trusted keyring.
+> trusted_keys.pem
+for i in \
+    LINUX_SIGN_KEY_XS9             $(: For verifying the kexec kernel ) \
+    LINUX_LP_SIGN_KEY_XS9          $(: For verifying live patches ) \
+    LINUX_EXT_SIGN_KEY_XS9         $(: For verifying out-of-tree modules built by XenServer ) \
+    LINUX_THIRD_PARTY_SIGN_KEY_XS9 $(: For verifying modules built by third parties )
+do
+    %fetchcert -c "$i" -o cert-"$i".cert
+    openssl x509 -in cert-"$i".cert -inform der -out cert-"$i".pem -outform pem
+    cat cert-"$i".pem >> trusted_keys.pem
+    rm -f cert-"$i".cer cert-"$i".pem
+done
 
 cp -r `pwd` ../prepared-source
 install -m 644 %{SOURCE5} ../prepared-source
