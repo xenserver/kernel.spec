@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.22
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 9}
+%{!?xsrel: %global xsrel 10}
 %define uname 6.6.22+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -543,6 +543,14 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Jul 04 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-10
+- CP-308249: Revoke out-of-tree modules by hash
+- CP-308413: Include additional certs in the trusted keyring
+- Update SBAT email address
+- CP-308408: Remove obsolete patches
+- CP-308776: Add macros to support module signing
+- CP-308580: Put DMV logic into macros.kernel
+
 * Wed Jun 04 2025 Mark Syms <mark.syms@cloud.com> - 6.6.22-9
 - CA-411820: add STATX_DIOALIGN support to GFS2
 - CA-411790: filter-hypercall: Handle XENVER_build_id with NULL pointer
