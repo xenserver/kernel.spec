@@ -829,6 +829,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0001-xen-pvh-set-xen_domain_type-to-HVM-in-xen_pvh_init.patch
 # 0c47135536b86d377c60e8f07a2a9f041843caeb (v4.19.168)
 0001-xen-pvh-correctly-setup-the-PV-EFI-interface-for-dom.patch
+# 2a226e8ca95107cd434d967ecfd83409e26a730e (4.19.283)
+0001-PCI-pciehp-Fix-AB-BA-deadlock-between-reset_lock-and.patch
 # 97faec531460c (4.20-rc1)
 0001-nvme_fc-add-nvme_discovery-sysfs-attribute-to-fc-tra.patch
 # 073828e954459b883f23e53999d31e4c55ab9654 (linux-pm 6.4)
