@@ -1,31 +1,33 @@
-From a56b0889d0304c3814465db0d3da8a00540f4dd2 Mon Sep 17 00:00:00 2001
+From 8236358daeff155291de247384841fa135153383 Mon Sep 17 00:00:00 2001
 From: Chunjie Zhu <chunjie.zhu@cloud.com>
-Date: Tue, 26 Mar 2024 07:49:48 +0000
+Date: Fri, 18 Jul 2025 17:06:55 +0800
 Subject: [PATCH] This is only useful on XS8 build as tar utility does not
  support sort, will be dropped once we stop build kernel on XS8.
 
 Signed-off-by: Chunjie Zhu <chunjie.zhu@cloud.com>
 ---
- kernel/gen_kheaders.sh | 9 ++++++---
- 1 file changed, 6 insertions(+), 3 deletions(-)
+ kernel/gen_kheaders.sh | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
 
 diff --git a/kernel/gen_kheaders.sh b/kernel/gen_kheaders.sh
-index 6d443ea22bb7..1ef9a87511f5 100755
+index 7e1340da5aca..9c5c627d6edb 100755
 --- a/kernel/gen_kheaders.sh
 +++ b/kernel/gen_kheaders.sh
-@@ -83,9 +83,12 @@ find $cpio_dir -type f -print0 |
+@@ -87,11 +87,12 @@ done | cpio --quiet -pdu $cpio_dir >/dev/null 2>&1
+ find $cpio_dir -type f -print0 |
  	xargs -0 -P8 -n1 perl -pi -e 'BEGIN {undef $/;}; s/\/\*((?!SPDX).)*?\*\///smg;'
  
- # Create archive and try to normalize metadata for reproducibility.
+-# Create archive and try to normalize metadata for reproducibility.
 -tar "${KBUILD_BUILD_TIMESTAMP:+--mtime=$KBUILD_BUILD_TIMESTAMP}" \
--    --owner=0 --group=0 --sort=name --numeric-owner \
+-    --exclude=".__afs*" --exclude=".nfs*" \
+-    --owner=0 --group=0 --sort=name --numeric-owner --mode=u=rw,go=r,a+X \
 -    -I $XZ -cf $tarfile -C $cpio_dir/ . > /dev/null
 +# For compatibility with older versions of tar, files are fed to tar
 +# pre-sorted, as --sort=name might not be available.
 +find $cpio_dir -printf "./%P\n" | LC_ALL=C sort | \
-+    tar "${KBUILD_BUILD_TIMESTAMP:+--mtime=$KBUILD_BUILD_TIMESTAMP}" \
-+    --owner=0 --group=0 --numeric-owner --no-recursion \
-+    -I $XZ -cf $tarfile -C $cpio_dir/ -T - > /dev/null
++	tar "${KBUILD_BUILD_TIMESTAMP:+--mtime=$KBUILD_BUILD_TIMESTAMP}" \
++	--owner=0 --group=0 --numeric-owner --no-recursion \
++	-I $XZ -cf $tarfile -C $cpio_dir/ -T - > /dev/null
  
  echo $headers_md5 > kernel/kheaders.md5
  echo "$this_file_md5" >> kernel/kheaders.md5

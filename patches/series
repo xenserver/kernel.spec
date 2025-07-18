@@ -3,14 +3,6 @@
 #
 # ad162488bbd359abda99c9819f5cbe9172f40935 (6.10-rc6)
 0001-x86-xen-time-Reduce-Xen-timer-tick.patch
-# bf6acd5d16057d7accbbb1bf7dc6d8c56eeb4ecc (6.11-rc1)
-0001-decompress_bunzip2-fix-rare-decompression-failure.patch
-# 4cd44fd34545b243799095c1f4b179663448c520 (6.6.27)
-0001-x86-xen-attempt-to-inflate-the-memory-balloon-on-PVH.patch
-# 01f5809c78e6006e4a98167c9b556ee67d615a57 (6.6.33)
-0001-xen-x86-add-extra-pages-to-unpopulated-alloc-if-avai.patch
-# 66c96550fe243353fa99bdb962bb10dfbae4d25b (6.6.78)
-0001-tg3-Disable-tg3-PCIe-AER-on-system-reboot.patch
 
 #
 # Build system integration
@@ -49,9 +41,6 @@ no-flr-quirk.patch
 CA-135938-nfs-disconnect-on-rpc-retry.patch
 sunrpc-force-disconnect-on-connection-timeout.patch
 
-# CIFS
-0001-cifs-Close-deferred-files-that-may-be-open-via-hard-.patch
-
 # In-kernel device emulator support
 xen-ioemu-inject-msi.patch
 
@@ -68,12 +57,10 @@ kexec-reserve-crashkernel-region.patch
 #
 
 # GFS2
-#gfs2-add-skippiness.patch
-#GFS2__Avoid_recently_demoted_rgrps
 gfs2-debug-rgrp-sweep
-#gfs2-restore-kabi.patch
 0001-fix-gfs2-umount-timeout-bug.patch
-0001-fix-NULL-pointer-dereference-in-gfs2_recover_func.patch
+# https://lore.kernel.org/all/20250716213131.524126-1-agruenba@redhat.com/
+gfs2-No-more-self-recovery
 CA-411820-add-STATX_DIOALIGN-support-to-GFS2
 
 # XSI-1728

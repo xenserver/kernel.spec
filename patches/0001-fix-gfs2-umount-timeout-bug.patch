@@ -1,6 +1,6 @@
-From 212e0b5fe7a75bebe920ba1f9d7f71549bd71747 Mon Sep 17 00:00:00 2001
+From cbe197cb70770bb3c109a345803b31848187894e Mon Sep 17 00:00:00 2001
 From: Chunjie Zhu <chunjie.zhu@cloud.com>
-Date: Fri, 21 Feb 2025 08:00:08 +0000
+Date: Mon, 21 Jul 2025 10:11:06 +0800
 Subject: [PATCH] fix gfs2 umount timeout bug
 
 If there are heavy lock contenions between nodes in a cluster, at
@@ -86,7 +86,7 @@ Signed-off-by: Chunjie Zhu <chunjie.zhu@cloud.com>
  1 file changed, 17 insertions(+), 1 deletion(-)
 
 diff --git a/fs/gfs2/glock.c b/fs/gfs2/glock.c
-index 4a280be229a6..7a01e568684b 100644
+index 687670075d22..9f09bf1f0496 100644
 --- a/fs/gfs2/glock.c
 +++ b/fs/gfs2/glock.c
 @@ -114,6 +114,21 @@ static wait_queue_head_t *glock_waitqueue(struct lm_lockname *name)
@@ -111,7 +111,7 @@ index 4a280be229a6..7a01e568684b 100644
  /**
   * wake_up_glock  -  Wake up waiters on a glock
   * @gl: the glock
-@@ -2132,7 +2147,8 @@ static void clear_glock(struct gfs2_glock *gl)
+@@ -2179,7 +2194,8 @@ static void clear_glock(struct gfs2_glock *gl)
  
  	spin_lock(&gl->gl_lockref.lock);
  	if (!__lockref_is_dead(&gl->gl_lockref)) {
@@ -120,7 +120,7 @@ index 4a280be229a6..7a01e568684b 100644
 +			gl->gl_lockref.count++;
  		if (gl->gl_state != LM_ST_UNLOCKED)
  			handle_callback(gl, LM_ST_UNLOCKED, 0, false);
- 		__gfs2_glock_queue_work(gl, 0);
+ 		gfs2_glock_queue_work(gl, 0);
 -- 
 2.34.1
 

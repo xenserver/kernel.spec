@@ -5,7 +5,7 @@ command-line, only if Secure Boot is not enabled.
 
 Signed-off-by: Ross Lagerwall <ross.lagerwall@citrix.com>
 diff --git a/arch/x86/kernel/setup.c b/arch/x86/kernel/setup.c
-index b098b1fa2470..7029d6645ee0 100644
+index eb129277dcdd..7259da84708b 100644
 --- a/arch/x86/kernel/setup.c
 +++ b/arch/x86/kernel/setup.c
 @@ -838,6 +838,17 @@ static void __init x86_report_nx(void)
@@ -32,13 +32,13 @@ index b098b1fa2470..7029d6645ee0 100644
  
 +	if (boot_params.secure_boot == efi_secureboot_mode_enabled)
 +		security_lock_kernel_down("EFI Secure Boot mode",
-+					  LOCKDOWN_INTEGRITY_MAX);
++						LOCKDOWN_INTEGRITY_MAX);
 +	else if (!lockdown_disabled)
 +		security_lock_kernel_down("vendor policy",
-+					  LOCKDOWN_INTEGRITY_MAX);
++						LOCKDOWN_INTEGRITY_MAX);
 +
  	reserve_ibft_region();
- 	dmi_setup();
+ 	x86_init.resources.dmi_setup();
  
 diff --git a/arch/x86/xen/efi.c b/arch/x86/xen/efi.c
 index 7250d0e0e1a9..eacaa2f27e34 100644
@@ -53,7 +53,7 @@ index 7250d0e0e1a9..eacaa2f27e34 100644
  #include <xen/xen.h>
  #include <xen/xen-ops.h>
 diff --git a/include/linux/lsm_hook_defs.h b/include/linux/lsm_hook_defs.h
-index 489362b0cd85..85d184eb3eb7 100644
+index 2923754c13bc..732f9702a439 100644
 --- a/include/linux/lsm_hook_defs.h
 +++ b/include/linux/lsm_hook_defs.h
 @@ -407,6 +407,7 @@ LSM_HOOK(void, LSM_RET_VOID, bpf_prog_free_security, struct bpf_prog_aux *aux)
@@ -65,7 +65,7 @@ index 489362b0cd85..85d184eb3eb7 100644
  #ifdef CONFIG_PERF_EVENTS
  LSM_HOOK(int, 0, perf_event_open, struct perf_event_attr *attr, int type)
 diff --git a/include/linux/security.h b/include/linux/security.h
-index b50c7f566189..8a12e0f0a0fe 100644
+index 4bd0f6fc553e..3214365929b5 100644
 --- a/include/linux/security.h
 +++ b/include/linux/security.h
 @@ -486,6 +486,7 @@ int security_inode_notifysecctx(struct inode *inode, void *ctx, u32 ctxlen);
@@ -100,10 +100,10 @@ index 68d19632aeb7..ef348935b6ff 100644
  
  static int __init lockdown_lsm_init(void)
 diff --git a/security/security.c b/security/security.c
-index 407b51719f79..cb0c43acdff0 100644
+index b6144833c7a8..eb598d55a265 100644
 --- a/security/security.c
 +++ b/security/security.c
-@@ -5283,6 +5283,12 @@ int security_locked_down(enum lockdown_reason what)
+@@ -5285,6 +5285,12 @@ int security_locked_down(enum lockdown_reason what)
  }
  EXPORT_SYMBOL(security_locked_down);
  

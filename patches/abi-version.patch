@@ -1,13 +1,13 @@
 diff --git a/Makefile b/Makefile
-index 5c418efbe89b..38a81bfb8adc 100644
+index 0bb5c23c6406..23d2eb123178 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -2,7 +2,7 @@
  VERSION = 6
  PATCHLEVEL = 6
- SUBLEVEL = 22
+ SUBLEVEL = 98
 -EXTRAVERSION =
 +EXTRAVERSION = +0
- NAME = Hurr durr I'ma ninja sloth
- 
+ NAME = Pinguïn Aangedreven
+
  # *DOCUMENTATION*

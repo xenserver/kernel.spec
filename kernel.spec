@@ -1,7 +1,7 @@
-%global package_srccommit refs/tags/v6.6.22
+%global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
 %{!?xsrel: %global xsrel 10}
-%define uname 6.6.22+0
+%define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
 
@@ -56,7 +56,7 @@
 
 Name: kernel
 License: GPLv2
-Version: 6.6.22
+Version: 6.6.98
 Release: %{?xsrel}%{?dist}
 ExclusiveArch: x86_64
 ExclusiveOS: Linux
