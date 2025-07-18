@@ -5,6 +5,10 @@
 0001-Fix-net-ipv4-do-not-handle-duplicate-fragments-as-ov.patch
 # d8099663adc97471697c1b63b8bdc6649417531c (4.19.173)
 0001-xen-privcmd-allow-fetching-resource-sizes.patch
+# 1bf6a186c4524e62c4e46d2c9f28a70fb45f9e8b (4.20-rc1)
+0001-block-genhd-add-groups-argument-to-device_add_disk.patch
+# ea7ac82cf4d8a7085c70fb690ede2d4d6c986bc1 (4.20-rc1)
+0002-nvme-register-ns_id-attributes-as-default-sysfs-grou.patch
 # 907ec5fca3dc38d37737de826f06f25b063aa08e (4.20-rc1)
 0001-mm-zero-remaining-unavailable-struct-pages.patch
 # ec393a0f014eaf688a3dbe8c8a4cbb52d7f535f9 (4.20-rc1)
