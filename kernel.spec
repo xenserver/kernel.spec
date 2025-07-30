@@ -543,6 +543,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Jul 30 2025 Chunjie Zhu <chunjie.zhu@cloud.com> - 6.6.98-1
+- CP-308667: kernel upgrade to 6.6.98
+
 * Fri Jul 04 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.22-10
 - CP-308249: Revoke out-of-tree modules by hash
 - CP-308413: Include additional certs in the trusted keyring

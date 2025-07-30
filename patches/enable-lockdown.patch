@@ -32,10 +32,10 @@ index eb129277dcdd..7259da84708b 100644
  
 +	if (boot_params.secure_boot == efi_secureboot_mode_enabled)
 +		security_lock_kernel_down("EFI Secure Boot mode",
-+						LOCKDOWN_INTEGRITY_MAX);
++					  LOCKDOWN_INTEGRITY_MAX);
 +	else if (!lockdown_disabled)
 +		security_lock_kernel_down("vendor policy",
-+						LOCKDOWN_INTEGRITY_MAX);
++					  LOCKDOWN_INTEGRITY_MAX);
 +
  	reserve_ibft_region();
  	x86_init.resources.dmi_setup();

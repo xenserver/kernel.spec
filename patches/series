@@ -9,7 +9,6 @@
 #
 kbuild-AFTER_LINK.patch
 expose-xsversion.patch
-kheaders-build-tar-sort-not-support.patch
 
 #
 # blkback
