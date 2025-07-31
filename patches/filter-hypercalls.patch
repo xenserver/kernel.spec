@@ -37,10 +37,10 @@ index 3095613f8134..b0038aaf115d 100644
  obj-$(CONFIG_XEN_GRANT_DMA_OPS)		+= grant-dma-ops.o
 diff --git a/drivers/xen/filter-hypercall.c b/drivers/xen/filter-hypercall.c
 new file mode 100644
-index 000000000000..bdef55b17093
+index 000000000000..174cc92a283e
 --- /dev/null
 +++ b/drivers/xen/filter-hypercall.c
-@@ -0,0 +1,1206 @@
+@@ -0,0 +1,1262 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/kernel.h>
@@ -700,6 +700,7 @@ index 000000000000..bdef55b17093
 +	case XEN_DOMCTL_get_paging_mempool_size:
 +	case XEN_DOMCTL_soft_reset:
 +	case XEN_DOMCTL_pci_access:
++	case XEN_DOMCTL_get_address_size:
 +		break;
 +	case XEN_DOMCTL_shadow_op:
 +		if (ptr_bad(op->u.shadow_op.dirty_bitmap.p,
@@ -767,7 +768,15 @@ index 000000000000..bdef55b17093
 +			goto err;
 +		}
 +		break;
++	case XEN_DOMCTL_set_address_size:
++	case XEN_DOMCTL_hypercall_init:
++		if (op->domain == 0) {
++			ret = -EPERM;
++			goto err;
++		}
++		break;
 +	case XEN_DOMCTL_getvcpucontext:
++	case XEN_DOMCTL_setvcpucontext:
 +		if (ptr_bad(op->u.vcpucontext.ctxt.p, 1,
 +			    sizeof(vcpu_guest_context_t)))
 +			goto err;
@@ -1010,6 +1019,44 @@ index 000000000000..bdef55b17093
 +	return !ptr_bad(uptr, 1, size) ? 0 : -EFAULT;
 +}
 +
++static int pre_mmuext_op(void *uptr, unsigned int count, unsigned int *pdone,
++			 void **kptr)
++{
++	int ret;
++	unsigned int n;
++	const struct mmuext_op *op;
++
++	if (ptr_bad(uptr, count, sizeof(struct mmuext_op))
++	    || ptr_bad(pdone, count, sizeof(*pdone)))
++		return -EFAULT;
++
++	ret = bounce(uptr, kptr, sizeof(struct mmuext_op) * count);
++	if (ret)
++		return ret;
++
++	for (n = 0, op = *kptr; n < count; ++n, ++op) {
++		switch (op->cmd) {
++		case MMUEXT_PIN_L1_TABLE:
++		case MMUEXT_PIN_L2_TABLE:
++		case MMUEXT_PIN_L3_TABLE:
++		case MMUEXT_PIN_L4_TABLE:
++			break;
++		default:
++			pr_warn("filter-hypercall: MMUext cmd: %u\n", op->cmd);
++			kvfree(*kptr);
++			*kptr = NULL;
++			return -EPERM;
++		}
++	}
++	return 0;
++}
++
++static int post_mmuext_op(struct mmuext_op *ops)
++{
++	kvfree(ops);
++	return 0;
++}
++
 +static int pre_multicall(struct filtercall *fc, void *uptr, uint32_t nr_calls,
 +			 void **kptr, unsigned int level)
 +{
@@ -1174,6 +1221,12 @@ index 000000000000..bdef55b17093
 +			if (kptr)
 +				mc->args[1] = (uint64_t)kptr;
 +			break;
++		case __HYPERVISOR_mmuext_op:
++			ret = pre_mmuext_op((void *)mc->args[0],
++					    (unsigned int)mc->args[1],
++					    (void *)mc->args[2], &kptr);
++			mc->args[0] = (uint64_t)kptr;
++			break;
 +		default:
 +			pr_warn("filter-hypercall: Unimplemented hypercall op: %lu\n",
 +				mc->op);
@@ -1237,6 +1290,9 @@ index 000000000000..bdef55b17093
 +			ret = post_kexec_op((unsigned long)mc->args[0],
 +					    uptr,
 +					    (void *)mc->args[1]);
++			break;
++		case __HYPERVISOR_mmuext_op:
++			ret = post_mmuext_op((void *)mc->args[0]);
 +			break;
 +	}
 +
