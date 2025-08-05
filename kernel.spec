@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 10}
+%{!?xsrel: %global xsrel 2}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -543,6 +543,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Tue Aug 05 2025 Frediano Ziglio <frediano.ziglio@cloud.com> - 6.6.98-2
+- CP-308225: Allow toolstack PV hypercalls through hypercall filter
+- CP-308667: fix kernel config after upgrade
+
 * Wed Jul 30 2025 Chunjie Zhu <chunjie.zhu@cloud.com> - 6.6.98-1
 - CP-308667: kernel upgrade to 6.6.98
 
