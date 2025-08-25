@@ -62,6 +62,7 @@ kexec-reserve-crashkernel-region.patch
 0001-Revert-to-use-num_online_cpus-for-default-rss-queues.patch
 
 # GFS2
+GFS2__Avoid_recently_demoted_rgrps
 gfs2-debug-rgrp-sweep
 0001-fix-gfs2-umount-timeout-bug.patch
 # https://lore.kernel.org/all/20250716213131.524126-1-agruenba@redhat.com/
