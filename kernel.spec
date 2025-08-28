@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 3}
+%{!?xsrel: %global xsrel 4}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -543,8 +543,11 @@ fi
 %{?_cov_results_package}
 
 %changelog
-* Wed Aug 27 2025 Andrew Cooper <andrew.cooper3@citrix.com> - 6.6.98-3
+* Wed Aug 27 2025 Andrew Cooper <andrew.cooper3@citrix.com> - 6.6.98-4
 - Rebuild against Xen 4.20
+
+* Thu Aug 07 2025 Lin Liu <Lin.Liu01@cloud.com> - 6.6.98-3
+- CA-414787: Fix gdb's ability to access process memory
 
 * Tue Aug 05 2025 Frediano Ziglio <frediano.ziglio@cloud.com> - 6.6.98-2
 - CP-308225: Allow toolstack PV hypercalls through hypercall filter
