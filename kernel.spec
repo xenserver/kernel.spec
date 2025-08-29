@@ -213,9 +213,19 @@ echo XS_VERSION=%{version}-%{release} > .xsversion
 echo XS_BASE_COMMIT=%{package_srccommit} >> .xsversion
 echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
 
-# make sure configuration is up to date
+# Make sure configuration is up to date.
+# If new options are added we want to avoid unexpected settings.
 %{?_cov_wrap} make olddefconfig
-bash -c 'diff -u <(grep -v "^#" %{SOURCE1}) <(grep -v "^#" .config) || (echo "ERROR: Configuration changed, aborting build!"; exit 1)'
+bash << "END_SCRIPT"
+set -ex
+filter() {
+	grep -E -v -e "^#" -e "^CONFIG_CC_VERSION_TEXT=" -e "^CONFIG_(GCC|AS|LD)_VERSION=" "$1"
+}
+diff -u <(filter %{SOURCE1}) <(filter .config) || {
+	echo "ERROR: Configuration changed, aborting build!"
+	exit 1
+}
+END_SCRIPT
 
 # Export certs for inclusion into the kernel's trusted keyring.
 > trusted_keys.pem
