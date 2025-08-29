@@ -211,7 +211,7 @@ echo XS_PQ_COMMIT=%{package_speccommit} >> .xsversion
 
 # make sure configuration is up to date
 %{?_cov_wrap} make olddefconfig
-bash -c 'diff -u <(grep -v "^#" .config) <(grep -v "^#" %{SOURCE1})'
+bash -c 'diff -u <(grep -v "^#" %{SOURCE1}) <(grep -v "^#" .config) || (echo "ERROR: Configuration changed, aborting build!"; exit 1)'
 
 # Export certs for inclusion into the kernel's trusted keyring.
 > trusted_keys.pem
