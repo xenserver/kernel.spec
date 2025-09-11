@@ -50,9 +50,8 @@
 %global __provides_exclude_from ^%{lp_devel_dir}/.*$
 %global __requires_exclude_from ^%{lp_devel_dir}/.*$
 
-# We currently does not need bpftool
-# but may need it in the future, disable by default
-%bcond_with bpftool
+# BPF type info with bpftool for full bpftrace support and light-weight BPF programs (without LLVM install)
+%bcond_without bpftool
 
 Name: kernel
 License: GPLv2
@@ -122,7 +121,7 @@ Requires(post): coreutils kmod
 Requires(posttrans): coreutils dracut kmod
 
 %if %{with bpftool}
-BuildRequires: zlib-devel  llvm-devel
+BuildRequires: zlib-devel llvm-devel clang-devel libbpf-devel libcap-devel
 %endif
 
 %description
@@ -278,9 +277,9 @@ chmod +x tools/perf/check-headers.sh
 %{perf_make} %{perf_python3} all
 
 %if %{with bpftool}
-# make pbftool
+# make bpftool without hardened gcc specs(one is not supported by clang)
 %global bpftool_make \
-  %{__make} EXTRA_CFLAGS="${RPM_OPT_FLAGS}" LDFLAGS="%{__global_ldflags}" DESTDIR=$RPM_BUILD_ROOT %{?make_opts} VMLINUX_H="${RPM_VMLINUX_H}" V=1
+  %{__make} EXTRA_CFLAGS="${RPM_OPT_FLAGS}" DESTDIR=$RPM_BUILD_ROOT %{?make_opts} V=1
 pushd tools/bpf/bpftool
 %{bpftool_make}
 popd
