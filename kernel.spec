@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 5}
+%{!?xsrel: %global xsrel 6}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -543,6 +543,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Oct 08 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.98-6
+- CP-47917: Re-sign with new key
+
 * Thu Sep 25 2025 Chunjie Zhu <chunjie.zhu@citrix.com> - 6.6.98-5
 - CA-415346: export kernel module symbol data offset
 - CA-416603: Update kernel config for binutils-2.45
