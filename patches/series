@@ -1,6 +1,8 @@
 #
 # Backports from upstream
 #
+# 4b0ebbca3e1679765c06d5c466ee7f3228d4b156 (6.10-rc1)
+0001-net-gro-move-L3-flush-checks-to-tcp_gro_receive-and-.patch
 # ad162488bbd359abda99c9819f5cbe9172f40935 (6.10-rc6)
 0001-x86-xen-time-Reduce-Xen-timer-tick.patch
 
