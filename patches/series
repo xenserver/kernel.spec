@@ -5,6 +5,8 @@
 0001-net-gro-move-L3-flush-checks-to-tcp_gro_receive-and-.patch
 # ad162488bbd359abda99c9819f5cbe9172f40935 (6.10-rc6)
 0001-x86-xen-time-Reduce-Xen-timer-tick.patch
+# c73e54dba1074f136b5061618825e916e5cb47a (6.6.103)
+0001-sched-fair-Bump-sd-max_newidle_lb_cost-when-newidle-.patch
 
 #
 # Build system integration
