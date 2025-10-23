@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 6}
+%{!?xsrel: %global xsrel 7}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -543,6 +543,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Oct 24 2025 Deli Zhang <deli.zhang@citrix.com> - 6.6.98-7
+- CA-416606: Disable bnxt_re driver
+- CA-413399: Reduce calls to skb_gso_segment()
+
 * Wed Oct 08 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 6.6.98-6
 - CP-47917: Re-sign with new key
 
