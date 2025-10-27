@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 7}
+%{!?xsrel: %global xsrel 8}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -151,6 +151,9 @@ License: GPLv2
 Summary: Development package for building kernel modules to match the %{uname} kernel
 Group: System Environment/Kernel
 AutoReqProv: no
+%if %{with bpftool}
+Requires: dwarves
+%endif
 Provides: kernel-devel-%{_arch} = %{version}-%{release}
 Provides: kernel-devel-uname-r = %{uname}
 Requires: elfutils-libelf-devel
@@ -380,6 +383,9 @@ cp .config %{buildroot}%{srcpath}
 cp -a scripts %{buildroot}%{srcpath}
 find %{buildroot}%{srcpath}/scripts -type f -name '*.o' -delete
 cp -a tools/objtool/objtool %{buildroot}%{srcpath}/tools/objtool
+%if %{with bpftool}
+cp -a tools/bpf/resolve_btfids/resolve_btfids %{buildroot}%{srcpath}/tools/bpf/resolve_btfids/resolve_btfids
+%endif
 
 cp -a --parents arch/x86/include %{buildroot}%{srcpath}
 cp -a include %{buildroot}%{srcpath}/include
@@ -542,6 +548,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Mon Oct 27 2025 Bernhard Kaindl <Bernhard.Kaindl@citrix.com> - 6.6.98-8
+- CP-310441: Add missing BTF support to complete the eBPF configuration
+
 * Fri Oct 24 2025 Deli Zhang <deli.zhang@citrix.com> - 6.6.98-7
 - CA-416606: Disable bnxt_re driver
 - CA-413399: Reduce calls to skb_gso_segment()
