@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8}
+%{!?xsrel: %global xsrel 9}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -548,6 +548,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Oct 30 2025 Bernhard Kaindl <Bernhard.Kaindl@citrix.com> - 6.6.98-9
+- CP-310441: Add CONFIG_MODULE_ALLOW_BTF_MISMATCH for vendor drivers
+
 * Mon Oct 27 2025 Bernhard Kaindl <Bernhard.Kaindl@citrix.com> - 6.6.98-8
 - CP-310441: Add missing BTF support to complete the eBPF configuration
 
