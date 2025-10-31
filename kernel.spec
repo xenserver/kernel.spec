@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.43}
+%{!?xsrel: %global xsrel 8.0.44}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -439,6 +439,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Oct 31 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.44
+- CA-399062: NFS timeout causes potential deadlock
+- CA-419803 / CA-419762: Backport patches to fix NBD disconnect crash
+
 * Fri Jul 18 2025 Gerald Elder-Vass <gerald.elder-vass@cloud.com> - 4.19.19-8.0.43
 - CA-412882: Register NVMe ns_id attribute(s) as default sysfs groups
 - CA-360450: Fix deadlock on PCI passthrough
