@@ -59,6 +59,7 @@ kexec-reserve-crashkernel-region.patch
 #
 # Performance optimizations
 #
+0001-Revert-to-use-num_online_cpus-for-default-rss-queues.patch
 
 # GFS2
 gfs2-debug-rgrp-sweep
