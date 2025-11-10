@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 10}
+%{!?xsrel: %global xsrel 11}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -548,6 +548,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Nov 12 2025 Stephen Cheng <stephen.cheng@citrix.com> - 6.6.98-11
+- HP-1275: Fix pv-iommu swiotlb_tbl_map_single() API mismatch for kernel 6.6
+
 * Tue Nov 11 2025 Ming Lu <ming.lu@citrix.com> - 6.6.98-10
 - CP-310213: Revert to use num_online_cpus for default rss queues
 
