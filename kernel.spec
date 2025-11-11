@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 9}
+%{!?xsrel: %global xsrel 10}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -548,6 +548,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Tue Nov 11 2025 Ming Lu <ming.lu@citrix.com> - 6.6.98-10
+- CP-310213: Revert to use num_online_cpus for default rss queues
+
 * Thu Oct 30 2025 Bernhard Kaindl <Bernhard.Kaindl@citrix.com> - 6.6.98-9
 - CP-310441: Add CONFIG_MODULE_ALLOW_BTF_MISMATCH for vendor drivers
 
