@@ -9,6 +9,11 @@
 0001-sched-fair-Bump-sd-max_newidle_lb_cost-when-newidle-.patch
 
 #
+# Disable security mitigations
+#
+disable-mitigations-by-default.patch
+
+#
 # Build system integration
 #
 kbuild-AFTER_LINK.patch
