@@ -61,7 +61,7 @@ ExclusiveArch: x86_64
 ExclusiveOS: Linux
 Summary: The Linux kernel
 
-Source0: https://code.citrite.net/rest/archive/latest/projects/XSU/repos/linux-stable/archive?at=refs%2Ftags%2Fv%{version}&format=tar.gz&prefix=%{name}-%{version}#/%{name}-%{version}.tar.gz
+Source0: https://api.github.com/repos/csg-xenserver-oss/linux-stable/tarball/%{package_srccommit}#/%{name}-%{version}.tar.gz
 Source1: kernel-x86_64.config
 Source2: macros.kernel
 %if %{do_kabichk}
