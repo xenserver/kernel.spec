@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 11}
+%{!?xsrel: %global xsrel 12}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -548,6 +548,14 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Mon Nov 24 2025 Lin Liu <lin.liu01@citrix.com> - 6.6.98-12
+- CA-414414: restore GFS2 patches
+- Place CONFIG_PROC_MEM_NO_FORCE at the right position
+- CP-310479: disable kernel page-table isolation
+- CP-310479: disable mitigations already applied by Xen
+- CP-310479: disable mitigations to match Xen's policy
+- CP-310158: Change command line mitigation defaults
+
 * Wed Nov 12 2025 Stephen Cheng <stephen.cheng@citrix.com> - 6.6.98-11
 - HP-1275: Fix pv-iommu swiotlb_tbl_map_single() API mismatch for kernel 6.6
 
