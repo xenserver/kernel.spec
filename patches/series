@@ -88,6 +88,7 @@ allow_reading_xen_netback_ring.patch
 import-xen-public-headers.patch
 filter-hypercalls.patch
 module-hash-revocation.patch
+gfs2-fix-debugfs-access.patch
 
 #
 # Debugging
