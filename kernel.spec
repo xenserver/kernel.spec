@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 12}
+%{!?xsrel: %global xsrel 13}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -548,6 +548,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Dec 03 2025 Kevin Lampis <kevin.lampis@citrix.com> - 6.6.98-13
+- CA-408856: Trace safe/unsafe PCI cards and assign only if safe
+- CA-411782: Fix Lockdown: glocktop: debugfs access is restricted
+
 * Mon Nov 24 2025 Lin Liu <lin.liu01@citrix.com> - 6.6.98-12
 - CA-414414: restore GFS2 patches
 - Place CONFIG_PROC_MEM_NO_FORCE at the right position
