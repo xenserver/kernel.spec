@@ -525,6 +525,8 @@ gfs2-revert-fix-loop-in-gfs2_rbm_find.patch
 0018-fs-dlm-change-handling-of-reconnects.patch
 # 055923bf6b48659755b5f0169e34107ee2cb9b68 (5.9-rc1)
 0019-fs-dlm-implement-tcp-graceful-shutdown.patch
+# 5872331b3d91820e14716632ebb56b1399b34fe1 (5.9-rc2)
+0001-ext4-fix-potential-negative-array-index-in-do_split.patch
 # aa7ab1e20882b04fc3e45da77a9dad5cbbefba99 (5.10-rc1)
 0021-fs-dlm-synchronize-dlm-before-shutdown.patch
 # a47666eb763cc1b8b48bd88185ca56676f40ca89 (5.10-rc1)
