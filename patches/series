@@ -16,7 +16,6 @@ disable-mitigations-by-default.patch
 #
 # Build system integration
 #
-kbuild-AFTER_LINK.patch
 expose-xsversion.patch
 
 #

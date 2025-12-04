@@ -33,6 +33,8 @@
 # Resolve trivial relocations in debug sections.
 # This reduces the size of debuginfo.
 %define _find_debuginfo_opts -r
+%undefine _unique_build_ids
+%global _no_recompute_build_ids 1
 # Turn off Python bytecode compilation as they are from upstream
 # The upstream contains both python2 and python3 scripts,  fail one or the other
 %global __brp_python_bytecompile %{nil}
