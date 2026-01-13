@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 13}
+%{!?xsrel: %global xsrel 14}
 %define uname 6.6.98+0
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -415,8 +415,8 @@ cp -a --parents arch/x86/boot/ctype.h %{buildroot}%{srcpath}
 # Make sure the Makefile and version.h have a matching timestamp so that
 # external modules can be built
 touch -r %{buildroot}%{srcpath}/Makefile \
-	%{buildroot}%{srcpath}/include/generated/uapi/linux/version.h \
-	%{buildroot}%{srcpath}/include/config/auto.conf
+         %{buildroot}%{srcpath}/include/generated/uapi/linux/version.h \
+         %{buildroot}%{srcpath}/include/config/auto.conf
 
 find %{buildroot} -name '.*.cmd' -type f -delete
 
@@ -550,6 +550,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Jan 08 2026 Bernhard Kaindl <bernhard.kaindl@citrix.com> - 6.6.98-14
+- CP-310962: filter-hypercall: Add checking XEN_DOMCTL_numa_op
+- CP-310569: Disabled Marvell QLogic FastLinQ drivers(no support by Marvell)
+
 * Wed Dec 03 2025 Kevin Lampis <kevin.lampis@citrix.com> - 6.6.98-13
 - CA-408856: Trace safe/unsafe PCI cards and assign only if safe
 - CA-411782: Fix Lockdown: glocktop: debugfs access is restricted

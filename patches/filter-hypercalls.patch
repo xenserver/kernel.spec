@@ -52,10 +52,10 @@ index 3095613f8134..b0038aaf115d 100644
  obj-$(CONFIG_XEN_GRANT_DMA_OPS)		+= grant-dma-ops.o
 diff --git a/drivers/xen/filter-hypercall.c b/drivers/xen/filter-hypercall.c
 new file mode 100644
-index 000000000000..8754ffb0a982
+index 000000000000..31feb7e7965b
 --- /dev/null
 +++ b/drivers/xen/filter-hypercall.c
-@@ -0,0 +1,1352 @@
+@@ -0,0 +1,1365 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/kernel.h>
@@ -774,6 +774,19 @@ index 000000000000..8754ffb0a982
 +		    ptr_bad(op->u.cpu_policy.msrs.p, op->u.cpu_policy.nr_msrs,
 +			    sizeof(xen_msr_entry_t)))
 +			goto err;
++		break;
++	case XEN_DOMCTL_numa_op:
++		switch (op->u.numa_op.op) {
++		case XEN_DOMCTL_NUMA_OP_GET_NODE_PAGES:
++			if (ptr_bad(op->u.numa_op.u.node_pages.node_tot_pages.p,
++			            op->u.numa_op.u.node_pages.nr_nodes,
++			            sizeof(uint64_t)))
++				goto err;
++			break;
++		default: /* Unknown NUMA ops are not permitted */
++			ret = -EPERM;
++			goto err;
++		}
 +		break;
 +	case XEN_DOMCTL_getpageframeinfo3:
 +		if (ptr_bad(op->u.getpageframeinfo3.array.p,
