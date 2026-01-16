@@ -1,5 +1,5 @@
 diff --git a/fs/dlm/debug_fs.c b/fs/dlm/debug_fs.c
-index d2c035387595..77b83ab5c99e 100644
+index d2c035387595..38009410adbc 100644
 --- a/fs/dlm/debug_fs.c
 +++ b/fs/dlm/debug_fs.c
 @@ -990,7 +990,7 @@ void dlm_create_debug_file(struct dlm_ls *ls)
@@ -20,3 +20,12 @@ index d2c035387595..77b83ab5c99e 100644
  							  dlm_root,
  							  ls,
  							  &waiters_fops);
+@@ -1032,7 +1032,7 @@ void dlm_create_debug_file(struct dlm_ls *ls)
+ 	snprintf(name, sizeof(name), "%s_queued_asts", ls->ls_name);
+ 
+ 	ls->ls_debug_queued_asts_dentry = debugfs_create_file(name,
+-							      0644,
++							      0444,
+ 							      dlm_root,
+ 							      ls,
+ 							      &format5_fops);
