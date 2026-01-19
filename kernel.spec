@@ -1,7 +1,7 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 14}
-%define uname 6.6.98+0
+%{!?xsrel: %global xsrel 15}
+%define uname 6.6.98+1
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
 
@@ -370,6 +370,7 @@ install -d -m 755 %{buildroot}%{_usrsrc}/kernels/%{uname}-%{_arch}
 install -d -m 755 %{buildroot}%{_rpmconfigdir}/macros.d
 install -m 644 %{SOURCE2} %{buildroot}%{_rpmconfigdir}/macros.d
 echo '%%kernel_version %{uname}' >> %{buildroot}%{_rpmconfigdir}/macros.d/macros.kernel
+echo '%%kabi_list %%{_usrsrc}/kernels/%%{kernel_version}-%%{_arch}/Module.kabi' >> %{buildroot}%{_rpmconfigdir}/macros.d/macros.kernel
 %{?_cov_install}
 
 # Setup -devel links correctly
@@ -380,6 +381,7 @@ ln -nsf %{srcpath} %{buildroot}/lib/modules/%{uname}/build
 paths=$(find . -path './Documentation' -prune -o -path './scripts' -prune -o -path './include' -prune -o -type f -a \( -name "Makefile*" -o -name "Kconfig*" \) -print)
 cp --parents $paths %{buildroot}%{srcpath}
 cp Module.symvers %{buildroot}%{srcpath}
+cp %{SOURCE4} %{buildroot}%{srcpath}
 cp System.map %{buildroot}%{srcpath}
 cp .config %{buildroot}%{srcpath}
 cp -a scripts %{buildroot}%{srcpath}
@@ -550,6 +552,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Mon Jan 19 2026 Lin Liu <lin.liu01@citrix.com> - 6.6.98-15
+- CA-422854: Module.kabi incorrectly contains all symbols
+
 * Thu Jan 08 2026 Bernhard Kaindl <bernhard.kaindl@citrix.com> - 6.6.98-14
 - CP-310962: filter-hypercall: Add checking XEN_DOMCTL_numa_op
 - CP-310569: Disabled Marvell QLogic FastLinQ drivers(no support by Marvell)
