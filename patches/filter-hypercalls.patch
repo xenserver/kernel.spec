@@ -52,10 +52,10 @@ index 3095613f8134..b0038aaf115d 100644
  obj-$(CONFIG_XEN_GRANT_DMA_OPS)		+= grant-dma-ops.o
 diff --git a/drivers/xen/filter-hypercall.c b/drivers/xen/filter-hypercall.c
 new file mode 100644
-index 000000000000..31feb7e7965b
+index 000000000000..605d78679412
 --- /dev/null
 +++ b/drivers/xen/filter-hypercall.c
-@@ -0,0 +1,1365 @@
+@@ -0,0 +1,1374 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/kernel.h>
@@ -105,6 +105,7 @@ index 000000000000..31feb7e7965b
 + */
 +
 +#define MAX_BOUNCE_LEN (32 * 1024)
++#define MAX_BOUNCE_LEN_IOMMU (256 * 1024)
 +#define MAX_PTR_CHECK_LEN (128 * 1024 * 1024)
 +
 +static int __pre_hypercall(struct filtercall *fc, struct multicall_entry *mc,
@@ -118,11 +119,11 @@ index 000000000000..31feb7e7965b
 + * On success, "to" is a valid kernel buffer.
 + * It should be freed with kvfree().
 + */
-+static int bounce(void *from, void **to, size_t size)
++static int bounce_size(void *from, void **to, size_t size, size_t max_size)
 +{
 +	void *buf;
 +
-+	if (size > MAX_BOUNCE_LEN)
++	if (size > max_size)
 +		return -ENOMEM;
 +
 +	buf = kvmalloc(size, GFP_KERNEL);
@@ -137,6 +138,11 @@ index 000000000000..31feb7e7965b
 +	*to = buf;
 +
 +	return 0;
++}
++
++static int bounce(void *from, void **to, size_t size)
++{
++	return bounce_size(from, to, size, MAX_BOUNCE_LEN);
 +}
 +
 +/*
@@ -580,7 +586,8 @@ index 000000000000..31feb7e7965b
 +	return !ptr_bad(uptr, 1, size) ? 0 : -EFAULT;
 +}
 +
-+static int pre_iommu_op(void *uptr, unsigned int count, void **kptr)
++static int pre_iommu_op(void *uptr, unsigned int count, void **kptr,
++			unsigned int level)
 +{
 +	int ret;
 +	unsigned int n;
@@ -589,7 +596,8 @@ index 000000000000..31feb7e7965b
 +	if (ptr_bad(uptr, count, sizeof(struct pv_iommu_op)))
 +		return -EFAULT;
 +
-+	ret = bounce(uptr, kptr, sizeof(struct pv_iommu_op) * count);
++	ret = bounce_size(uptr, kptr, sizeof(struct pv_iommu_op) * count,
++			  level <= 1 ? MAX_BOUNCE_LEN_IOMMU: MAX_BOUNCE_LEN);
 +	if (ret)
 +		return ret;
 +
@@ -1328,7 +1336,8 @@ index 000000000000..31feb7e7965b
 +			break;
 +		case __HYPERVISOR_iommu_op:
 +			ret = pre_iommu_op((void *)mc->args[0],
-+					   (unsigned int)mc->args[1], &kptr);
++					   (unsigned int)mc->args[1], &kptr,
++					   level);
 +			mc->args[0] = (uint64_t)kptr;
 +			break;
 +		case __HYPERVISOR_kexec_op:
