@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 15}
+%{!?xsrel: %global xsrel 16}
 %define uname 6.6.98+1
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -562,6 +562,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Thu Jan 22 2026 Frediano Ziglio <frediano.ziglio@citrix.com> - 6.6.98-16
+- CA-408877: Increase bounce buffer for IOMMU_OP hypercalls
+- CA-422743: Remove write bit from *_queued_asts debugfs files
+
 * Mon Jan 19 2026 Lin Liu <lin.liu01@citrix.com> - 6.6.98-15
 - CA-422854: Module.kabi incorrectly contains all symbols
 
