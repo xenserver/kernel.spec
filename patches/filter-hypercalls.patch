@@ -52,10 +52,10 @@ index 3095613f8134..b0038aaf115d 100644
  obj-$(CONFIG_XEN_GRANT_DMA_OPS)		+= grant-dma-ops.o
 diff --git a/drivers/xen/filter-hypercall.c b/drivers/xen/filter-hypercall.c
 new file mode 100644
-index 000000000000..605d78679412
+index 000000000000..cb4be0ed3fdc
 --- /dev/null
 +++ b/drivers/xen/filter-hypercall.c
-@@ -0,0 +1,1374 @@
+@@ -0,0 +1,1380 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/kernel.h>
@@ -1095,6 +1095,12 @@ index 000000000000..605d78679412
 +			    sizeof(physdev_pci_device_t)) ||
 +		    ptr_bad(op->u.pcitopoinfo.nodes.p, op->u.pcitopoinfo.num_devs,
 +			    sizeof(uint32_t)))
++			goto err;
++		break;
++	case XEN_SYSCTL_numa_meminfo:
++		if (ptr_bad(op->u.numa_meminfo.meminfo.p,
++		            op->u.numa_meminfo.num_nodes,
++		            sizeof(xen_sysctl_node_meminfo_t)))
 +			goto err;
 +		break;
 +	default:
