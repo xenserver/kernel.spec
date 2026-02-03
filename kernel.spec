@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 17}
+%{!?xsrel: %global xsrel 18}
 %define uname 6.6.98+1
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -562,6 +562,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Tue Feb 03 2026 Bernhard Kaindl <bernhard.kaindl@citrix.com> - 6.6.98-18
+- CA-421997: Add filter support for XEN_SYSCTL_numa_meminfo
+
 * Thu Jan 22 2026 Stephen Cheng <stephen.cheng@citrix.com> - 6.6.98-17
 - CP-308436: Update Module.kabi for driver fnic
 
