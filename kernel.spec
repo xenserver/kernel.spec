@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 19}
+%{!?xsrel: %global xsrel 20}
 %define uname 6.6.98+1
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -562,6 +562,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Feb 06 2026 Frediano Ziglio <frediano.ziglio@citrix.com> - 6.6.98-20
+- Hypercall filter driver: Fix calculation robustness
+
 * Fri Feb 06 2026 Roger Pau Monné <roger.pau@citrix.com> - 6.6.98-19
 - Fix filter driver to not return -EPERM for unknown hypercalls.
 

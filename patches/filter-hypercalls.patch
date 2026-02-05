@@ -52,10 +52,10 @@ index 3095613f8134..b0038aaf115d 100644
  obj-$(CONFIG_XEN_GRANT_DMA_OPS)		+= grant-dma-ops.o
 diff --git a/drivers/xen/filter-hypercall.c b/drivers/xen/filter-hypercall.c
 new file mode 100644
-index 000000000000..2d7e448a0c72
+index 000000000000..2f81a1e60f53
 --- /dev/null
 +++ b/drivers/xen/filter-hypercall.c
-@@ -0,0 +1,1396 @@
+@@ -0,0 +1,1404 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/kernel.h>
@@ -107,6 +107,7 @@ index 000000000000..2d7e448a0c72
 +#define MAX_BOUNCE_LEN (32 * 1024)
 +#define MAX_BOUNCE_LEN_IOMMU (256 * 1024)
 +#define MAX_PTR_CHECK_LEN (128 * 1024 * 1024)
++#define UINT16_MAX 0xffff
 +
 +static int __pre_hypercall(struct filtercall *fc, struct multicall_entry *mc,
 +			   unsigned int level);
@@ -165,6 +166,14 @@ index 000000000000..2d7e448a0c72
 +		return true;
 +
 +	return !access_ok(p, n * size);
++}
++
++static bool bitmap_ptr_bad(const void *p, size_t bits)
++{
++	if (bits > MAX_PTR_CHECK_LEN * BITS_PER_BYTE)
++		return true;
++
++	return !access_ok(p, DIV_ROUND_UP(bits, BITS_PER_BYTE));
 +}
 +
 +static int pre_xen_version(int cmd, void *uptr, void **kptr)
@@ -755,18 +764,16 @@ index 000000000000..2d7e448a0c72
 +	case XEN_DOMCTL_get_address_size:
 +		break;
 +	case XEN_DOMCTL_shadow_op:
-+		if (ptr_bad(op->u.shadow_op.dirty_bitmap.p,
-+			    (op->u.shadow_op.pages + 7) / 8, 1))
++		if (bitmap_ptr_bad(op->u.shadow_op.dirty_bitmap.p,
++				   op->u.shadow_op.pages))
 +			goto err;
 +		break;
 +	case XEN_DOMCTL_setvcpuaffinity:
 +	case XEN_DOMCTL_getvcpuaffinity:
-+		if (ptr_bad(op->u.vcpuaffinity.cpumap_hard.bitmap.p, 1,
-+			    DIV_ROUND_UP(op->u.vcpuaffinity.cpumap_hard.nr_bits,
-+				         BITS_PER_BYTE)) ||
-+		    ptr_bad(op->u.vcpuaffinity.cpumap_soft.bitmap.p, 1,
-+			    DIV_ROUND_UP(op->u.vcpuaffinity.cpumap_soft.nr_bits,
-+				         BITS_PER_BYTE)))
++		if (bitmap_ptr_bad(op->u.vcpuaffinity.cpumap_hard.bitmap.p,
++				   op->u.vcpuaffinity.cpumap_hard.nr_bits) ||
++		    bitmap_ptr_bad(op->u.vcpuaffinity.cpumap_soft.bitmap.p,
++				   op->u.vcpuaffinity.cpumap_soft.nr_bits))
 +			goto err;
 +		break;
 +	case XEN_DOMCTL_scheduler_op:
@@ -862,9 +869,8 @@ index 000000000000..2d7e448a0c72
 +	}
 +	case XEN_DOMCTL_setnodeaffinity:
 +	case XEN_DOMCTL_getnodeaffinity:
-+		if (ptr_bad(op->u.nodeaffinity.nodemap.bitmap.p, 1,
-+			    DIV_ROUND_UP(op->u.nodeaffinity.nodemap.nr_bits,
-+				         BITS_PER_BYTE)))
++		if (bitmap_ptr_bad(op->u.nodeaffinity.nodemap.bitmap.p,
++				   op->u.nodeaffinity.nodemap.nr_bits))
 +			goto err;
 +		break;
 +	case XEN_DOMCTL_createdomain:
@@ -1019,12 +1025,14 @@ index 000000000000..2d7e448a0c72
 +	case XEN_SYSCTL_cpupool_op:
 +		if ((op->u.cpupool_op.op == XEN_SYSCTL_CPUPOOL_OP_INFO ||
 +		     op->u.cpupool_op.op == XEN_SYSCTL_CPUPOOL_OP_FREEINFO) &&
-+		    ptr_bad(op->u.cpupool_op.cpumap.bitmap.p, 1,
-+			    DIV_ROUND_UP(op->u.cpupool_op.cpumap.nr_bits, BITS_PER_BYTE)))
++		    bitmap_ptr_bad(op->u.cpupool_op.cpumap.bitmap.p,
++				   op->u.cpupool_op.cpumap.nr_bits))
 +			goto err;
 +		break;
 +	case XEN_SYSCTL_numainfo:
-+		if (ptr_bad(op->u.numainfo.meminfo.p, op->u.numainfo.num_nodes,
++		/* The check on num_nodes is to prevent power of 2 below overflowing uint32_t */
++		if (op->u.numainfo.num_nodes > UINT16_MAX ||
++		    ptr_bad(op->u.numainfo.meminfo.p, op->u.numainfo.num_nodes,
 +			    sizeof(xen_sysctl_meminfo_t)) ||
 +		    ptr_bad(op->u.numainfo.distance.p,
 +			    op->u.numainfo.num_nodes * op->u.numainfo.num_nodes,
