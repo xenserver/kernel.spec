@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 18}
+%{!?xsrel: %global xsrel 19}
 %define uname 6.6.98+1
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -562,6 +562,9 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Feb 06 2026 Roger Pau Monné <roger.pau@citrix.com> - 6.6.98-19
+- Fix filter driver to not return -EPERM for unknown hypercalls.
+
 * Tue Feb 03 2026 Bernhard Kaindl <bernhard.kaindl@citrix.com> - 6.6.98-18
 - CA-421997: Add filter support for XEN_SYSCTL_numa_meminfo
 
