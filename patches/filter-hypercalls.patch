@@ -52,10 +52,10 @@ index 3095613f8134..b0038aaf115d 100644
  obj-$(CONFIG_XEN_GRANT_DMA_OPS)		+= grant-dma-ops.o
 diff --git a/drivers/xen/filter-hypercall.c b/drivers/xen/filter-hypercall.c
 new file mode 100644
-index 000000000000..cb4be0ed3fdc
+index 000000000000..2d7e448a0c72
 --- /dev/null
 +++ b/drivers/xen/filter-hypercall.c
-@@ -0,0 +1,1380 @@
+@@ -0,0 +1,1396 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +
 +#include <linux/kernel.h>
@@ -229,7 +229,8 @@ index 000000000000..cb4be0ed3fdc
 +	default:
 +		pr_warn("filter-hypercall: Unimplemented xen_version op: %u\n",
 +			cmd);
-+		return -EPERM;
++		/* Unknown xenver return -ENOSYS in Xen. */
++		return -ENOSYS;
 +	}
 +
 +	return !ptr_bad(uptr, 1, size) ? 0 : -EFAULT;
@@ -317,7 +318,8 @@ index 000000000000..cb4be0ed3fdc
 +	size = memory_op_size(op);
 +	if (unlikely(size < 0)) {
 +		pr_warn("filter-hypercall: Unimplemented memory op: %d\n", op);
-+		return -EPERM;
++		/* Unknown xenmem return -ENOSYS in Xen. */
++		return -ENOSYS;
 +	}
 +	if (size == 0)
 +		return 0;
@@ -519,7 +521,8 @@ index 000000000000..cb4be0ed3fdc
 +		return pre_kexec_load(uptr, kptr);
 +	default:
 +		pr_warn("filter-hypercall: Unimplemented kexec_op: %lu\n", op);
-+		return -EPERM;
++		/* Unknown kexec ops might return 0, adjust here for sanity */
++		return -EOPNOTSUPP;
 +	}
 +
 +	return !ptr_bad(uptr, 1, size) ? 0 : -EFAULT;
@@ -562,7 +565,8 @@ index 000000000000..cb4be0ed3fdc
 +	default:
 +		pr_warn("filter-hypercall: Unimplemented physdev op: %d\n",
 +			cmd);
-+		return -EPERM;
++		/* Unknown physdev ops return -ENOSYS in Xen. */
++		return -ENOSYS;
 +	}
 +
 +	return !ptr_bad(uptr, 1, size) ? 0 : -EFAULT;
@@ -580,7 +584,8 @@ index 000000000000..cb4be0ed3fdc
 +		default:
 +			pr_warn("filter-hypercall: Unimplemented hvm op: %lu\n",
 +				op);
-+			return -EPERM;
++			/* Unknown hvm ops return -ENOSYS in Xen. */
++			return -ENOSYS;
 +	}
 +
 +	return !ptr_bad(uptr, 1, size) ? 0 : -EFAULT;
@@ -609,7 +614,8 @@ index 000000000000..cb4be0ed3fdc
 +		default:
 +			kvfree(*kptr);
 +			*kptr = NULL;
-+			return -EPERM;
++			/* Unknown iommu ops return -ENODEV in Xen. */
++			return -ENODEV;
 +		}
 +	}
 +	return 0;
@@ -644,7 +650,8 @@ index 000000000000..cb4be0ed3fdc
 +		default:
 +			pr_warn("filter-hypercall: Unimplemented sched_op: %d\n",
 +				cmd);
-+			return -EPERM;
++			/* Unknown sched ops return -ENOSYS in Xen. */
++			return -ENOSYS;
 +	}
 +
 +	return !ptr_bad(uptr, 1, size) ? 0 : -EFAULT;
@@ -684,7 +691,8 @@ index 000000000000..cb4be0ed3fdc
 +	default:
 +		pr_warn("filter-hypercall: Unimplemented platform op: %u\n",
 +			op->cmd);
-+		ret = -EPERM;
++		/* Unknown platform ops return -ENOSYS in Xen. */
++		ret = -ENOSYS;
 +		goto err;
 +	}
 +
@@ -792,7 +800,8 @@ index 000000000000..cb4be0ed3fdc
 +				goto err;
 +			break;
 +		default: /* Unknown NUMA ops are not permitted */
-+			ret = -EPERM;
++			/* Unknown numa ops return -EOPNOTSUPP in Xen. */
++			ret = -EOPNOTSUPP;
 +			goto err;
 +		}
 +		break;
@@ -810,7 +819,8 @@ index 000000000000..cb4be0ed3fdc
 +		if (unlikely(op->u.assign_device.dev != XEN_DOMCTL_DEV_PCI)) {
 +			pr_warn("filter-hypercall: Unimplemented DOMCTL_(de)assign_device dev: %u\n",
 +				op->u.assign_device.dev);
-+			ret = -EPERM;
++			/* Unknown device types return -ENODEV in Xen. */
++			ret = -ENODEV;
 +			goto err;
 +		}
 +
@@ -887,7 +897,8 @@ index 000000000000..cb4be0ed3fdc
 +	default:
 +		pr_warn("filter-hypercall: Unimplemented domctl op: %u\n",
 +			op->cmd);
-+		ret = -EPERM;
++		/* Unknown domctls return -ENOSYS in Xen. */
++		ret = -ENOSYS;
 +		goto err;
 +	}
 +
@@ -1086,7 +1097,8 @@ index 000000000000..cb4be0ed3fdc
 +		default:
 +			pr_warn("filter-hypercall: Unimplemented livepatch op: %u\n",
 +				op->u.livepatch.cmd);
-+			ret = -EPERM;
++			/* Unknown livepatch sysctls return -EOPNOTSUPP in Xen. */
++			ret = -EOPNOTSUPP;
 +			goto err;
 +		}
 +		break;
@@ -1105,7 +1117,8 @@ index 000000000000..cb4be0ed3fdc
 +		break;
 +	default:
 +		pr_warn("filter-hypercall: Unimplemented sysctl op: %u\n", op->cmd);
-+		ret = -EPERM;
++		/* Unknown sysctls return -ENOSYS in Xen. */
++		ret = -ENOSYS;
 +		goto err;
 +	}
 +
@@ -1142,7 +1155,8 @@ index 000000000000..cb4be0ed3fdc
 +		default:
 +			pr_warn("filter-hypercall: Unimplemented evtchn op: %u\n",
 +				cmd);
-+			return -EPERM;
++			/* Unknown event channel ops return -ENOSYS in Xen. */
++			return -ENOSYS;
 +	}
 +
 +	return !ptr_bad(uptr, 1, size) ? 0 : -EFAULT;
@@ -1174,7 +1188,8 @@ index 000000000000..cb4be0ed3fdc
 +			pr_warn("filter-hypercall: MMUext cmd: %u\n", op->cmd);
 +			kvfree(*kptr);
 +			*kptr = NULL;
-+			return -EPERM;
++			/* Unknown mmuext ops return -ENOSYS in Xen. */
++			return -ENOSYS;
 +		}
 +	}
 +	return 0;
@@ -1362,7 +1377,8 @@ index 000000000000..cb4be0ed3fdc
 +		default:
 +			pr_warn("filter-hypercall: Unimplemented hypercall op: %lu\n",
 +				mc->op);
-+			return -EPERM;
++			/* Unknown hypercall. */
++			return -ENOSYS;
 +	}
 +
 +	return ret;
