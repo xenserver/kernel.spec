@@ -52,7 +52,7 @@ index 3095613f8134..b0038aaf115d 100644
  obj-$(CONFIG_XEN_GRANT_DMA_OPS)		+= grant-dma-ops.o
 diff --git a/drivers/xen/filter-hypercall.c b/drivers/xen/filter-hypercall.c
 new file mode 100644
-index 000000000000..2f81a1e60f53
+index 000000000000..73fbff508014
 --- /dev/null
 +++ b/drivers/xen/filter-hypercall.c
 @@ -0,0 +1,1404 @@
@@ -106,7 +106,7 @@ index 000000000000..2f81a1e60f53
 +
 +#define MAX_BOUNCE_LEN (32 * 1024)
 +#define MAX_BOUNCE_LEN_IOMMU (256 * 1024)
-+#define MAX_PTR_CHECK_LEN (128 * 1024 * 1024)
++#define MAX_PTR_CHECK_LEN ((size_t)(512 * 1024 * 1024))
 +#define UINT16_MAX 0xffff
 +
 +static int __pre_hypercall(struct filtercall *fc, struct multicall_entry *mc,
