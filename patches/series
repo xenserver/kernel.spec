@@ -899,10 +899,14 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0004-SUNRPC-Replace-the-queue-timer-with-a-delayed-work-f.patch
 # 862488105b84ca744b3d8ff131e0fcfe10644be1 (5.4-rc3)
 0001-nbd-fix-possible-sysfs-duplicate-warning.patch
+# af84537dbd1b39505d1f3d8023029b4a59666513 (5.4-rc3)
+0007-SUNRPC-fix-race-to-sk_err-after-xs_error_report.patch
 # de6346ecbc8f5591ebd6c44ac164e8b8671d71d7 (5.4-rc5)
 0001-nbd-protect-cmd-status-with-cmd-lock.patch
 # 7ce23e8e0a9cd38338fc8316ac5772666b565ca9 (5.4-rc5)
 0001-nbd-handle-racing-with-error-ed-out-commands.patch
+# 6221f1d9b63fed6260273e59a2b89ab30537a811 (5.7-rc3)
+0015-SUNRPC-Fix-backchannel-RPC-soft-lockups.patch
 # 2bd645b2d3f0bacadaa6037f067538e1cd4e42ef (5.10-rc4)
 0001-nbd-fix-a-block_device-refcount-leak-in-nbd_release.patch
 # cddce01160582a5f52ada3da9626c052d852ec42 (5.14-rc6)
