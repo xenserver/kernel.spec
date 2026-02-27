@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v4.19.19
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 8.0.44}
+%{!?xsrel: %global xsrel 8.0.45}
 %define uname 4.19.0+1
 %define short_uname 4.19
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -439,6 +439,11 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Feb 27 2026 Frediano Ziglio <frediano.ziglio@citrix.com> - 4.19.19-8.0.45
+- CA-400357: Use the correct MAC for rndis_host interfaces
+- CA-395473: Backport a patch to fix CVE-2020-14314
+- XSI-2150: Remove added chunk causing deadlock
+
 * Fri Oct 31 2025 Ross Lagerwall <ross.lagerwall@citrix.com> - 4.19.19-8.0.44
 - CA-399062: NFS timeout causes potential deadlock
 - CA-419803 / CA-419762: Backport patches to fix NBD disconnect crash
