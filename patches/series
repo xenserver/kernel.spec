@@ -921,6 +921,8 @@ xen-events-avoid-handling-the-same-event-on-two-cpus-at-the-same-time.patch
 0002-rndis_host-enable-the-bogus-MAC-fixup-for-ZTE-device.patch
 # 171cfae6b78c3b73d8cd3d405a63e38f15f363f2 (5.19-rc1)
 0003-rndis_host-limit-scope-of-bogus-MAC-address-detectio.patch
+# e1806c7bfb803408df4dc53dfe502ffab0f46a67 (4.20-rc1)
+0001-SUNRPC-Move-reset-of-TCP-state-variables-into-the-re.patch
 
 # NVMe/FC patches
 # 8c4dfea97f15b80097b3f882ca428fb2751ec30c (5.11-rc1)
