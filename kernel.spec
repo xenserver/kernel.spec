@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 22}
+%{!?xsrel: %global xsrel 23}
 %define uname 6.6.98+1
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -562,6 +562,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Fri Mar 13 2026 Stephen Cheng <stephen.cheng@citrix.com> - 6.6.98-23
+- Update import-patch-from-git.py script to Python 3
+- CP-311736: Update kabi list for driver mpi3mr
+
 * Wed Mar 11 2026 Frediano Ziglio <frediano.ziglio@citrix.com> - 6.6.98-22
 - CP-311608: Publish this kernel supports privcmd filtering
 - CA-422582: Disable VSOCK support
