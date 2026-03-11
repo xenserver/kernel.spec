@@ -1,6 +1,6 @@
 %global package_srccommit refs/tags/v6.6.98
 %{!?package_speccommit: %global package_speccommit unknown}
-%{!?xsrel: %global xsrel 21}
+%{!?xsrel: %global xsrel 22}
 %define uname 6.6.98+1
 %define short_uname 6.6
 %define srcpath /usr/src/kernels/%{uname}-%{_arch}
@@ -562,6 +562,10 @@ fi
 %{?_cov_results_package}
 
 %changelog
+* Wed Mar 11 2026 Frediano Ziglio <frediano.ziglio@citrix.com> - 6.6.98-22
+- CP-311608: Publish this kernel supports privcmd filtering
+- CA-422582: Disable VSOCK support
+
 * Thu Feb 26 2026 Stephen Cheng <stephen.cheng@citrix.com> - 6.6.98-21
 - CP-311161: Update kabi list for driver qla2xxx
 
