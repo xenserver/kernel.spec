@@ -32,6 +32,11 @@
 %global __provides_exclude_from ^%{lp_devel_dir}/.*$
 %global __requires_exclude_from ^%{lp_devel_dir}/.*$
 
+# Be strict when applying patches
+%if 0%{?xenserver} < 9
+%global __patch /usr/bin/patch --fuzz=0
+%endif
+
 Name: kernel
 License: GPLv2
 Version: 4.19.19
